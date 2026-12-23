@@ -1,0 +1,13 @@
+# Workflow configuration for this checkout, created by `board init`.
+# Edit values here; defaults live in the board code.
+
+[workflow]
+version = 2
+
+[roles]
+planner = "planner-v2"
+coordinator = "coordinator-v2"
+implementer = "implementer-v2"
+reviewer = "reviewer-v2"
+architect = "architect-v2"
+validator = "architect-validator-v2"

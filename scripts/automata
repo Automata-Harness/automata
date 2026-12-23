@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# automata - run the automata board and gates from any working directory.
+#
+# Usage:
+#   automata path               print the active root
+#   automata coord <args...>    run scripts/coord/dispatch.py
+#   automata wave               run scripts/coord/wave.sh
+#   automata gate [name]        run scripts/gates/<name>.sh (offline default)
+#   automata test               alias for `gate offline`
+#   automata help               this help
+#
+# The active root is the coordinator worktree `.automata/worktrees/coord` when it
+# exists, because that is the board the coordinator may merge from. Set
+# AUTOMATA_ROOT to override it. The wrapper resolves its own symlink, so
+# `~/.local/bin/automata` can point at this file from anywhere.
+#
+# Exit codes: 0 success, 1 the script's own failure, 2 the command could not
+# run (bad usage, missing root, missing script).
+set -euo pipefail
+
+source="${BASH_SOURCE[0]}"
+while [[ -L "$source" ]]; do
+    dir="$(cd -P "$(dirname "$source")" && pwd)"
+    source="$(readlink "$source")"
+    [[ "$source" != /* ]] && source="$dir/$source"
+done
+HERE="$(cd -P "$(dirname "$source")" && pwd)"
+REPO="$(cd "$HERE/.." && pwd)"
+
+usage() {
+    cat <<'EOF'
+Usage: automata <command> [args...]
+
+Commands:
+  path                 print the active root
+  coord <args...>      run scripts/coord/dispatch.py
+  wave                 run scripts/coord/wave.sh
+  gate [name]          run scripts/gates/<name>.sh (offline default)
+  test                 alias for `gate offline`
+  help                 this help
+
+The active root is .automata/worktrees/coord when it exists, otherwise the checkout.
+Set AUTOMATA_ROOT to override it.
+EOF
+}
+
+fail() {
+    printf 'CANNOT RUN  automata: %s\n' "$*" >&2
+    exit 2
+}
+
+ROOT="${AUTOMATA_ROOT:-}"
+if [[ -z "$ROOT" ]]; then
+    if [[ -d "$REPO/.automata/worktrees/coord" ]]; then
+        ROOT="$REPO/.automata/worktrees/coord"
+    else
+        ROOT="$REPO"
+    fi
+fi
+[[ -d "$ROOT" ]] || fail "no such root: $ROOT"
+cd "$ROOT"
+
+cmd="${1:-help}"
+[[ $# -gt 0 ]] && shift
+
+case "$cmd" in
+    path)
+        printf '%s\n' "$ROOT"
+        ;;
+    coord)
+        [[ -f "$ROOT/scripts/coord/dispatch.py" ]] ||
+            fail "no scripts/coord/dispatch.py under $ROOT"
+        command -v python3 >/dev/null 2>&1 ||
+            fail "python3 is not installed"
+        exec python3 "$ROOT/scripts/coord/dispatch.py" "$@"
+        ;;
+    wave)
+        [[ -f "$ROOT/scripts/coord/wave.sh" ]] ||
+            fail "no scripts/coord/wave.sh under $ROOT"
+        exec bash "$ROOT/scripts/coord/wave.sh" "$@"
+        ;;
+    gate)
+        name="${1:-offline}"
+        if [[ $# -gt 0 ]]; then shift; fi
+        case "$name" in
+            offline|integration|live) ;;
+            *) fail "unknown gate: $name (offline, integration, live)" ;;
+        esac
+        script="$ROOT/scripts/gates/$name.sh"
+        [[ -f "$script" ]] || fail "no scripts/gates/$name.sh under $ROOT"
+        exec bash "$script" "$@"
+        ;;
+    test)
+        script="$ROOT/scripts/gates/offline.sh"
+        [[ -f "$script" ]] || fail "no scripts/gates/offline.sh under $ROOT"
+        exec bash "$script"
+        ;;
+    help|-h|--help)
+        usage
+        ;;
+    *)
+        printf 'unknown command: %s\n\n' "$cmd" >&2
+        usage >&2
+        exit 2
+        ;;
+esac

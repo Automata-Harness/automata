@@ -1,0 +1,6 @@
+{
+  "changed": ["bash bin/gate.sh changed"],
+  "full": ["bash bin/gate.sh full"],
+  "merge": ["bash bin/gate.sh merge"],
+  "known_red": []
+}
