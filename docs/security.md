@@ -227,6 +227,34 @@ response; the same id with a changed payload is refused with 409
 This prevents split-brain duplicate prompts, cancels or permission answers from
 replayed or concurrent browser requests without making presence authoritative.
 
+## Notification outbound threat model
+
+Notifications are opt-in and default to disabled with no channels or rules.
+Settings live at `<workspace>/.automata/state/notifications.toml` (mode 0600)
+and are validated with a closed schema. Outbound requests use `automata-net`:
+HTTPS-only channel URLs, a per-channel host allowlist, strict IP-class refusal
+of private/loopback/link-local/metadata addresses, redirect re-validation,
+bounded response/request bodies, a deadline and a closed set of HTTP methods.
+A denied channel, DNS failure, rate limit, quiet-hours window or validation
+error can never open a socket. Retries are bounded per rule (1..=5) and every
+attempt carries a stable `Idempotency-Key`; responses are never trusted for
+routing or secret material.
+
+Credential values are resolved through `automata-secrets` from a channel's
+`credential` reference (with an optional declared environment variable) and
+are placed only in the configured header. The rendered message uses only
+closed placeholders and is passed through the pattern redactor; `strict`
+redaction (the default) omits the summary and never includes prompts, tool
+output or credentials. Audit lines in `notifications-audit.log` (mode 0600)
+carry event/rule/channel ids, outcome, attempt count, status and stable reason
+only - never message text, bodies, endpoints, headers or resolved secrets.
+Tests cover templates and payloads for webhook/Slack/Teams/Discord/ntfy,
+credential headers, redaction of canary strings, retries and idempotency,
+rolling per-minute rate limits, UTC quiet hours, SSRF refusal of loopback
+resolution and audit redaction. Operators should prefer HTTPS gateway
+endpoints with broker-held headers; incoming-webhook URLs that embed a channel
+token are stored only in the mode-0600 settings file and are never logged.
+
 ## Managed enterprise policy
 
 An organization-managed layer in the OS-fixed directory above user, workspace,

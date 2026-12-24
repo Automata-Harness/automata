@@ -25,7 +25,7 @@ tests; `different` is implemented with a documented surface-specific form;
 | Plugins, plugin commands, custom panes, palette                                | yes             | yes                    | yes                                          | Web sandboxed HTML pane; GUI canvas/scene + explicit fallback; palette/keybinding commands                                                                   |
 | Command palette and help overlays                                              | yes             | yes                    | yes                                          | Web Ctrl+K / F1 / Escape; GUI palette and help windows; kittest keyboard traversal                                                                           |
 | Transcript search / filter                                                     | yes             | yes                    | yes                                          | Web Ctrl+F bar with next/previous and match count; GUI filter bar + Ctrl+F focus; TUI Ctrl+F                                                                 |
-| Inspector: Context, REPL, Run, Goal, Graph, Plugins, Automations               | yes (TUI views) | yes                    | yes                                          | Web 10 inspector tabs; GUI tabs plus Instructions, Symbols and Subagents in Context                                                                          |
+| Inspector: Context, REPL, Run, Goal, Graph, Plugins, Automations, Notifications | yes (TUI views) | yes                    | yes                                          | Web 11 inspector tabs; GUI tabs plus Instructions, Symbols and Subagents in Context; notification controls enable/test/quiet                                             |
 | Instructions, Symbols, Subagents inspection                                    | yes             | yes                    | yes                                          | Web dedicated tabs; GUI Context sections; snapshots carry fields                                                                                             |
 | Workspace graph facts and filtering                                            | yes             | yes                    | yes                                          | Web Graph panel with filter/counts; GUI Graph panel; daemon stores `display` `graph_view` facts                                                              |
 | Automations management                                                         | yes             | yes                    | yes                                          | Shared durable automation actions                                                                                                                            |
@@ -109,6 +109,17 @@ log without the token. Session handoff across machines uses
 `automata session export|import|inspect` redacted archives with checksum,
 optional signature and optional passphrase encryption; see
 [install.md](install.md) and [security.md](security.md).
+
+## Notifications and attention controls
+
+Notification routing is opt-in and shared by every surface through the
+workspace snapshot/action contract and `automata notify` CLI. The Web and GUI
+inspector Notifications tabs show enabled state, channel/rule counts, recent
+delivery audit and controls to enable/disable, send a test notification and
+clear quiet hours; the TUI palette exposes the same enable/disable, test and
+clear-quiet actions. Deep links (`/?session=<id>`) select the referenced
+session on load. See [notifications.md](notifications.md) for schema examples,
+channel formats and security notes.
 
 ## Desktop packaging
 

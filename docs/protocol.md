@@ -2132,6 +2132,23 @@ emits `permission.asked` / `permission.answered`; the existing pre-spend
 `model.call`/`net.http` gate remains deny-by-default and still emits its audit
 events. No ask waits for a terminal.
 
+### Notification actions and snapshot projection
+
+The web backend projects opt-in notification settings as
+`notifications: {schema_version, enabled, quiet_hours, channels, rules, audit,
+last_error}` in snapshots. Mutating actions are `notification_settings`
+(`settings` object, or `enabled` boolean, or `quiet_hours`), `notification_quiet`
+(`start_hour`/`end_hour` or `clear: true`), `notification_test` (`event`,
+`severity`, `session`, `title`, `summary`, optional `deep_link`) and
+`notification_audit`. A successful test response includes
+`notification_report` with per-rule delivery outcomes; the shared state file is
+`.automata/state/notifications.toml` and the audit log is
+`.automata/state/notifications-audit.log`. The same schema and dispatcher are
+driven by `automata notify show|validate|set|enable|disable|quiet|test|audit`,
+by the TUI palette's notification enable/test/clear-quiet commands, by the Web
+inspector Notifications tab and by the native GUI Notifications tab. Deep links
+use `/?session=<id>`; the web client selects that session on load.
+
 ### Session archives
 
 `automata session export`, `import` and `inspect` implement schema version 1 of
