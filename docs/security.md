@@ -277,6 +277,32 @@ worktree is created. The web background actions inherit the loopback backend's
 same-origin, UI-marker and action-rate protections and are explicit local
 operator commands.
 
+## Subagent, messaging and workflow threat model
+
+Child runs use closed roles and permission sets that can only narrow from the
+role defaults and the parent run's grants; requesting a permission outside
+either is refused before a process starts. Each run has an isolated scratch
+and context directory, a sanitized environment allowlist (credential-like
+environment names are refused), a sealed task brief, bounded token/time caps,
+bounded redacted summary, deterministic trace and process-group cancellation
+that propagates to active descendants. A child cannot read the parent context
+or secret environment; a failed or cancelled parent cannot spawn more
+children.
+
+Cross-session messaging is disabled by default. Opt-in policy bounds message
+frequency and body size, optionally allowlists session identities, balances
+sessions, strips control characters and redacts secret-shaped strings before
+storage. Audit lines record sender/recipient/outcome/reason and never the body;
+a refused send is audited too, preventing spam or prompt-injection payloads
+from reaching an inbox or log unrecorded.
+
+Workflow templates are closed schema v1 documents with at least one review and
+verification phase. Phases execute in an isolated scratch work directory with
+a sanitized environment and bounded output; declared artifacts must exist and
+be non-empty, artifacts are recorded with BLAKE3 digests, and a run is marked
+verified only when no phase failed and review/verification gates passed.
+Malformed templates, missing gates and failed verification fail closed.
+
 ## Managed enterprise policy
 
 An organization-managed layer in the OS-fixed directory above user, workspace,

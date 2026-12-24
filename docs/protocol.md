@@ -2164,6 +2164,22 @@ concurrency/rate/budget limits, and return the updated snapshot plus a typed
 field (`background_task`, `background_logs`, `background_diff` or
 `background_recovery`). See [background.md](background.md).
 
+### Delegation, messaging and workflow actions
+
+Snapshots project delegation as `delegation: {limits, runs, workflows,
+message_policy, message_audit}` and merge live runtime rows into `subagents`
+(`id`, `session`, `parent_session`, `parent_run`, `role`, `kind`, `name`,
+`task`, `model`, `effort`, `tokens`, `budget_tokens`, `tools`, `read_only`,
+`status`, `state`, `finding`, `summary`, `reason`, `elapsed`, `depth`, `trace`,
+`trace_path`, `scratch_dir`). Child session ids are synthetic
+(`child-<run-id>`) and never added to `sessions`/`open_sessions` order.
+Actions are `delegation_limits`, `delegation_start`, `delegation_list`,
+`delegation_status`, `delegation_trace`, `delegation_cancel`/`stop_subagent`,
+`message_policy`, `message_send`, `message_inbox`, `message_audit`,
+`workflow_run`, `workflow_list` and `workflow_status`. See
+[delegation.md](delegation.md) for role permissions, limits, messaging policy
+and workflow template schema.
+
 ### Session archives
 
 `automata session export`, `import` and `inspect` implement schema version 1 of

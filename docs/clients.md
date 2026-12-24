@@ -110,6 +110,16 @@ log without the token. Session handoff across machines uses
 optional signature and optional passphrase encryption; see
 [install.md](install.md) and [security.md](security.md).
 
+## Subagents and workflows
+
+The TUI Subagents tab (`Alt-6`), Web inspector Subagents panel and GUI
+Subagents section consume the shared `subagents` snapshot rows. Runtime
+delegation rows include role, narrowed permissions, status, tokens, redacted
+finding/summary and expandable trace events; the Web and GUI panels show the
+live trace and recent workflow run/artifact status. Child runs use synthetic
+session references and never appear as or reorder parent session tabs. See
+[delegation.md](delegation.md).
+
 ## Background work
 
 The Web inspector includes a Background tab showing persisted worker limits,
