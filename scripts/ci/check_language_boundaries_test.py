@@ -39,7 +39,8 @@ def fixture(root: pathlib.Path, extra_facade: str = "") -> None:
         directory.mkdir(parents=True)
         (directory / "Cargo.toml").write_text(
             f'[package]\nname = "{name}"\n[dependencies]\n'
-            'automata-core = { path = "../../components/automata-base/crates/automata-core" }\n'
+            'automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", '
+            'rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }\n'
         )
 
 
@@ -64,6 +65,20 @@ def main() -> int:
         problems = gate.check_root(dup)
         if not any("duplicated" in problem for problem in problems):
             print("boundary self-test failed: duplicate path accepted", file=sys.stderr)
+            return 1
+        rel = pathlib.Path(tmp) / "relative"
+        fixture(rel)
+        manifest = rel / "crates/automata-bench/Cargo.toml"
+        manifest.write_text(
+            manifest.read_text().replace(
+                "automata-core = { git = \"https://github.com/Automata-Harness/automata-base.git\", "
+                "rev = \"30072ca77b619db47f8545f6ac3b6e27855bfc04\" }",
+                'automata-core = { path = "../../components/automata-base/crates/automata-core" }',
+            )
+        )
+        problems = gate.check_root(rel)
+        if not any("relative path dependency" in problem for problem in problems):
+            print("boundary self-test failed: relative path accepted", file=sys.stderr)
             return 1
     print("check_language_boundaries self-test ok")
     return 0

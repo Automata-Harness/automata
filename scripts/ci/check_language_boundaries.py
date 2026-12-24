@@ -105,13 +105,18 @@ def check_root(root: pathlib.Path) -> list[str]:
                     problems.append(
                         f"{manifest.relative_to(root)} depends on component crate {name}"
                     )
-                if isinstance(spec, dict) and "path" in spec:
-                    path_value = str(spec["path"])
-                    if not path_value.startswith(
-                        "../../components/automata-base/crates/"
-                    ):
+                if isinstance(spec, dict) and ("path" in spec or "git" in spec):
+                    if "path" in spec:
                         problems.append(
-                            f"{manifest.relative_to(root)} {name} path leaves base submodule: {path_value}"
+                            f"{manifest.relative_to(root)} {name} uses a relative path dependency: {spec['path']}"
+                        )
+                    elif spec.get("git") != "https://github.com/Automata-Harness/automata-base.git":
+                        problems.append(
+                            f"{manifest.relative_to(root)} {name} must resolve base crates from the GitHub base repository"
+                        )
+                    elif not isinstance(spec.get("rev"), str) or len(spec["rev"]) != 40:
+                        problems.append(
+                            f"{manifest.relative_to(root)} {name} git dependency needs a full 40-character rev"
                         )
     # Component repos must not contain nested submodule checkouts as source.
     for rel in SUBMODULE_PATHS:

@@ -49,6 +49,39 @@ bash scripts/bootstrap-dev.sh
 update tooling; CI and releases always use the pinned gitlink commits recorded
 in `versions.toml`. Never run `git submodule update --remote` in CI.
 
+## Standalone Cargo builds and local overrides
+
+Component Cargo manifests resolve sibling Automata crates through pinned
+private GitHub git dependencies; relative sibling path dependencies are not
+committed. A fresh clone of automata-tui, automata-daemon or automata-gui
+builds with cargo check --locked without checking out sibling repositories:
+Cargo fetches https://github.com/Automata-Harness/automata-base.git and
+https://github.com/Automata-Harness/automata-daemon.git at the revision pinned
+in the manifest and Cargo.lock. Git authentication uses the developer's SSH
+key or credential helper; never embed tokens in manifests or lockfiles.
+Release bumps update the git rev in manifests and commit the regenerated
+Cargo.lock in the same change.
+
+For cross-repository local development, component repositories provide
+scripts/cargo-local-override.sh. It writes an untracked .cargo/config.toml
+containing a Cargo [patch] table keyed by the exact GitHub repository URLs,
+backing up Cargo.lock, and updates the lockfile for local path resolution.
+Disable restores the committed lockfile and removes the override. Never commit
+.cargo/config.toml or sibling paths.
+
+```sh
+scripts/cargo-local-override.sh enable ../automata-base ../automata-daemon
+cargo check --locked -p automata-tui
+scripts/cargo-local-override.sh disable
+```
+
+scripts/ci/check_clean_clones.sh clones repositories into an isolated temp
+directory and verifies locked Cargo checks with no sibling checkouts; pass
+--override to exercise the local patch workflow in the same isolated layout.
+Offline development uses the Cargo git/registry cache or a local vendor mirror
+optionally configured in .cargo/config.toml; generated target and vendor
+output stays untracked.
+
 ## Configuration
 
 Canonical configuration is two TOML files per layer: `config.toml` and
