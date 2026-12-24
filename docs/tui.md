@@ -606,6 +606,13 @@ fixture backend exposes a document_override reset scenario for adapter tests.
 Unsupported or invalid documents degrade to explicit fallback or an error
 banner instead of panicking or blanking the surface.
 
+The stable region catalog, default region document, protected host-only
+regions, binding/action catalog and Web/GUI/TUI migration matrix are documented
+in [ui-regions.md](ui-regions.md). Adapters accept a plugin region overlay over
+the default region document, reject protected ids, and preserve built-in
+adapter composition only as the bootstrap/failure fallback and for host-only
+authority regions.
+
 ## Plugin keybindings and command layers
 
 Plugins may declare executable `keybindings` in `plugin.register` (capability
