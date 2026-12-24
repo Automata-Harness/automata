@@ -5,7 +5,7 @@
 "components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "3cba4c2809f1a266008cb812f91d4539b5608e1c", branch = "main" }
 "components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "360fabb167a35ef6ebe9a7675dcca8a0790236da", branch = "main" }
 "components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "d1787863a0b0f77cca3debebf0c50550b96e53bb", branch = "main" }
-"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "462e013755132ab10f2009a51acf2d7936397977", branch = "main" }
+"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "8335ed5f903fba112beb7ddb56fc13f8441c9069", branch = "main" }
 "plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "72d80e5d2132ec0bd33457df01bae05cd0cf75ac", branch = "main" }
 "plugins/goal" = { repo = "automata-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "c1a00398eaec891429ec2c13603e369214eb7623", branch = "main" }
 "plugins/todo" = { repo = "automata-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "5eeddf5c5c12c5c448f8d457324f936401b82db9", branch = "main" }
