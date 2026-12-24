@@ -95,6 +95,9 @@ plugins, skills and generated `.gitignore`; runtime state lives under ignored
 `.automata/state/`.
 
 - Architecture and embedding: `docs/architecture.md`
+- Clients and parity: `docs/clients.md`, `docs/tui.md`, `docs/ui-regions.md`
+- IDE platforms: `docs/platforms.md`
+- Integrations and releases: `docs/integrations.md`, `docs/install.md`
 - Permissions and extensions: `docs/permissions.md`, `docs/extensions.md`
 - Runbooks: `docs/runbooks/`
 - Migration and owner blockers: `docs/migration/` and

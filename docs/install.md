@@ -3,6 +3,8 @@
 This page covers installing Automata into a prefix and adding Python
 REPL-Tools, Go plugins and MCP servers at workspace, parent-folder or global
 scope. For the extension contract itself see [extensions.md](extensions.md).
+For Web/GUI parity, accessibility, responsive behavior and desktop packaging
+see [clients.md](clients.md).
 
 ## Prerequisites
 

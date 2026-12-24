@@ -1,0 +1,142 @@
+# Client surfaces: TUI, Web, GUI and desktop packaging
+
+Automata ships three daily-driver surfaces over the same snapshot/action
+contract: the terminal client (`automata-tui`), the Rust/WASM web client
+(`automata-ui-web` served by `automata-web`) and the native egui desktop client
+(`automata-gui`). This page is the parity matrix, the explicit surface
+differences, the accessibility and responsive contract, offline recovery, i18n
+readiness and desktop packaging proof.
+
+## Parity matrix
+
+Legend: `yes` is implemented and covered by surface tests or browser/E2E
+tests; `different` is implemented with a documented surface-specific form;
+`deferred` names the one deliberately TUI-only debug surface.
+
+| Capability                                                                     | TUI             | Web                    | GUI                                          | Evidence / notes                                                                                                                                             |
+| ------------------------------------------------------------------------------ | --------------- | ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Session create, select, rename, delete, close/reopen tab                       | yes             | yes                    | yes                                          | Web sidebar rename/delete dialogs + tab close; GUI sidebar rename/delete controls; backend actions shared                                                    |
+| Queue follow-ups while streaming or paused, edit, cancel, clear, take, resume  | yes             | yes                    | yes                                          | Web queue strip and composer queue label; GUI Queue panel; scenario and daemon E2E                                                                           |
+| Harness pause/resume boundary                                                  | yes             | yes                    | yes                                          | `harness_pause` / `harness_resume` topbar controls                                                                                                           |
+| Conversation rewind, undo, fork at safe boundary, optional workspace restore   | yes             | yes                    | yes                                          | Confirmation calls `rewind_revision` then `rewind` / `rewind_fork` / `rewind_undo`; Web Playwright and daemon E2E; GUI kittest                               |
+| Durable session goal set, budgets, pause/resume, complete with evidence, clear | yes             | yes                    | yes                                          | Shared `goal_action`; Web inspector Goal tab + `/goal` slash; GUI Goal tab + `/goal` composer                                                                |
+| Attachments upload, list, preview, remove mention, size cap                    | yes             | yes                    | yes                                          | Web file input with base64 upload + bounded preview; GUI path attach + preview; daemon store actions                                                         |
+| Permissions and operator questions                                             | yes             | yes                    | yes                                          | Host controls shared; Web/daemon E2E approves/denies and answers options                                                                                     |
+| Plugins, plugin commands, custom panes, palette                                | yes             | yes                    | yes                                          | Web sandboxed HTML pane; GUI canvas/scene + explicit fallback; palette/keybinding commands                                                                   |
+| Command palette and help overlays                                              | yes             | yes                    | yes                                          | Web Ctrl+K / F1 / Escape; GUI palette and help windows; kittest keyboard traversal                                                                           |
+| Transcript search / filter                                                     | yes             | yes                    | yes                                          | Web Ctrl+F bar with next/previous and match count; GUI filter bar + Ctrl+F focus; TUI Ctrl+F                                                                 |
+| Inspector: Context, REPL, Run, Goal, Graph, Plugins, Automations               | yes (TUI views) | yes                    | yes                                          | Web 10 inspector tabs; GUI tabs plus Instructions, Symbols and Subagents in Context                                                                          |
+| Instructions, Symbols, Subagents inspection                                    | yes             | yes                    | yes                                          | Web dedicated tabs; GUI Context sections; snapshots carry fields                                                                                             |
+| Workspace graph facts and filtering                                            | yes             | yes                    | yes                                          | Web Graph panel with filter/counts; GUI Graph panel; daemon stores `display` `graph_view` facts                                                              |
+| Automations management                                                         | yes             | yes                    | yes                                          | Shared durable automation actions                                                                                                                            |
+| Error recovery: retry failed action, dismiss banner, reconnect after offline   | yes             | yes                    | yes                                          | Web caches snapshot offline, shows reconnect banner/retry; GUI Retry/Reconnect controls                                                                      |
+| Debug raw full snapshot JSON view                                              | yes             | deferred               | deferred                                     | TUI-only developer diagnostic; the full snapshot is still available from `GET /api/state` and never hidden silently (inspector shows named errors/fallbacks) |
+| Terminal mouse/OSC/clipboard rhythm                                            | yes             | different              | different                                    | Browser/GUI use native selection, clipboard and windowing; no terminal emulation is claimed                                                                  |
+| Custom plugin HTML pane                                                        | different       | yes (sandboxed iframe) | deferred (canvas/scene; HTML fallback shown) | Web renders plugin HTML in a scriptless `sandbox` CSP iframe; GUI shows the declared fallback text explicitly, never hides it                                |
+
+No P0 flow from the TUI is missing on Web or GUI. The deferred rows are the
+TUI-only Debug raw JSON view, terminal-specific presentation, and plugin HTML
+in the native GUI where the documented fallback text is rendered instead of
+silently dropping the pane.
+
+## Web responsive and accessible contract
+
+- Landmarks: `banner`, `main`, `complementary` inspector/sidebar,
+  `navigation` session list, `tablist`/`tab` for shared UI document and
+  inspector sections, `dialog`/`alertdialog` with `aria-modal`, `alert`
+  for errors/connection loss and `status` for notices/match counts.
+- Keyboard: `Ctrl+K` palette, `Ctrl+F` search, `F1`/`?` help,
+  `Enter`/arrow navigation in palette and search, `Escape` closes the top
+  overlay (preview, attachments, rewind, rename, delete, palette, help,
+  artifact, search, then panels). `Enter` sends in the composer and
+  `Shift+Enter` inserts a newline. Every button has an accessible name;
+  focus-visible outlines use the theme focus token.
+- Focus and announcements: dialog inputs receive focus on open, active session
+  has `aria-current="page"`, transcript announces streaming via
+  `aria-busy`, and permission/question controls stay host-rendered outside
+  plugin documents.
+- Contrast and themes: bundled themes keep body/muted text at WCAG AA 4.5:1
+  on their bg/surface tokens; the Playwright audit computes contrast from
+  computed styles for visible key selectors. `prefers-contrast: more`
+  strengthens muted/border tokens and focus width.
+- Reduced motion: `prefers-reduced-motion: reduce` collapses animation and
+  transition durations, iteration counts and smooth scrolling; status text
+  remains meaningful without motion.
+- Mobile: below 1220px the inspector becomes a drawer, below 1000px the
+  sidebar becomes a drawer with backdrop and `Escape`; at 390px there is no
+  horizontal page overflow, and coarse-pointer/mobile widths enforce 44px
+  minimum touch targets for buttons, inputs and selects. Desktop, tablet and
+  phone widths are covered by the Playwright matrix with screenshots.
+- i18n readiness: the document carries `lang` (overridable with
+  `window.__automataLocale` during tests/embedding). Labels rendered through the
+  catalog helper can be overridden with `window.__automataI18n` keys
+  (`commands`, `send`, `queue`, `search`, `attach`, `pause`, `resume`,
+  `reconnect`, dialog titles) without recompiling; the Playwright suite
+  asserts the override and locale attribute. Template literals and pluralized
+  labels stay simple for future message catalogs.
+
+## Offline and reconnect behavior
+
+The web client keeps the last accepted snapshot visible while offline instead
+of blanking the transcript. Browser `offline` and EventSource error paths set
+the connection indicator to Offline and show an alert banner with a Reconnect
+button; `online` and `open` events reconcile via `GET /api/state`. Failed
+actions keep the draft and expose Retry for the exact action, while final
+backend refusals render a dismissible error banner. Snapshots are ordered by
+epoch/revision so duplicate or stale SSE frames and action responses cannot
+regress or detach the rendered DOM. The GUI polls state, preserves the last
+snapshot on error, keeps the failed action for Retry, and offers Reconnect.
+
+## Desktop packaging
+
+The GUI is a native eframe/egui binary with AccessKit accessibility and no
+webview, no embedded browser engine, no remote JavaScript and no background
+auto-update daemon. That removes the webview threat surface entirely; updates
+are explicit through the signed release pipeline described in
+[install.md](install.md) and [../packaging/README.md](../packaging/README.md).
+
+The release pipeline (PF-02) builds `automata-gui` in every target archive
+and packages the same binary into the optional Linux `.deb`. The signed
+release directory carries deterministic tarballs, CycloneDX SBOM, in-toto SLSA
+provenance, `release.json`, `SHA256SUMS` and detached Ed25519
+`SHA256SUMS.sig`. Verify and install with the owner-pinned public key:
+
+```sh
+python3 packaging/verify_release.py --release-dir dist \
+  --public-key /secure/automata-release-pub.pem --require-target linux-x86_64
+./packaging/install-release.sh --release-dir dist \
+  --public-key /secure/automata-release-pub.pem --prefix /tmp/automata-prefix
+```
+
+The packaged GUI smoke launches `<prefix>/bin/automata-gui` against a local
+`automata-web` loopback backend under Xvfb, connects to the real daemon
+socket, renders the snapshot and responds to keyboard overlays:
+
+```sh
+AUTOMATA_TARGET_DIR=automata-gui/target bash automata-gui/tests/gui/run.sh
+```
+
+Local dry-run release evidence uses `--dry-run --ephemeral-key`; publishing
+to a public registry or mirror remains owner-gated and disabled in
+pre-production. macOS and Windows native artifacts are produced by the same
+matrix workflow on their native runners (workflow disabled in pre-production,
+so only Linux local smoke is claimed as executed).
+
+## Proof and commands
+
+- Web scenario matrix (desktop/mobile, keyboard-only, reconnect, a11y audit,
+  contrast, reduced motion, every capability screenshot):
+  ```sh
+  cd automata-daemon/tests/web && npm ci && node run.mjs
+  ```
+- Web daemon-backed E2E (prompt/kernel/rerun/permission/goal/attachments/
+  rename/queue/rewind/replay):
+  ```sh
+  cd automata-daemon/tests/web && node daemon.mjs
+  ```
+- GUI egui/kittest accessibility + ui-document suites:
+  ```sh
+  cd automata-gui && cargo test --locked -p automata-gui
+  ```
+- GUI objective regression details for this task live under
+  `/tmp/opencode/evidence/SW-04/` during production-readiness work.
