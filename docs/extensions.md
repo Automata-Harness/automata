@@ -257,6 +257,33 @@ the session goal sidebar panel). The plugin host keeps timeouts,
 capability checks, restart and observer-hook delivery; plugin tools stay on the
 plugin protocol and are never bound as Python REPL-Tools.
 
+## Plugin runtime, durable KV and projections
+
+The daemon owns one workspace `PluginRuntime` (automata-plugins) shared by all
+hosted surfaces. It starts each enabled plugin host once, tracks lifecycle
+status (`running`, `restarting`, `failed`, `capability_denied`), counts
+RPC calls, failures, timeouts and restarts, and restarts crashed or hung hosts
+with the host's bounded timeout and exponential backoff. Last-good pane,
+control document and keybinding contributions stay cached while a plugin is
+failing or reloading; only explicit tool, control or action calls lock and
+speak to a plugin process, so snapshots and client render/hover/scroll paths
+read cached projections without per-frame plugin RPC.
+
+The runtime exposes bounded per-plugin KV storage rooted at the workspace
+ignored state directory (`state/plugins/kv/<plugin>/<key>.json`). Plugin and
+key names use 1..=64 safe ASCII identifier bytes without path traversal;
+values are JSON up to 16 KiB; each plugin namespace holds at most 128 keys.
+Writes use a temporary file, fsync and atomic rename with owner-only file and
+directory permissions on Unix. One plugin cannot address another plugin's
+namespace.
+
+Snapshots carry `plugin_projections`: a monotonic revision bumped on plugin
+load/reload/failure/recovery, control-cache changes and KV mutations, runtime
+metrics, and bounded per-plugin projections (maximum 32 plugins, 64 KiB total,
+512-byte diagnostic text). Two clients on different surfaces read the same
+cached projection revision and shared action results; a reload or crash updates
+all clients on their next snapshot without blocking input.
+
 ## REPL-MCP: MCP servers for a session
 
 MCP declarations live in `config.toml` under `[mcp.servers.<name>]` at the

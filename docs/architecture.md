@@ -76,3 +76,10 @@ handshake (`ClientInfo.surface`). Configuration under
 `[extensions.plugins.<name>]` may disable an extension or narrow its UI
 targets, intersected with the manifest; targets are applicability, never
 permission, and runtime ownership stays active whenever the plugin is enabled.
+
+The daemon owns one PluginRuntime per workspace (created by automatad serve and
+shared with hosted clients). It supervises plugin processes with timeouts,
+restart/backoff and last-good contributions, persists namespace-isolated
+plugin KV under ignored workspace state, and publishes revisioned bounded
+plugin_projections in snapshots. Render/input paths read cached projections;
+only explicit actions lock plugin processes.
