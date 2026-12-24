@@ -3,6 +3,68 @@
 A claim in this page that the code cannot support is a bug in this page; the
 code and its tests are the contract.
 
+## Plugin and UI threat model
+
+Plugin UI documents are declarative data and untrusted input. The shared
+validator rejects protected authority regions and actions, spoofed authority
+labels (including common Cyrillic/Greek homoglyphs), bidi/zero-width format
+characters, absurd numeric props, unknown fields and node/depth/size limit
+violations atomically with typed diagnostics; surfaces render an explicit
+error/fallback while host-drawn permission, trust, auth, approval and audit
+controls remain in the host DOM/egui/TUI layer. Host controls are drawn after
+the plugin document region, and forged document actions cannot encode
+protected authorities.
+
+Protected authority deny list (validator and renderers, not documentation
+only):
+
+- permission prompts and answers (`permission`, `permissions`,
+  `permission_answer`, `approval`, `approve`, `approved`);
+- approval/deny controls (`deny`, `denied`, `allow`, `approval_decision`);
+- trust decisions (`trust`, `trust_decision`, `trust.evaluate`);
+- auth and secret entry (`auth`, `auth_answer`, `credential`,
+  `credentials`, `secret`, `secrets`, `secret_input`);
+- policy denial/override (`policy`, `policy.answer`, `policy_override`);
+- plugin consent/disable/reload controls (`consent`, `plugin_consent`,
+  `plugin_disable`, `plugins`, `disable`);
+- audit warnings and acknowledgement (`audit`, `audit_acknowledge`,
+  `warning`, `warnings`).
+
+Runtime capability taxonomy is closed: runtime capabilities
+`tool:register`, `command:register`, `hook:observe`,
+`automation:register`, `storage:use`, `interceptor:register`; UI
+capabilities `ui:pane`, `ui:block`, `ui:theme`, `ui:control`,
+`ui:keys` per declared surface. Snapshots report declared/runtime/UI
+capabilities, version, manifest digest, discovery scope and consent state
+(`bundled`, `project`, `user`, `trusted_pin` or `refused`) in plugin
+status. Consent is tied to the plugin manifest digest and version; changing
+the manifest changes the digest, and disabling a plugin removes its cached
+contributions atomically on reload. A failed or malicious document falls back
+without affecting protected host UI.
+
+Threat checklist covered by adversarial fixtures and tests:
+
+- protected-region replace/hide/overlay attempts: refused with
+  `document.protected_region`;
+- action spoofing and forged document authority actions: rejected before
+  rendering or dispatch;
+- CSS/DOM injection and attribute breakouts: text and attributes escaped in
+  Web output, literal text in TUI/GUI;
+- Unicode/homoglyph and bidi/zero-width labels: refused by normalization and
+  format-character checks;
+- absurd geometry/DoS: bounded document bytes/nodes/depth/text/map limits and
+  `+/-1000000` integer props;
+- stale document replay: replayed documents pass the same validator, so a
+  stale protected/spoofed document fails closed rather than bypassing checks;
+- hostile-document E2E: Web, TUI and GUI keep host permission controls
+  rendered and operable while reporting the document diagnostic.
+
+Trust model: Go plugins are out-of-process native executables lacking an OS
+sandbox unless the PF-08 containment work is enabled; trust pins, capability
+negotiation, the plugin host timeout/restart boundary, validator defaults and
+host-rendered authority UI are the current boundaries. Never treat plugin UI
+claims or plugin status text as permission.
+
 ## Extension trust
 
 Session kernels inherit only the allowlisted user-shell environment names in

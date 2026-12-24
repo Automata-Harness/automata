@@ -379,6 +379,18 @@ authority is not interceptable: the protected deny list is
 any plugin receives a request, so permissions, trust, approvals, audit,
 sandboxing and policy answers stay host decisions.
 
+## Protected authority and capability transparency
+
+Plugin document validation refuses protected authority region segments and
+authority action names, spoofed authority labels (including homoglyphs and
+zero/bidi formatting characters), oversized geometry props and unknown
+fields. Host permission, trust, auth, approval and audit controls stay in
+host-rendered UI; client adapters render a typed document error/fallback while
+keeping those controls operable. Plugin runtime snapshots report version,
+manifest digest, discovery scope, consent state, declared capabilities,
+runtime capabilities and per-surface UI capability lists so operators see
+exactly what an installed/enabled plugin can contribute.
+
 ## Durable automations
 
 Scheduled, interval, typed-event and manual automations are schema-v1 durable
