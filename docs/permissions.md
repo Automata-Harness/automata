@@ -35,19 +35,29 @@ filesystem action (child layers).
 
 Configuration is read in widening-to-narrowing order:
 
-| Layer     | Where                                                      | Scope             |
-| --------- | ---------------------------------------------------------- | ----------------- |
-| global    | `~/.automata/permissions.toml` (`AUTOMATA_HOME` overrides) | `global`          |
-| ancestors | every existing ancestor `<dir>/.automata/permissions.toml` | `global`/ancestor |
-| workspace | `<workspace>/.automata/permissions.toml`                   | `workspace`       |
-| project   | `<workspace>/.automata/projects/<name>/permissions.toml`   | `project`         |
-| session   | `--set permissions.…`                                      | `session`         |
-| role      | the agent role profile                                     | `role`            |
+| Layer     | Where                                                        | Scope             |
+| --------- | ------------------------------------------------------------ | ----------------- |
+| global    | `~/.automata/permissions.toml` (`AUTOMATA_HOME` overrides)   | `global`          |
+| ancestors | every existing ancestor `<dir>/.automata/permissions.toml`   | `global`/ancestor |
+| workspace | `<workspace>/.automata/permissions.toml`                     | `workspace`       |
+| project   | `<workspace>/.automata/projects/<name>/permissions.toml`     | `project`         |
+| session   | `--set permissions.…`                                        | `session`         |
+| role      | the agent role profile                                       | `role`            |
+| managed   | OS managed directory `permissions.toml` (read-only, highest) | `global` (meet)   |
 
 Every layer that writes a `[permissions]` table becomes its own policy. The
 broker meets policies; it does not replace a lower layer's list with the
 effective configuration value. This is why `workspace mode = "allow"` cannot
 lift a global `deny`, and `workspace deny = []` cannot erase a global deny.
+
+The managed layer is fixed by the OS (`/etc/automata/managed/`,
+`/Library/Application Support/Automata/managed` or
+`%ProgramData%\Automata\managed`), must be a real non-writable directory and
+file set owned by the administrator, and is applied above session flags as
+well as user and project layers. Its `permissions.toml` is its own policy in
+the meet, so no user, workspace, project or session rule can widen a managed
+deny; only the managed layer itself may write `[managed]`. See
+`docs/configuration.md` and `docs/runbooks/managed-enterprise-policy.md`.
 
 ## Child directory layers
 

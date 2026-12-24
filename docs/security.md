@@ -101,3 +101,15 @@ fail-closed on timeout, crash or malformed responses, and explicit denial always
 blocks. Interceptor decisions are audited without payload secrets, and the
 permission broker, trust flow, approval prompts and sandbox still decide every
 security-sensitive operation without plugin input.
+
+## Managed enterprise policy
+
+An organization-managed layer in the OS-fixed directory above user, workspace,
+project and session configuration enforces provider/model/tool/MCP/plugin and
+interceptor allowlists, disables auto-answer bypass and source-plugin auto-build,
+can force the sandbox launcher and kernel audit logging, and adds meet-only
+permission rules. The directory and files must be real, non-writable by
+non-admins and root-owned in the production location; malformed or tampered
+policy fails resolution closed. Lower layers cannot write the `[managed]` table
+and cannot widen a managed permission deny. See
+`docs/runbooks/managed-enterprise-policy.md`.

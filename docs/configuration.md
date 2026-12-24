@@ -20,7 +20,17 @@ Layers in widening-to-narrowing order:
 3. global `~/.automata` (override with absolute `AUTOMATA_HOME`);
 4. every existing ancestor `.automata` directory;
 5. active workspace/repository `.automata`;
-6. session `--set key=value`.
+6. session `--set key=value`;
+7. organization managed policy: `/etc/automata/managed` on Linux,
+   `/Library/Application Support/Automata/managed` on macOS, and
+   `%ProgramData%\Automata\managed` on Windows.
+
+The managed layer is applied last, above session flags, and its path is fixed
+by the OS rather than an environment variable. Its directory and TOML files
+must be real files (not symlinks) and not group/other writable; in the
+production location they must also be owned by root on Unix. The managed layer
+may set ordinary settings and `[managed]`; every other layer that writes
+`[managed]` is refused with a typed error naming the file.
 
 Legacy extension roots (`$XDG_CONFIG_HOME/automata/tools`, `/plugins`,
 `/skills`) are searched below the canonical global layer with the same
@@ -50,6 +60,33 @@ sources. Registry files owned by other crates (`projects.toml`, `labels.toml`,
 Tracked layer contents: config, permissions, tools, plugins, skills, registry
 files and generated `.gitignore`. Runtime state, caches, sessions, backups,
 locks and resolved credentials are under ignored `state/` and related paths.
+
+## Managed policy controls
+
+The managed layer may set the `[managed]` table. An absent allowlist is open; a
+present list allows only its entries and `*` allows all; an empty list allows
+nothing. Allowlists prune the effective configuration and are re-checked at
+runtime before a request or plugin launch.
+
+| Key                    | Effect                                                         |
+| ---------------------- | -------------------------------------------------------------- |
+| `allowed_providers`    | provider names admitted by headless, daemon and models verbs   |
+| `allowed_models`       | model ids admitted before calls or model switches              |
+| `allowed_tools`        | configured tool backends and extension tool package names      |
+| `allowed_plugins`      | plugin names allowed to load; other manifests are skipped      |
+| `allowed_mcp_servers`  | MCP server names allowed to mount                              |
+| `blocked_interceptors` | interceptor ids or points omitted from registration/invocation |
+| `allow_bypass`         | false refuses daemon operator auto-answer (`--answer`)         |
+| `allow_auto_build`     | false forces source plugins to a prebuilt executable (no auto) |
+| `require_sandbox`      | true refuses the `AUTOMATA_SANDBOX_EXEC` launcher override     |
+| `require_audit`        | true refuses `AUTOMATA_GUARDRAILS=off`                         |
+| `allow_telemetry`      | reserved policy flag for opt-in telemetry hosts                |
+
+Network and sandbox restrictions use the ordinary keys in the managed layer
+(`[providers] network = "off"`, empty `[network] allow`, empty
+`[browser] net_allow`). `config explain` reports a winning managed value as
+`[managed policy <path>]`. Deployment examples and diagnostics are in
+`docs/runbooks/managed-enterprise-policy.md`.
 
 ## Writing configuration
 
