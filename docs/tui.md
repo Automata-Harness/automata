@@ -552,6 +552,48 @@ fourteen bundled skins. Invalid plugin documents show a dismissible error banner
 and leave the previous catalogs active; a plugin style/theme cannot overwrite a
 user definition.
 
+## Shared UI document model (schema v1)
+
+Plugins and workspace projections may describe interface regions with the
+shared Rust document model in automata-ui::document. It is declarative data:
+schema_version 1 with one root UiNode. The closed intrinsic set is stack, row,
+col, box, border, text, markdown, code, diff, table, tree, list, card, button,
+input, select, toggle, tab-strip, overlay, hover-card, modal, toast, separator,
+progress and scene-ref. There are no scripts, expressions or arbitrary code
+intrinsics.
+
+A node has a unique id, an intrinsic kind, optional text, title and fallback,
+namespaced surface hints (tui., web., gui. or plugin.), scalar props, a closed
+action id and optional children. Action ids are closed; protected authority
+actions (permission_answer, rename_session, delete_session) and protected ids
+containing permission, permissions, trust, policy, auth, credential,
+credentials, rename, delete or approval are refused in plugin documents.
+
+Bindings are readable over closed snapshot sources: sessions, open_sessions,
+workspace, context, transcript, sidebar, sidebar_panels and plugin_projections.
+Field paths have at most four safe lowercase segments, reject traversal and
+unknown source fields, and filter maps have at most eight entries. Format
+templates allow at most four {field} tokens without format specifiers;
+conditions use a safe field with equals or truthy=true; take is clamped to
+1..=16. Validation errors carry stable codes such as document.unknown_field,
+document.invalid_binding, document.protected_region, document.limit_exceeded
+and document.unsupported_schema.
+
+Limits: document size 64 KiB, 256 nodes, depth 16 (root is depth 1), text and
+fallback 8 KiB, title 512 bytes, id/hint key 64 bytes, 16 hints/props per node
+and 256 bytes per prop/hint value. Duplicate ids, invalid ids, unknown fields
+and invalid actions/intrinsics are refused deterministically.
+
+Each renderer advertises a CapabilityReport: surface, supported schema
+versions, supported and unsupported intrinsic names and fallback support. An
+unsupported intrinsic resolves to its declared fallback text, or the
+deterministic [unsupported kind] string, and emits a FallbackDiagnostic with
+the node path, id, kind and fallback text; it never panics or blanks a surface.
+TUI, Web and GUI expose ui_document_capabilities and resolve_ui_document for
+conformance. Shared JSON fixtures live under
+automata-base/crates/automata-ui/fixtures/documents and are consumed by all
+three client test suites.
+
 ## Plugin keybindings and command layers
 
 Plugins may declare executable `keybindings` in `plugin.register` (capability
