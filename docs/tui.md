@@ -83,20 +83,33 @@ no data show explicit empty states (`No annotated symbol yet`, etc.).
 
 The row below the header is the horizontal **open session tab strip** for the
 current workspace, separate from the daemon's living `sessions` list
-(`open_sessions` in the snapshot). Tabs have adaptive widths (min 8, default
-22, max 32) with `‹N` / `N›` overflow markers and the active tab stays visible.
-Clicking a tab switches session and `+ new` creates one. `Ctrl-R` (or
-`Alt-R`) renames the hovered session tab, or the active tab when the pointer is
-not over one. Hovering a tab reveals
-`✕`, middle-click closes it without selecting, `Alt-W` or palette "Close session
+(`open_sessions` in the snapshot). New sessions append their tab on the
+right and become active without reordering or resizing existing tabs; selecting
+an already-open tab never reorders the strip. Tabs use fixed-width cells (default
+22 columns, configurable through the plugin control document) with `‹N` /
+`N›` overflow markers, a persistent minimal-scroll window, and the active tab
+stays visible. Clicking a tab switches session and `+ new` creates one.
+`Ctrl-R` (or `Alt-R`) renames the hovered session tab, or the active tab when
+the pointer is not over one. Hovering a tab reveals `✕` and a rich hover card
+showing the complete wrapped title plus status, id, workspace, branch, model,
+agent, cell count and context when those snapshot fields are present. The card
+has no hit region, clamps inside the terminal, and never steals clicks.
+Middle-click closes a tab without selecting; `Alt-W` or palette "Close session
 tab" closes the active tab, and closing never deletes the session. Closing the
 active tab selects the right neighbour else the left; closing the last tab shows
 the empty "No open session tab" state so `Ctrl-P` → Sessions can reopen one.
-Sessions manager `Enter` reuses an existing tab or opens a closed session in a
-new tab; a bounded recently-closed stack is available from palette "Reopen
-closed session tab". Long active titles reveal their suffix with a width-aware
-marquee (disabled by `AUTOMATA_REDUCED_MOTION=1`; the Sessions modal wraps the
-selected full title). The
+Sessions manager `Enter` reuses an existing tab or reopens a closed session at
+its previous index; a bounded recently-closed stack is available from palette
+"Reopen closed session tab". Long active titles reveal their suffix with a
+width-aware marquee (disabled by `AUTOMATA_REDUCED_MOTION=1`; hover uses the
+full-title card instead and the Sessions modal wraps the selected full title).
+The plugin control document may tune the strip through `session_tabs`:
+`width` (12..32), `gap` (0..2), `show_index`, `show_status`,
+`title_template` (with `{index}`, `{status}` and required `{title}`),
+`order` (`canonical`, `reverse` or `status-first`; presentation only, daemon
+state never changes), `selection` (`preserve` or `center`), and `hover_card`
+(boolean or `{enabled, max_width, fields}`). Invalid values reject the whole document atomically; out-of-range
+numeric fields are clamped. The
 sidebar renders the workspace name and branch, a default Subagents summary
 from the snapshot, any panels a UI plugin contributes through its control
 document (`sidebar`: `[{id, title, items[]}]`), and the context meter. Every
@@ -518,9 +531,13 @@ UI plugins declare the `ui:control` capability and register controls in
 `plugin.register`. The Rust plugin host exposes `PluginHost::ui_control(action)`;
 the bundled Go plugin (`plugins/ui-panels/design`) answers `ui.control` with
 `version: 2`, `label`, `default_style`, `default_theme`, `styles`, `themes`,
-`key_hints` and `panels`. All 14 skins and themes come from Go; each style
-carries the chrome vocabulary above and each theme carries semantic tokens or a
-`base16` map.
+`key_hints`, `panels`, `sidebar`, `session_naming` and `session_tabs`. All
+14 skins and themes come from Go; each style carries the chrome vocabulary above
+and each theme carries semantic tokens or a `base16` map. The `session_tabs`
+policy controls fixed tab width, gap, index/status decoration, title template,
+presentation order and the rich hover card; the daemon snapshot carries the
+matching rich session metadata (branch, model, agent, workspace, cell count,
+context) for every surface.
 
 `ui.control` actions: `describe` (default document), `apply` with `style` and/or
 `theme` to record the active skin, `preview` with `skin` to return the resolved
