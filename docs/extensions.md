@@ -379,6 +379,12 @@ authority is not interceptable: the protected deny list is
 any plugin receives a request, so permissions, trust, approvals, audit,
 sandboxing and policy answers stay host decisions.
 
+## Plugin authoring and conformance
+
+See [plugin-authoring.md](plugin-authoring.md) for the v2 quickstart, typed
+SDK helpers, conformance kit, validator CLI, examples and legacy migration
+matrix.
+
 ## Protected authority and capability transparency
 
 Plugin document validation refuses protected authority region segments and
