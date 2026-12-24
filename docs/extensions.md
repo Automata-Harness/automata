@@ -385,6 +385,49 @@ See [plugin-authoring.md](plugin-authoring.md) for the v2 quickstart, typed
 SDK helpers, conformance kit, validator CLI, examples and legacy migration
 matrix.
 
+## Custom pane escape hatch
+
+Declarative UI documents cover ordinary plugin regions; a bespoke widget that
+cannot be expressed with intrinsics uses the bounded `custom_pane` payload
+returned by `ui.pane` (capability `ui:pane`). The shared schema lives in
+`automata_ui::custom_pane` and is validated by every adapter before rendering;
+the plugin process is never on the render path.
+
+A custom pane declares `schema_version = 1`, a lowercase stable `id`, a
+title, explicit `targets` (`tui`, `web`, `gui`), optional closed safe
+`actions`, `update_rate_hz` (1..=30), `max_width` (4..=64),
+`max_height` (2..=24), a non-empty `fallback`, and one render payload:
+
+- `canvas`: bounded rows (at most 64x24 cells, exact declared height, rows
+  no wider than declared width) drawn by TUI as a cell grid, Web as an escaped
+  preformatted figure and GUI as monospace labels in the Plugins inspector.
+- `scene`: at most 64 `text`/`rect`/`line` primitives within declared bounds,
+  drawn host-side as cell/text primitives on TUI, escaped SVG on Web and egui
+  shapes with AccessKit-visible text labels on GUI.
+- `html` (Web target required): a self-contained static fragment of at most
+  16 KiB with no scripts, event attributes, forms, frames, external URLs, CSS
+  `url()` or `@import`. Web renders it in an iframe with `sandbox=""`,
+  an opaque origin, `referrerpolicy="no-referrer"` and a host-owned
+  Content-Security-Policy (`default-src 'none'; style-src 'unsafe-inline';
+img-src data:`). Unsafe or oversized fragments fail closed to the error
+  fallback and never reach the host DOM.
+
+Each pane has `fallback` text when a surface is not targeted, HTML is opened on
+a non-Web surface, or validation fails. The sample `ui-panels` pane carries an
+activity bar chart as a `canvas` targetable on all three surfaces.
+
+Pane actions use a strict bridge: the host issues a nonce, the embedded resource
+may post only `{"type":"automata.pane.action","pane":id,"action":action,"nonce":nonce,"sequence":n}`,
+with no extra fields and only closed non-authority actions declared by the pane.
+`PaneBridge` checks frame source, origin, nonce, message size, action membership,
+the closed authority deny list and update/message rate ceilings, and records audit
+entries with pane id, action and stable reason only (never tokens or payloads).
+Forged actions, cross-origin/source messages, nonce mismatches, oversized messages
+and rate floods are refused and audited. Adapters render only declared action
+buttons in host-controlled DOM/egui controls; protected authority actions
+(permission answer, rename/delete session, trust, auth, policy and audit) can
+never be emitted by a pane.
+
 ## Protected authority and capability transparency
 
 Plugin document validation refuses protected authority region segments and

@@ -65,6 +65,15 @@ negotiation, the plugin host timeout/restart boundary, validator defaults and
 host-rendered authority UI are the current boundaries. Never treat plugin UI
 claims or plugin status text as permission.
 
+Custom pane escape hatches are bounded host-rendered data: canvas/scene
+payloads are validated for dimensions, primitives and rate ceilings, while the
+only raw HTML path is a Web target static fragment sanitized against scripts,
+event handlers, forms, frames, CSS URL/import and external references, rendered
+inside a scriptless opaque-origin iframe with `sandbox=""` and a host-owned
+CSP. Pane action messages pass source/origin/nonce/action/rate checks with
+token-free audit and no authority actions. Oversized, malformed or hostile pane
+payloads degrade to fallback text and never enter host DOM or renderer scripts.
+
 ## Extension trust
 
 Session kernels inherit only the allowlisted user-shell environment names in
