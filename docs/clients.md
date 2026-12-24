@@ -110,6 +110,15 @@ log without the token. Session handoff across machines uses
 optional signature and optional passphrase encryption; see
 [install.md](install.md) and [security.md](security.md).
 
+## Background work
+
+The Web inspector includes a Background tab showing persisted worker limits,
+task rows with status/reason/worktree, Start demo task/Refresh controls,
+Pause/Resume/Cancel/Fork/Cleanup buttons and an inline diff review panel for
+untracked and tracked changes. The same state and controls are available through
+`automata bg ...`; snapshots carry `background` for other clients. See
+[background.md](background.md) for limits, isolation and recovery rules.
+
 ## Notifications and attention controls
 
 Notification routing is opt-in and shared by every surface through the

@@ -255,6 +255,28 @@ resolution and audit redaction. Operators should prefer HTTPS gateway
 endpoints with broker-held headers; incoming-webhook URLs that embed a channel
 token are stored only in the mode-0600 settings file and are never logged.
 
+## Background worker threat model
+
+Background tasks run as local processes in isolated git worktrees under
+`.automata/worktrees/<id>` with mode-0600 metadata under
+`.automata/state/background/`. The launcher clears the environment and sets
+only an allowlist (`PATH`, `LANG`, task-local `HOME`/`TMPDIR`/cache/state,
+task paths and the explicit network policy); explicit environment declarations
+with credential-like names (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `CREDENTIAL`,
+`AUTH`, `COOKIE`) are refused, so parent provider secrets never reach a worker.
+Network policy defaults to `off` and is handed to the worker/sandbox launcher
+as `AUTOMATA_NETWORK`; the sandbox boundary remains the launcher's
+responsibility. Each task has its own artifact directory and log files; cleanup
+removes the worktree, branch and artifacts only for inactive tasks, refusing a
+dirty worktree unless force is explicit. Recovery kills live orphan process
+groups from a previous manager process, marks them orphaned and removes clean
+worktrees while keeping dirty ones for review. Limits cap concurrent lanes,
+queue depth, starts per rolling minute, total and per-task token reservations,
+and delegation depth; full queues and over-depth forks are refused before a
+worktree is created. The web background actions inherit the loopback backend's
+same-origin, UI-marker and action-rate protections and are explicit local
+operator commands.
+
 ## Managed enterprise policy
 
 An organization-managed layer in the OS-fixed directory above user, workspace,

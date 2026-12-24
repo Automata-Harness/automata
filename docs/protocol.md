@@ -2149,6 +2149,21 @@ by the TUI palette's notification enable/test/clear-quiet commands, by the Web
 inspector Notifications tab and by the native GUI Notifications tab. Deep links
 use `/?session=<id>`; the web client selects that session on load.
 
+### Background worker actions
+
+Snapshots carry `background: {limits, tasks}` with per-task lease metadata
+(`id`, `title`, `status`, `reason`, `worktree`, `branch`, `pid`, `priority`,
+`budget_tokens`, `depth`, `parent`, `network`, `steer_count`, `exit_code`,
+`cleaned` and log/artifact paths). The web actions are `background_limits`,
+`background_start`, `background_list`, `background_status`, `background_logs`,
+`background_pause`, `background_resume`, `background_cancel`,
+`background_steer`, `background_fork`, `background_diff`, `background_cleanup`
+and `background_recover`. They share the file-backed lease store in
+`.automata/state/background/` with `automata bg ...`, enforce persisted
+concurrency/rate/budget limits, and return the updated snapshot plus a typed
+field (`background_task`, `background_logs`, `background_diff` or
+`background_recovery`). See [background.md](background.md).
+
 ### Session archives
 
 `automata session export`, `import` and `inspect` implement schema version 1 of
