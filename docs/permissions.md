@@ -141,6 +141,38 @@ failing closed on timeout/crash/malformed responses and explicit denial always
 blocking. The broker's meet semantics, approval prompts and the sandbox remain
 the authority for every security-sensitive call.
 
+## Sandbox backends and supported OS matrix
+
+The sandbox profile is data; a backend must enforce it or the process does not
+start. The capability matrix lives in `automata_sandbox::backend` and is
+reported by `automata doctor --sandbox`. There is no silent fallback to an
+unconfined process:
+
+| platform       | backend                                    | filesystem + network modes                                                          | limitations / refusal                                                                                                                           |
+| -------------- | ------------------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux          | Landlock launcher                          | allowlist grants; `off` network namespace, `proxy` loopback TCP port, `on`          | Landlock ABI 1 floor; `proxy` needs ABI 4, `off` needs unprivileged user namespaces; `--probe` supported                                        |
+| WSL2           | Linux Landlock launcher                    | same as Linux                                                                       | host check must pass: `WSL_DISTRO_NAME` or a Microsoft kernel release; failed check refuses                                                     |
+| macOS          | Seatbelt via `/usr/bin/sandbox-exec`       | allowlist grants, `off` deny network, `proxy` loopback TCP port, `on` allow network | missing `sandbox-exec` is a refusal; `--probe` is Linux-only (`--explain` is available)                                                         |
+| native Windows | Windows AppContainer/job backend not built | none                                                                                | refused before launch with `sandbox.backend_unavailable` naming the WSL2 path; `automata doctor --sandbox` reports skipped with the same reason |
+| other          | unavailable                                | none                                                                                | refused with `sandbox.backend_unavailable`                                                                                                      |
+
+The launcher argv format (`--cwd`, `--net`, `--ro/--rx/--rw`, then `--`) is
+platform-independent and round-trips through both parsers. The committed CI
+matrix job `sandbox-matrix` (currently disabled with the rest of
+pre-production CI) runs policy/arg tests on ubuntu-24.04, macos-15 and
+windows-2025 and Live Linux Landlock confinement smoke on the Ubuntu runner.
+A request for an unknown profile, missing grant, unsupported network mode or
+unavailable backend is refused before any program is spawned; `doctor`
+reports the selected backend, platform and Landlock ABI in its sandbox finding.
+
+The macOS Seatbelt profile is generated deny-by-default from the same grants:
+read grants emit `file-read*`, read-execute also emits `process-exec`, read-write
+emits `file-write*` and never `process-exec`, and network modes map to
+`deny network*`, `allow network*` or one `network-outbound` remote TCP rule.
+Paths are escaped so a filename cannot inject SBPL syntax. Linux remains the
+locally live-verified backend; macOS and Windows paths are compiled/tested by
+the cross-platform matrix job and cannot be run in this Linux workspace.
+
 ## Live model spend gate
 
 Every live provider call asks `model.call` for the model id and `net.http` for

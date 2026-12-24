@@ -1,6 +1,6 @@
 # Errors
 
-`automata-errors` is the closed set of refusal codes. Every refusal carries one of the 61 codes below, one sentence, structured detail, whether a retry can help, and the catalog hint and next actions.
+`automata-errors` is the closed set of refusal codes. Every refusal carries one of the 62 codes below, one sentence, structured detail, whether a retry can help, and the catalog hint and next actions.
 
 A model-facing refusal is rendered as:
 
@@ -35,10 +35,11 @@ A code not in this set is reported as `internal.unexpected` rather than guessed.
 
 ## sandbox
 
-| code                      | class    | retryable | hint                                                                                                                    | next actions                                                                                   |
-| ------------------------- | -------- | --------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `sandbox.landlock_failed` | terminal | no        | the sandbox ruleset could not be applied, so the kernel was refused; the harness never falls back to running unconfined | do not retry; the failure is the host's; report the correlation id so the ruleset can be fixed |
-| `sandbox.profile_missing` | terminal | no        | the named sandbox profile does not exist; the detail names the profile that was asked for                               | name a profile the configuration declares; or ask for the profile to be added                  |
+| code                          | class    | retryable | hint                                                                                                                       | next actions                                                                                         |
+| ----------------------------- | -------- | --------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `sandbox.landlock_failed`     | terminal | no        | the sandbox ruleset could not be applied, so the kernel was refused; the harness never falls back to running unconfined    | do not retry; the failure is the host's; report the correlation id so the ruleset can be fixed       |
+| `sandbox.profile_missing`     | terminal | no        | the named sandbox profile does not exist; the detail names the profile that was asked for                                  | name a profile the configuration declares; or ask for the profile to be added                        |
+| `sandbox.backend_unavailable` | terminal | no        | no sandbox backend on this platform can enforce the profile; the detail names the platform, backend and missing capability | do not retry and do not run unconfined; use a supported platform or WSL2 with the host check passing |
 
 ## kernel
 

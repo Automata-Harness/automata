@@ -74,6 +74,15 @@ CSP. Pane action messages pass source/origin/nonce/action/rate checks with
 token-free audit and no authority actions. Oversized, malformed or hostile pane
 payloads degrade to fallback text and never enter host DOM or renderer scripts.
 
+Sandbox confinement is backend-negotiated and fail-closed: Linux uses
+Landlock, macOS uses Seatbelt SBPL through `/usr/bin/sandbox-exec`, WSL2 uses
+Linux Landlock only after a WSL host check passes, and native Windows/unknown
+platforms refuse with `sandbox.backend_unavailable` before spawning any
+process. `automata doctor --sandbox` reports the selected backend, platform and
+Landlock ABI and skips/reports missing backends instead of claiming confinement.
+The launcher never falls back to running unconfined; profile validation, grant
+resolution and network mode checks all run before `exec`.
+
 ## Extension trust
 
 Session kernels inherit only the allowlisted user-shell environment names in
