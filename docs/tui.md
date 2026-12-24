@@ -594,6 +594,18 @@ conformance. Shared JSON fixtures live under
 automata-base/crates/automata-ui/fixtures/documents and are consumed by all
 three client test suites.
 
+Resolved rendered nodes also carry their title, closed action id, surface
+hints, scalar props and resolved binding items (id, text, active) so adapters
+share ordering and labels without re-reading the raw document. The
+responsive_panels_v1 fixture defines stack, tab-strip, hover-card, list and
+scene-ref fallback nodes. The Web DOM adapter renders escaped text, accessible
+roles/labels, capability metadata and native keyboard-activatable buttons; the
+egui adapter renders AccessKit-visible labels with theme role colours. Both
+consume snapshot.ui_document, defaulting to the shared fixture, and the Web
+fixture backend exposes a document_override reset scenario for adapter tests.
+Unsupported or invalid documents degrade to explicit fallback or an error
+banner instead of panicking or blanking the surface.
+
 ## Plugin keybindings and command layers
 
 Plugins may declare executable `keybindings` in `plugin.register` (capability
