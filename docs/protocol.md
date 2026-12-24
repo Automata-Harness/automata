@@ -42,9 +42,21 @@ is listening. Nothing else may bind it.
   3 puts derived state under, so the socket is a configured path rather than a
   constant; `automatad serve --socket <path>` overrides it. The built-in default for
   `state_dir` is installation-wide, so a machine hosting several workspaces sets
-  it per workspace or passes `--socket`. Loopback only; no TCP listener in v1.
+  it per workspace or passes `--socket`. Loopback Unix socket only by default; no
+  TCP listener is opened unless remote access is explicitly configured.
   The daemon refuses to bind over an existing file rather than unlinking it,
   because unlinking a live socket steals its clients.
+- **Peer credentials on the Unix socket.** The daemon reads `SO_PEERCRED` before
+  attaching a local connection and refuses any peer whose UID differs from the
+  daemon's effective UID. Local connections are trusted after that check and do
+  not carry a bearer token.
+- **Opt-in authenticated TLS remote transport.** `automata remote configure`
+  writes `<workspace.state_dir>/remote.toml` with `enabled = true`, a bind
+  address, a certificate chain and private key. A non-loopback bind also needs
+  `allow_remote = true`; without it start refuses before binding. TLS is required
+  for every remote listener. `automata remote disable` stops the listener on the
+  next daemon start. The same protocol, framing and event stream run over the
+  TLS listener.
 - **The socket is `0600` inside a `0700` run directory.** `bind` gives a socket
   the process umask, which is `0755` under the usual `0022`; the daemon sets the
   mode itself, so the answer does not depend on the operator's umask. The
@@ -88,6 +100,27 @@ refused with `protocol.handshake_required`.
   }
 }
 ```
+
+A remote connection adds `"auth": "<bearer-or-pairing-token>"` to `hello`. The
+daemon answers with the normal `welcome`; when a one-time pairing code was
+exchanged, `welcome.auth_token` carries the durable bearer token once. A missing,
+invalid, expired, revoked or replayed token is refused with
+`permission.denied` and the connection closes. Tokens are hashed at rest in
+mode-0600 `remote/tokens.toml`, are printed once on issue/rotate/pair, and may
+be read-only (`read`), mutating (`write`) or administrative
+(`admin`; implies read and write). `automata remote issue|rotate|revoke|pair|list` manages
+them; rotation invalidates the previous secret immediately, revocation and expiry
+are re-checked on every request, and a pairing code exchanges at most once.
+
+Methods are classified by required scope in `automata_proto::auth` (unknown methods
+fail closed as writes). An authenticated session created by a principal is owned
+by that principal: session-bearing requests and explicit subscription filters for
+another principal's session are refused, `session.list` returns only the
+principal's sessions, and an unfiltered subscription receives only the principal's
+own session events. Local Unix-socket clients retain the existing one-owner trust
+model. Every authentication, scope, cross-principal, TLS failure and rate-limit
+event is audited in `remote/audit.log` with the principal id and stable reason
+only; tokens, pairing codes and credential values never appear in audit output.
 
 The answer is `welcome`:
 
@@ -1906,10 +1939,12 @@ always present: a surface that drops it must not present the rows as a gate.
   a provider response body lives under `http/<run>/` and a run keeps the two
   sets before it, removing the rest at its start (`docs/providers.md`). The
   event stream never promises a path is still there.
-- Authentication beyond file permissions. v1 is loopback, one owner, and the
-  socket's `0600` mode inside a `0700` directory is the boundary: there is no
-  token, no peer credential check and no TLS. A second principal that can read
-  the socket file can speak the protocol, and nothing here would notice.
+- How a deployment stores TLS private keys or rotates certificates. The
+  daemon validates and loads the configured PEM chain/key and refuses a
+  non-loopback bind without `allow_remote`, but certificate issuance, renewal,
+  file ownership and distribution are the operator's. The safe default remains
+  the loopback Unix socket or an SSH tunnel to that socket; remote TLS is opt-in
+  and never enabled by a default configuration.
 - The shape of a plan projection, an event payload or a permission rule. Those
   belong to `automata-plan`, `automata-events` and `automata-permissions`, and are versioned by
   `SCHEMA`.

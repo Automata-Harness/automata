@@ -63,6 +63,30 @@ REPL-Tools, plugins and the manifest; `--uninstall` removes only files the
 manifest lists. If Go was unavailable during install, the installer warns that
 bundled Go plugins were skipped; rerun with Go on PATH to install them.
 
+## Remote access over authenticated TLS
+
+The default remains the loopback Unix socket (or an SSH tunnel to it). Remote
+TLS is opt-in; every remote client must present a bearer token (or exchange a
+one-time pairing code) in `hello.auth`. Create a certificate/key pair and
+configure the listener under the workspace state directory:
+
+```sh
+automata remote configure --root ~/project \
+  --bind 127.0.0.1:8788 --cert /path/cert.pem --key /path/key.pem
+automata remote issue --root ~/project laptop --scope read --scope write
+automata remote pair --root ~/project browser --scope read
+automata remote list --root ~/project
+automata remote rotate --root ~/project <token-id> --scope read
+automata remote revoke --root ~/project <token-id>
+automata remote disable --root ~/project
+```
+
+A non-loopback bind such as `0.0.0.0:8788` is refused unless
+`--allow-remote` (`allow_remote = true`) is passed; TLS files are always
+required. Tokens are printed once, stored as hashes at mode 0600, and audited
+under `<state_dir>/remote/audit.log` without their values. See
+[security.md](security.md) for the threat model and scope rules.
+
 ## Quickstart: install to first run
 
 After installing into a prefix and putting it on PATH:

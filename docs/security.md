@@ -102,6 +102,55 @@ blocks. Interceptor decisions are audited without payload secrets, and the
 permission broker, trust flow, approval prompts and sandbox still decide every
 security-sensitive operation without plugin input.
 
+## Remote access threat model and controls
+
+The default deployment is one local user: a loopback Unix socket (`0600` inside a
+`0700` directory) plus a `SO_PEERCRED` UID check against the daemon's
+effective UID. SSH tunneling to that socket remains the safest remote pattern:
+the SSH server authenticates the user and transports bytes without exposing any
+TCP listener. Remote TLS access is an explicit opt-in for deployments that
+cannot tunnel.
+
+When `<workspace.state_dir>/remote.toml` has `enabled = true`, the daemon
+requires TLS and binds the configured address. A non-loopback bind is refused
+unless `allow_remote = true` is also set; a malformed certificate or key
+refuses start before any listener is created. The listener rate-limits TCP
+connections per source IP per minute, caps the TLS handshake deadline, and
+audits denied connections and TLS failures without token material. The embedded
+web server retains loopback-only binding, rejects cross-origin and null origins
+against the request Host, requires the `X-Automata-UI` marker and same-origin /
+same-site fetch metadata on mutating routes, caps action bodies at 1 MiB, and
+rate-limits mutating actions per window. Static responses carry no-store,
+nosniff, no-referrer, frame-deny and a self-only Content-Security-Policy.
+
+Every remote protocol connection must present a token in `hello.auth` before
+any method runs. Tokens are random 256-bit secrets stored only as BLAKE3
+hashes in a mode-0600 store. Scopes are closed: `read` covers inspection and
+streaming, `write` covers session mutations, and `admin` covers
+configuration, credentials, trust and install/remove operations; any method not
+explicitly classified fails closed as a write. Tokens may expire, be revoked, or
+be rotated (replacing the stored hash so the old secret stops working
+immediately). Every request revalidates the token, so revocation and expiry take
+effect on live connections.
+
+A one-time pairing code (`automata remote pair`) expires after a short TTL and
+can be exchanged in `hello.auth` exactly once; the welcome returns a durable
+token once, and replay is refused. Sessions created by an authenticated principal
+are owned by that principal: requests naming another principal's session (or an
+unowned local session) are refused, session lists omit other owners, explicit
+subscriptions for another owner are refused, and unfiltered event streams are
+filtered to the principal's own sessions. `admin` tokens may inspect all sessions as
+an explicit administrative grant.
+
+Audit records (`remote/audit.log`, mode 0600) contain the operation, principal
+id, outcome and stable reason for handshake, reauthentication, scope/session
+authorization, TLS failure and rate-limit events. They never contain bearer
+tokens, pairing codes, credentials or request payloads. Threat cases covered by
+tests include missing/invalid/expired/revoked tokens, cross-principal session and
+subscription access, pairing replay, plaintext traffic to the TLS listener,
+malformed certificates, non-loopback binds without explicit allow, mismatched
+or absent Host/Origin, null origins, cross-site writes and action rate limits.
+
 ## Managed enterprise policy
 
 An organization-managed layer in the OS-fixed directory above user, workspace,
