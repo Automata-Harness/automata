@@ -332,6 +332,53 @@ includes `plugin_command` plus the effects in the response. The bundled
 `ui-panels` plugin registers `ui-panels.status` with `/status` and the
 `alt+y` command key while its legacy `alt+v` action binding remains.
 
+## Policy interceptors and extension-point governance
+
+Version-2 plugins with the runtime `interceptor:register` capability may
+register up to 16 bounded interceptors. Observation hooks continue to use the
+separate `hook:observe` capability and event subscriptions; interceptors are
+transform or veto points with typed inputs and mutable outputs. Each
+declaration has a safe namespaced id, a point from the closed non-security
+catalog and a priority in `-1000..=1000`. Unknown points, protected points,
+duplicate ids, out-of-range priorities and malformed declarations are refused
+atomically.
+
+The closed interceptable points are:
+
+| Point | Input | Mutable output | Failure policy |
+| --- | --- | --- | --- |
+| `session_naming` | `workspace`, `topic`, `template` | `template` | fail-open |
+| `prompt_augmentation` | `session`, `prompt`, `mode`, `surface` | `prompt` | fail-closed |
+| `presentation_policy` | `style`, `theme`, `surface` | `style`, `theme` | fail-open |
+| `plugin_command_routing` | `id`, `surface`, `context` | `id` | fail-closed |
+
+Interceptors return `allow`, `modify` with a non-empty subset of the point's
+mutable output fields, or `deny` with a bounded reason. Inputs and outputs are
+validated atomically (unknown fields, unsafe identifiers, oversized data and
+wrong types are refused). Modified values flow to the next interceptor in
+deterministic order: higher priority first, then plugin name and interceptor id
+ascending. The runtime exposes the ordered registry with tie `conflict`
+diagnostics for equal point/priority declarations.
+
+A plugin timeout, crash or malformed response follows the point policy. Fail-open
+points skip that interceptor and keep the current host value; fail-closed points
+refuse the host action with a typed interceptor error. An explicit `deny`
+always refuses the action regardless of point policy. Every decision is
+recorded in the bounded runtime audit stream without input or output payloads,
+and runtime metrics expose counts per decision plus p50/p95 call latency in
+microseconds. Snapshots include `plugin_interceptors` and
+`plugin_interceptor_metrics`.
+
+The daemon wires the four points into explicit action paths only (session
+naming, prompt submission, style/theme presentation and plugin command
+routing); snapshots and render paths never call plugin processes. Security
+authority is not interceptable: the protected deny list is
+`permissions.decide`, `permissions.answer`, `trust.evaluate`,
+`auth.verify`, `audit.enforce`, `sandbox.exec`, `policy.answer` and
+`secret.access`. Attempts to call or register those points are refused before
+any plugin receives a request, so permissions, trust, approvals, audit,
+sandboxing and policy answers stay host decisions.
+
 ## REPL-MCP: MCP servers for a session
 
 MCP declarations live in `config.toml` under `[mcp.servers.<name>]` at the

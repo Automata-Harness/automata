@@ -87,4 +87,8 @@ commands and event subscriptions: commands project to palettes, slash input
 and keybindings per surface; typed host effects are validated atomically before
 execution; and event delivery runs asynchronously on a bounded queue with
 cancellation, ordered replay cursors and secret-free audit records. Built-in
-keys and user overrides keep precedence over plugin declarations.
+keys and user overrides keep precedence over plugin declarations. Bounded
+interceptors may transform only the closed non-security points (session naming,
+prompt augmentation, presentation policy, plugin command routing) with
+deterministic priority/name/id ordering and declared fail-open/fail-closed
+policies; security authority points are on a protected deny list.

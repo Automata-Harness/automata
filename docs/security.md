@@ -26,3 +26,16 @@ servers are processes or HTTP endpoints gated by the MCP permission gate and
 broker; credentials stay broker keys, never tokens. Project, parent and global
 extensions are untrusted until reviewed through the trust flow; Landlock, the
 permission broker and the sandbox remain the containment boundary.
+
+Policy interceptors are limited to the closed non-security points in
+`docs/extensions.md` (`session_naming`, `prompt_augmentation`,
+`presentation_policy`, `plugin_command_routing`) and remain separate from
+observe-only event hooks. The protected authority deny list - permissions
+decisions and answers, trust evaluation, authentication, audit enforcement,
+sandbox execution, policy answers and secret access - cannot be intercepted;
+registration and invocation are refused before a plugin process is contacted.
+Mutating gates (`prompt_augmentation` and `plugin_command_routing`) are
+fail-closed on timeout, crash or malformed responses, and explicit denial always
+blocks. Interceptor decisions are audited without payload secrets, and the
+permission broker, trust flow, approval prompts and sandbox still decide every
+security-sensitive operation without plugin input.

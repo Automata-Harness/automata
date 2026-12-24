@@ -121,4 +121,12 @@ originals backed up under `<layer>/state/backups/`. Only existing ancestor
 `.automata` directories are migrated; missing ancestor directories are never
 created. Manifests (`tool.toml`, `plugin.toml`) only declare needs; the broker
 rules are the only grants, and a narrower layer can only deny or ask more.
-Plugin `targets` are UI applicability, never permission.
+Plugin `targets` are UI applicability, never permission. Plugin policy
+interceptors (`docs/extensions.md`) cannot intercept permission decisions,
+permission answers, trust evaluation, approvals, audit enforcement, sandbox
+execution, policy answers or secret access; those protected authority points are
+refused before contacting a plugin. Interceptors only reach the closed
+non-security points, with `prompt_augmentation` and `plugin_command_routing`
+failing closed on timeout/crash/malformed responses and explicit denial always
+blocking. The broker's meet semantics, approval prompts and the sandbox remain
+the authority for every security-sensitive call.
