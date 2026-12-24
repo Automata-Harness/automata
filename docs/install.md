@@ -38,6 +38,7 @@ Typical prefix layout:
 <prefix>/bin/automata-gui
 <prefix>/bin/automata-coord
 <prefix>/bin/automata-sandbox-exec
+<prefix>/bin/automata-update
 <prefix>/lib/automata/python/automata_runtime/**
 <prefix>/lib/automata/repl-tools/todo/tool.toml
 <prefix>/lib/automata/repl-tools/workspace/tool.toml
@@ -48,6 +49,11 @@ Typical prefix layout:
 <prefix>/lib/automata/plugins/todo/automata-plugin-todo
 <prefix>/lib/automata/plugins/goal/plugin.toml
 <prefix>/lib/automata/plugins/goal/automata-plugin-goal
+<prefix>/lib/automata/licenses/LICENSE-MIT
+<prefix>/lib/automata/licenses/LICENSE-APACHE
+<prefix>/lib/automata/updater.py
+<prefix>/lib/automata/release_common.py
+<prefix>/lib/automata/release-version
 <prefix>/lib/automata/install.sha256
 ```
 
@@ -64,9 +70,67 @@ export PATH="<prefix>/bin:$PATH"
 
 The installer prints a PATH entry containing a Python 3.14 directory when the
 host's `python3` is older. `--verify` covers the binaries, runtime,
-REPL-Tools, plugins and the manifest; `--uninstall` removes only files the
-manifest lists. If Go was unavailable during install, the installer warns that
+REPL-Tools, plugins, licenses, updater, version marker and the manifest;
+`--uninstall` removes only files the manifest lists and updater state. If Go was unavailable during install, the installer warns that
 bundled Go plugins were skipped; rerun with Go on PATH to install them.
+
+## Install and update from a signed release
+
+A production install can start from the signed release directory produced by
+`.github/workflows/release.yml` instead of building from source. The
+directory carries per-target deterministic archives, CycloneDX SBOMs, in-toto
+SLSA provenance, `release.json`, `SHA256SUMS`, an Ed25519
+`SHA256SUMS.sig` signature, and an optional Debian package on Linux.
+Public publication and package-registry uploads stay disabled while the
+repositories are private; dry-run builds are the only pre-production output.
+
+Verify a release directory against the owner-pinned public key (never a key
+fetched from the same unsigned location):
+
+```sh
+python3 packaging/verify_release.py --release-dir dist \
+  --public-key /secure/automata-release-pub.pem --require-target linux-x86_64
+```
+
+The verifier checks the signature and key id, every checksum, each SBOM and
+provenance subject/tag/target, and refuses unsigned extra files. Local dry-run
+evidence adds `--allow-dry-run` and passes the emitted
+`dist/release-pubkey.pem`.
+
+Install from the signed release into a fresh prefix with the shell installer:
+
+```sh
+./packaging/install-release.sh --release-dir dist \
+  --public-key /secure/automata-release-pub.pem --prefix /tmp/automata-prefix
+```
+
+The installed prefix includes the six binaries,
+`bin/automata-update`, licenses, the Python runtime and bundled
+REPL-Tools/Go plugins when available, `lib/automata/release-version`,
+and the hash manifest. `automata-update` implements the signed update
+channel: version check, fresh mode-0700 staging (HTTPS only for remote
+channels), signature/checksum/SBOM/provenance verification, per-file atomic
+replacement of manifest-owned files with a backup, and rollback. It never
+reuses an untrusted download cache and leaves unrelated files in a shared prefix
+intact.
+
+```sh
+# compare installed and channel versions
+/tmp/automata-prefix/bin/automata-update check --release-dir dist \
+  --public-key /secure/automata-release-pub.pem --json
+# install a newer signed release and roll back if needed
+/tmp/automata-prefix/bin/automata-update update --release-dir dist \
+  --public-key /secure/automata-release-pub.pem
+/tmp/automata-prefix/bin/automata-update rollback
+/tmp/automata-prefix/bin/automata-update status --json
+```
+
+Before rollback, `automata update` on its own only reports the installed
+version, rollback guidance and an opt-in feed check; the stored
+`share/automata/updater/rollback/previous/` snapshot is what
+`automata-update rollback` restores. On Linux the release directory
+also carries `automata_<version>_<arch>.deb` for `dpkg -i`; publishing
+that package to an apt repository remains owner-gated with public releases.
 
 ## Remote access over authenticated TLS
 

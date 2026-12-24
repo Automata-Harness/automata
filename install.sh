@@ -9,6 +9,7 @@
 #   * copies bundled Python REPL-Tools to <prefix>/lib/automata/repl-tools;
 #   * builds and installs bundled Go plugins to <prefix>/lib/automata/plugins when Go is available;
 #   * installs the pinned `dill` next to it with `uv` when `uv` is available;
+#   * copies licenses, the signed-update helper and the release version;
 #   * writes <prefix>/lib/automata/install.sha256, a hash for every installed file;
 #   * prints the shell entry the operator adds to their profile. It does not
 #     write that entry, and it never writes into a project: no `.automata/`, no
@@ -54,6 +55,9 @@ checkout):
   <prefix>/lib/automata/python/automata_runtime/**
   <prefix>/lib/automata/repl-tools/<name>/tool.toml and *.py
   <prefix>/lib/automata/plugins/<name>/plugin.toml and built executable (when Go is available)
+  <prefix>/lib/automata/licenses/LICENSE-MIT and LICENSE-APACHE
+  <prefix>/lib/automata/updater.py, release_common.py and <prefix>/bin/automata-update
+  <prefix>/lib/automata/release-version
   <prefix>/lib/automata/install.sha256
 
 It does not write a project's `.automata/` and does not edit a shell profile. The
@@ -99,6 +103,11 @@ MODE=install
 MODE_SET=0
 PREFIX=${AUTOMATA_PREFIX:-$HOME/.local}
 FORCE=0
+VERSION=${AUTOMATA_VERSION:-}
+if [ -z "$VERSION" ]; then
+    VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$REPO/Cargo.toml" | head -n 1)
+fi
+[ -n "$VERSION" ] || die 2 "cannot determine the release version from Cargo.toml; set AUTOMATA_VERSION"
 
 # Exactly one mode flag is allowed, and `--install` is the default spelled out.
 set_mode() {
@@ -272,6 +281,8 @@ print_plan() {
     else
         say "  plugins   skipped (go is not on PATH)"
     fi
+    say "  version   $VERSION"
+    say "  extras    licenses, updater.py, release_common.py, bin/automata-update, release-version"
     say "  manifest  $MANIFEST"
     say "  build     cargo build --release --locked across component workspaces"
     if command -v uv >/dev/null 2>&1; then
@@ -323,7 +334,7 @@ verify_manifest() {
         }
     done < <(
         find "$LIB" -type f ! -name install.sha256 -print0 2>/dev/null
-        for name in "${BINARIES[@]}"; do [ -f "$BIN/$name" ] && printf '%s\0' "$BIN/$name"; done
+        for name in "${BINARIES[@]}" automata-update; do [ -f "$BIN/$name" ] && printf '%s\0' "$BIN/$name"; done
     )
 
     [ "$failed" -eq 0 ] || return 1
@@ -394,6 +405,27 @@ install_plugins() {
     done
 }
 
+copy_extras() {
+    mkdir -p -- "$LIB/licenses"
+    local license
+    for license in LICENSE-MIT LICENSE-APACHE; do
+        [ -f "$REPO/$license" ] && install -m 0644 -- "$REPO/$license" "$LIB/licenses/$license"
+    done
+    if [ -f "$REPO/packaging/updater.py" ]; then
+        install -m 0644 -- "$REPO/packaging/updater.py" "$LIB/updater.py"
+        install -m 0644 -- "$REPO/packaging/release_common.py" "$LIB/release_common.py"
+    fi
+    printf '%s\n' "$VERSION" >"$LIB/release-version"
+    cat >"$BIN/automata-update" <<'WRAPPER'
+#!/usr/bin/env sh
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Delegates to the installed signed-update helper beside this launcher.
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+exec python3 "$here/../lib/automata/updater.py" "$@"
+WRAPPER
+    chmod 0755 -- "$BIN/automata-update"
+}
+
 write_manifest() {
     local temporary=$MANIFEST.tmp
     mkdir -p -- "$LIB"
@@ -401,7 +433,8 @@ write_manifest() {
         printf '# automata install manifest, format 1\n'
         printf '# <sha256>  <path relative to the prefix>\n'
         local name
-        for name in "${BINARIES[@]}"; do
+        for name in "${BINARIES[@]}" automata-update; do
+            [ -f "$BIN/$name" ] || continue
             printf '%s  %s\n' "$(hash_file "$BIN/$name")" "bin/$name"
         done
         find "$LIB" -type f ! -name install.sha256 ! -name '*.tmp' -print0 | sort -z |
@@ -431,7 +464,9 @@ uninstall() {
     for name in "${BINARIES[@]}"; do
         rm -f -- "$BIN/$name"
     done
-    rm -f -- "$MANIFEST"
+    rm -f -- "$BIN/automata-update" "$MANIFEST"
+    rm -rf -- "$PREFIX/share/automata/updater"
+    rmdir -- "$PREFIX/share/automata" "$PREFIX/share" 2>/dev/null || true
     # Only empty directories this install created are removed. Something else
     # in the prefix is not ours to delete.
     find "$LIB" -depth -type d -empty -delete 2>/dev/null || true
@@ -470,6 +505,7 @@ install)
     copy_repl_tools
     install_plugins
     install_dill "$RUNTIME"
+    copy_extras
     write_manifest
     verify_manifest "$MANIFEST" >/dev/null || die 1 "the install manifest does not verify"
     say "installed automata under $PREFIX"

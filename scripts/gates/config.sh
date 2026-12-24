@@ -15,3 +15,4 @@ if [ -f scripts/ci/check_layers_test.py ]; then python3 scripts/ci/check_layers_
 for test in scripts/ops/rulesets_test.py scripts/ops/source_is_release_test.py scripts/ops/owner_approval_test.py scripts/ops/visibility_audit_test.py; do
     python3 "$test"
 done
+python3 packaging/release_test.py

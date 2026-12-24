@@ -1,106 +1,201 @@
-# Packaging
+# Packaging and signed releases
 
-What this is: the install layout `install.sh` writes, the manifest format that
-`--verify` and `--uninstall` read, and what a release artifact would have to
-contain. It is not a package-manager integration: no distribution recipe, no
-prebuilt binary and no registry entry exists in this tree.
+What this is: the install layout <code>install.sh</code> writes, the signed
+release directory <code>packaging/release.py</code> builds, the verifier
+<code>verify_release.py</code>, and the staged updater/rollback tool
+<code>updater.py</code> (installed as <code>&lt;prefix&gt;/bin/automata-update</code>).
+Public publication and public package-registry uploads are disabled while the
+repositories are private; dry-run builds and local verification are the only
+pre-production outputs.
 
-What it is not: a signed release. The manifest records SHA-256 values so a
-later verify can tell whether the installed files moved, not who built them.
-Nothing here is signed, and a manifest is only as trustworthy as the prefix it
-sits in.
+What it is not: a public package registry entry or a public mirror. Debian
+<code>.deb</code> files are produced on Linux when <code>dpkg-deb</code> is
+present, but publishing them to a repository requires the owner decision that
+unlocks public releases.
 
 ## The layout
 
-`install.sh` writes one prefix, defaulting to `$AUTOMATA_PREFIX` or `~/.local`:
+<code>install.sh</code> writes one prefix, defaulting to
+<code>$AUTOMATA_PREFIX</code> or <code>~/.local</code>:
 
-```
-<prefix>/bin/automata
-<prefix>/bin/automatad
-<prefix>/bin/automata-tui
-<prefix>/bin/automata-gui
-<prefix>/bin/automata-coord
-<prefix>/bin/automata-sandbox-exec
-<prefix>/lib/automata/python/automata_runtime/**   the kernel runtime, copied from python/
-<prefix>/lib/automata/python/dill/**          when uv installed the pinned dependency
-<prefix>/lib/automata/repl-tools/**           bundled Python REPL-Tools (todo, workspace, git)
-<prefix>/lib/automata/plugins/**              bundled Go plugins and manifests when Go is available
-<prefix>/lib/automata/install.sha256          the manifest
-```
+    <prefix>/bin/automata
+    <prefix>/bin/automatad
+    <prefix>/bin/automata-tui
+    <prefix>/bin/automata-gui
+    <prefix>/bin/automata-coord
+    <prefix>/bin/automata-sandbox-exec
+    <prefix>/bin/automata-update                         signed-update launcher
+    <prefix>/lib/automata/python/automata_runtime/**     kernel runtime, copied from python/
+    <prefix>/lib/automata/python/dill/**                 when uv installed dill
+    <prefix>/lib/automata/repl-tools/**                  bundled Python REPL-Tools
+    <prefix>/lib/automata/plugins/**                     bundled Go plugins when Go is available
+    <prefix>/lib/automata/licenses/LICENSE-MIT
+    <prefix>/lib/automata/licenses/LICENSE-APACHE
+    <prefix>/lib/automata/updater.py                     updater implementation
+    <prefix>/lib/automata/release_common.py              verification helpers
+    <prefix>/lib/automata/release-version                installed version
+    <prefix>/lib/automata/install.sha256                 the install manifest
 
-`automata` finds `automatad` as its sibling, and the daemon, CLI and client find
-`automata-sandbox-exec` by the same lookup (`AUTOMATA_SANDBOX_EXEC`, the running binary's
-directory, then `PATH`). The kernel is started by the name `python3`, so the
-`python3` on the operator's effective `PATH` must be 3.14 or newer; the install
-prints a `PATH` entry that puts one in front when the host's `python3` is older.
-`AUTOMATA_PYTHON_PATH` names the prefix runtime, because the kernel refuses a
-runtime under the workspace.
-
-No install writes into a project. There is no `.automata/` file to generate, no
-project registry entry, and no trust record: `automata init` creates a workspace,
-and `automata doctor` says what is missing. The shell entry is printed, never
-appended to a profile.
+The kernel is started by the name <code>python3</code>, so the
+<code>python3</code> on the operator's effective <code>PATH</code> must be 3.14
+or newer; the install prints a <code>PATH</code> entry that puts one in front
+when the host's <code>python3</code> is older. <code>AUTOMATA_PYTHON_PATH</code>
+names the prefix runtime, because the kernel refuses a runtime under the
+workspace. No install writes into a project: no <code>.automata/</code> file, no
+project registry entry and no trust record.
 
 Bundled REPL-Tools are copied as manifests plus Python source (no caches) into
-`<prefix>/lib/automata/repl-tools/`. When `go` is on PATH the installer builds
-`plugins/ui-panels`, `plugins/todo` and `plugins/goal` into
-`<prefix>/lib/automata/plugins/<name>/` beside their `plugin.toml`; without Go
-it prints a warning and skips plugins. Installed discovery finds both roots
-relative to `<prefix>/bin/automata`; `AUTOMATA_BUNDLED_TOOLS` and
-`AUTOMATA_BUNDLED_PLUGINS` override the roots explicitly.
+<code>&lt;prefix&gt;/lib/automata/repl-tools/</code>. When <code>go</code> is on
+PATH the installer builds <code>plugins/ui-panels</code>, <code>plugins/todo</code>
+and <code>plugins/goal</code> into
+<code>&lt;prefix&gt;/lib/automata/plugins/&lt;name&gt;/</code> beside their
+<code>plugin.toml</code>; without Go it prints a warning and skips plugins.
 
-User configuration is never written by the installer. Global user config and
-extension declarations belong under `$XDG_CONFIG_HOME/automata/` (falling back
-to `~/.config/automata/`); workspace and parent extension layers use
-`.automata/`. See `docs/install.md` for authoring and installing user
-REPL-Tools, Go plugins and MCP servers.
+## The manifest and verify
 
-The build writes to the checkout's `target/` unless `CARGO_TARGET_DIR` is set,
-in which case the installer builds and copies from there, so a release build can
-live off the checkout's filesystem.
+<code>install.sha256</code> has one line per installed file:
 
-## The manifest
-
-`install.sha256` has one line per installed file:
-
-```
-# automata install manifest, format 1
-# <sha256>  <path relative to the prefix>
-6f2c...c1  bin/automata
-0b91...aa  lib/automata/python/automata_runtime/__init__.py
-```
+    # automata install manifest, format 1
+    # <sha256>  <path relative to the prefix>
+    6f2c...c1  bin/automata
+    0b91...aa  lib/automata/python/automata_runtime/__init__.py
 
 The path is relative so a prefix can be moved and still verified. The manifest
-itself is not listed: a file cannot contain its own hash. `--verify` reports a
-missing file, a changed hash, and a file under `lib/automata/` (runtime,
-REPL-Tools, plugins) or a binary name that the manifest does not list. `--uninstall` verifies first and refuses a changed
-install unless `--force` is given; it removes only listed files and only the
-empty directories it created.
+itself is not listed. <code>--verify</code> reports a missing file, a changed
+hash, and a file under <code>lib/automata/</code> or a managed binary name that
+the manifest does not list. <code>--uninstall</code> verifies first and refuses
+a changed install unless <code>--force</code> is given; it removes only listed
+files, empty directories it created and the <code>share/automata/updater</code>
+state directory.
 
-## What a release artifact would add
+## Signed release directory
 
-A prebuilt tarball is not produced here. For one to be verifiable it would need
-to carry the same layout plus a checksum file outside the tarball, and the
-installer would have to verify that file before copying anything. That is a
-release-line responsibility; the source install this tree ships verifies the
-copy it just made against the bytes it built, which is a different claim.
+<code>packaging/release.py build</code> builds one OS/arch target from pinned
+submodules and locked toolchains (<code>cargo build --release --locked</code>,
+pinned Rust 1.100.0, Go 1.22, Python 3.14, wasm-bindgen 0.2.130, prettier 3.8.1,
+taplo 0.7.0). It installs into a private staging prefix with
+<code>install.sh</code>, then writes:
 
-The release checklist is the gate in `AGENTS.md`: the offline gate, then the
-integration gate, then the live gate. A release that skips one of them is not
-a release, and a missing tool is exit 2 rather than green.
+- <code>automata-&lt;tag&gt;-&lt;target&gt;.tar.gz</code>: deterministic archive
+  of the installed prefix (sorted entries, fixed uid/gid/mode,
+  <code>SOURCE_DATE_EPOCH</code> mtime, gzip mtime pinned, symlinks and special
+  files refused);
+- <code>automata-&lt;tag&gt;-&lt;target&gt;.cdx.json</code>: CycloneDX 1.5 SBOM
+  listing every bundled file with its SHA-256 plus locked Cargo packages;
+- <code>automata-&lt;tag&gt;-&lt;target&gt;.provenance.json</code>: in-toto SLSA
+  v1 provenance naming the artifact subjects/digests, tag, target, commit,
+  pinned submodule commits, toolchains, build invocation and SBOM digest;
+- <code>automata*&lt;version&gt;*&lt;arch&gt;.deb</code> on Linux when
+  <code>dpkg-deb</code> exists (installable with <code>dpkg -i</code>, layout
+  <code>/usr/bin</code> plus <code>/usr/lib/automata</code>);
+- <code>release.json</code>: the signed channel index mapping targets to
+  artifact, digest, SBOM, provenance and optional package files;
+- <code>SHA256SUMS</code>: SHA-256 of every release file;
+- <code>SHA256SUMS.sig</code>: detached Ed25519 signature over
+  <code>SHA256SUMS</code> made with OpenSSL and an owner-held release key
+  (<code>AUTOMATA_RELEASE_SIGNING_KEY</code> in the protected
+  <code>release</code> environment).
 
-## Proving the installer runs
+A dry run (<code>--dry-run --ephemeral-key</code>) writes
+<code>release-pubkey.pem</code> beside the release and marks
+<code>release.json</code> as <code>dry_run</code> with an ephemeral key id. The
+verifier refuses a <code>dry_run</code> index unless
+<code>--allow-dry-run</code> is passed, and a published release must use the
+owner-pinned public key. Never trust a public key fetched from the same unsigned
+location as the artifacts.
 
-`--dry-run` prints a plan; it does not prove the plan executes. `install.sh`
-once passed five package names to a single `cargo -p`, which cargo rejects, so a
-green dry run sat over a build that could never run.
-`packaging/install_smoke_test.sh` executes the real install into a prefix under
-`/tmp/opencode`, then runs `--verify` and `--uninstall` against the result and
-asserts each exit code. The prefix is removed on the way out. Run it as:
+Verify a release directory (signature, every checksum, SBOM shape, SLSA
+provenance subject/tag/target, key id and absence of unsigned extras):
 
-```sh
-bash packaging/install_smoke_test.sh
-```
+    python3 packaging/verify_release.py \
+      --release-dir dist --public-key /secure/automata-release-pub.pem \
+      --require-target linux-x86_64
 
-It is not a gate step: it builds five release binaries and takes minutes. It is
-the evidence a change to `install.sh` is judged by.
+For local dry-run evidence add <code>--allow-dry-run</code> and pass the emitted
+<code>dist/release-pubkey.pem</code>. Exit 0 is verified, 1 is missing, tampered
+or refused, 2 means verification could not run (for example
+<code>openssl</code> missing).
+
+## Install, update, verify and roll back from a release
+
+<code>packaging/install-release.sh</code> is the shell entry point for a signed
+release directory or an <code>https://</code> channel base URL. It calls
+<code>updater.py</code>, which:
+
+1. fetches <code>SHA256SUMS</code>, <code>SHA256SUMS.sig</code>,
+   <code>release.json</code> and the selected target files into a fresh
+   mode-0700 scratch directory (remote URLs must be HTTPS; plain HTTP is
+   refused);
+2. verifies the Ed25519 signature, pinned key id, checksums, SBOM and SLSA
+   provenance before reading the artifact;
+3. extracts the deterministic tarball into a fresh staging directory and
+   verifies every entry in <code>lib/automata/install.sha256</code> and the
+   version marker;
+4. replaces only manifest-owned files through same-filesystem temporary files
+   and <code>os.replace</code>, so unrelated files in a shared prefix such as
+   <code>~/.local</code> survive; the previous manifest/files are copied to
+   <code>&lt;prefix&gt;/share/automata/updater/rollback/previous/</code> first;
+5. writes <code>share/automata/updater/state.json</code> for
+   <code>status</code> and rolls back with <code>automata-update rollback</code>
+   by restoring the backed-up manifest and files.
+
+There is no reusable download cache: staged remote files live only for one
+verified update and are removed on exit.
+
+    # fresh install into a temp prefix
+    ./packaging/install-release.sh --release-dir dist \
+      --public-key /secure/automata-release-pub.pem --prefix /tmp/automata-prefix
+
+    # installed version and signed channel check
+    /tmp/automata-prefix/bin/automata-update check --release-dir dist \
+      --public-key /secure/automata-release-pub.pem --json
+
+    # staged download, signature verification and transactional swap
+    /tmp/automata-prefix/bin/automata-update update \
+      --base-url https://releases.example/v0.2.0 \
+      --public-key /secure/automata-release-pub.pem
+
+    # restore the previous version
+    /tmp/automata-prefix/bin/automata-update rollback
+
+    # status, verify and uninstall
+    /tmp/automata-prefix/bin/automata-update status --json
+    ./install.sh --verify --prefix /tmp/automata-prefix
+    ./install.sh --uninstall --prefix /tmp/automata-prefix
+
+## CI and publication gate
+
+<code>.github/workflows/release.yml</code> builds a target matrix on native
+runners (<code>linux-x86_64</code>, <code>linux-aarch64</code>,
+<code>macos-arm64</code>, <code>macos-x86_64</code>) with pinned action SHAs
+and locked toolchains. Each build job produces an unsigned target fragment,
+attaches GitHub build provenance attestation and uploads it; the protected
+<code>release</code> environment job assembles the fragments, signs
+<code>SHA256SUMS</code> with the release key, runs
+<code>verify_release.py</code> and attaches the signed artifacts. Tag pushes
+and <code>workflow_dispatch</code> default to dry-run verification only.
+Creating a private GitHub Release requires an explicit owner
+<code>workflow_dispatch</code> with <code>dry_run: false</code> and the signing
+key secret; no public release, registry upload or mirror is wired. As
+pre-production CI is disabled, no workflow run is claimed; local tests are the
+local evidence.
+
+## Proving the packaging scripts
+
+<code>packaging/install_smoke_test.sh</code> builds the real binaries, executes
+the source install into a temp prefix, checks the manifest, licenses, version,
+updater and <code>--verify</code>, then uninstalls and asserts each managed file
+and state directory is gone. Run it with:
+
+    bash packaging/install_smoke_test.sh
+
+<code>packaging/release_test.py</code> builds two synthetic signed releases,
+verifies positive and tampered artifact/index/signature/SBOM/provenance negative
+cases, checks reproducibility, exercises HTTPS staged download (with a local
+opener), installs/updates/rolls back/uninstalls in a temp prefix, checks
+unrelated files survive updates and asserts no staging or cache files remain:
+
+    python3 packaging/release_test.py
+
+Both are targeted packaging checks; the full umbrella gate remains
+<code>bash scripts/ci/gates.sh</code>.

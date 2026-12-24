@@ -107,6 +107,20 @@ for name in automata automatad automata-tui automata-gui automata-coord automata
 done
 [ -f "$PREFIX/lib/automata/install.sha256" ] ||
     die 1 "the install left no manifest at $PREFIX/lib/automata/install.sha256"
+[ -f "$PREFIX/lib/automata/release-version" ] ||
+    die 1 "the install left no release-version"
+grep -q '^[0-9]' "$PREFIX/lib/automata/release-version" ||
+    die 1 "release-version is not a version"
+for license in LICENSE-MIT LICENSE-APACHE; do
+    [ -f "$PREFIX/lib/automata/licenses/$license" ] ||
+        die 1 "the install left no $license"
+done
+[ -f "$PREFIX/lib/automata/updater.py" ] && [ -f "$PREFIX/lib/automata/release_common.py" ] ||
+    die 1 "the install left no signed-update helper"
+[ -x "$PREFIX/bin/automata-update" ] ||
+    die 1 "the install left no automata-update launcher"
+"$PREFIX/bin/automata-update" --help >/dev/null ||
+    die 1 "the installed automata-update launcher could not print help"
 for tool in workspace git todo; do
     [ -f "$PREFIX/lib/automata/repl-tools/$tool/tool.toml" ] ||
         die 1 "the install left no bundled REPL-Tool $tool"
@@ -136,5 +150,13 @@ done
     die 1 "uninstall left bundled REPL-Tools behind"
 [ ! -e "$PREFIX/lib/automata/plugins" ] ||
     die 1 "uninstall left bundled plugins behind"
+for extra in release-version licenses updater.py release_common.py; do
+    [ ! -e "$PREFIX/lib/automata/$extra" ] ||
+        die 1 "uninstall left $extra behind"
+done
+[ ! -e "$PREFIX/bin/automata-update" ] ||
+    die 1 "uninstall left the automata-update launcher behind"
+[ ! -e "$PREFIX/share/automata/updater" ] ||
+    die 1 "uninstall left updater state behind"
 
 say "ok: install, verify and uninstall all behaved"

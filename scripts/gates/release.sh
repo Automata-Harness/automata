@@ -1,34 +1,37 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Build the private umbrella release bundle from the pinned submodules.
+# Build a reproducible signed release directory using packaging/release.py.
+#
+# Without AUTOMATA_RELEASE_SIGNING_KEY this is a dry-run using an ephemeral
+# key, for local evidence only. CI build jobs set AUTOMATA_RELEASE_FRAGMENT_ONLY=1
+# to produce unsigned per-target fragments; the protected release job holds the
+# release signing key and assembles the signed channel.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 TAG="${1:?usage: release.sh <tag>}"
-for tool in cargo go uv tar sha256sum; do
-    command -v "$tool" >/dev/null || {
-        echo "release: $tool missing" >&2
-        exit 2
-    }
-done
-TARGET="${CARGO_TARGET_DIR:-$ROOT/target}"
-export CARGO_TARGET_DIR="$TARGET"
-rm -rf dist
-mkdir -p dist
-STAGE="$(mktemp -d /tmp/opencode/automata-release-XXXXXX)"
-cleanup() { rm -rf "$STAGE"; }
-trap cleanup EXIT
-bash "$ROOT/install.sh" --install --prefix "$STAGE"
-for bin in "$STAGE/bin"/*; do
-    [ -f "$bin" ] || continue
-    cp "$bin" "dist/$(basename "$bin")"
-done
-tar --sort=name --mtime='UTC 2020-01-01' --owner=0 --group=0 --numeric-owner \
-    -czf "dist/automata-bundle-$TAG.tar.gz" -C "$STAGE" .
-git archive --format=tar.gz --prefix="${PWD##*/}-$TAG/" -o "dist/source-$TAG.tar.gz" HEAD
-for sub in components/base components/daemon components/tui components/gui plugins/sdk plugins/goal plugins/todo plugins/ui-panels repl-tools/git repl-tools/knowledge repl-tools/todo repl-tools/workspace; do
-    name="${sub##*/}"
-    git -C "$sub" archive --format=tar.gz --prefix="$name-$TAG/" -o "$ROOT/dist/source-$name-$TAG.tar.gz" HEAD
-done
-(cd dist && sha256sum ./* >SHA256SUMS)
-echo "release: built $(find dist -maxdepth 1 -type f | wc -l) artifacts for $TAG"
+shift || true
+command -v python3 >/dev/null || {
+    echo "release: python3 missing" >&2
+    exit 2
+}
+TARGET="${AUTOMATA_RELEASE_TARGET:-}"
+if [ -z "$TARGET" ]; then
+    TARGET=$(python3 -c 'import sys; sys.path.insert(0, "packaging"); import release_common as c; print(c.current_target())')
+fi
+OUT="${AUTOMATA_RELEASE_OUT_DIR:-$ROOT/dist}"
+args=(python3 packaging/release.py build --tag "$TAG" --target "$TARGET" --out-dir "$OUT")
+if [ "${AUTOMATA_RELEASE_FRAGMENT_ONLY:-0}" = "1" ]; then
+    args+=(--fragment-only)
+fi
+if [ "${AUTOMATA_RELEASE_DRY_RUN:-0}" = "1" ]; then
+    args+=(--dry-run)
+fi
+if [ "${AUTOMATA_RELEASE_FRAGMENT_ONLY:-0}" != "1" ]; then
+    if [ -n "${AUTOMATA_RELEASE_SIGNING_KEY:-}" ]; then
+        args+=(--signing-key "$AUTOMATA_RELEASE_SIGNING_KEY")
+    else
+        args+=(--ephemeral-key --dry-run)
+    fi
+fi
+"${args[@]}" "$@"

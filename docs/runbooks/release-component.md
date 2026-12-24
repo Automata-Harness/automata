@@ -4,8 +4,9 @@
    dry-run only while private).
 2. Owner merges the release PR `dev -> main` (owner-only ruleset +
    `source-is-release` + `owner-approval` checks).
-3. Pushing the `v*` tag triggers `.github/workflows/release.yml` in the protected
-   `release` environment: verify tag, run `scripts/gates/release.sh <tag>`,
-   create a private GitHub Release with checksums; no crates.io/PyPI/npm/docs.rs
-   upload is performed.
+3. The umbrella release workflow (`v*` tag or explicit owner dispatch) builds the
+   signed per-OS/arch release matrix and protected release environment job; see
+   `docs/runbooks/release-umbrella.md`. Component workflows remain private dry-run
+   only; no crates.io/PyPI/npm/docs.rs upload or public package registry publication
+   is performed.
 4. Update the umbrella pin and `versions.toml` via a reviewed PR.

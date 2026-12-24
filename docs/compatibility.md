@@ -62,5 +62,9 @@ AUTOMATA_BIN=target/debug/automata bash scripts/ci/compat_rollback_drill.sh
 ```
 
 There is no destructive down-migration: rollback means restoring the previous
-binary and the previous state snapshot or config backup. The event store refuses
+binary and the previous state snapshot or config backup. Signed release updates preserve the same rule: `automata-update update`
+keeps a verified copy of the previous manifest-owned files under
+`<prefix>/share/automata/updater/rollback/previous/`, and
+`automata-update rollback` restores that manifest and file set; it does not
+downgrade migrated data files. The event store refuses
 a newer `event_schema` with a typed schema refusal before reading rows.

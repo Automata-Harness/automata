@@ -83,6 +83,14 @@ Landlock ABI and skips/reports missing backends instead of claiming confinement.
 The launcher never falls back to running unconfined; profile validation, grant
 resolution and network mode checks all run before `exec`.
 
+Release artifacts are fail-closed as well: `packaging/verify_release.py`
+requires a pinned Ed25519 public key, checks `SHA256SUMS` and its detached
+signature, verifies CycloneDX SBOM and SLSA provenance subjects, and rejects
+missing, modified or unsigned extra files. The installed
+`automata-update` helper stages downloads in a fresh mode-0700 directory,
+refuses plain HTTP remote channels, verifies before extraction, replaces only
+manifest-owned files atomically with a backup, and removes staging on exit.
+
 ## Extension trust
 
 Session kernels inherit only the allowlisted user-shell environment names in
