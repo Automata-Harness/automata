@@ -345,12 +345,12 @@ atomically.
 
 The closed interceptable points are:
 
-| Point | Input | Mutable output | Failure policy |
-| --- | --- | --- | --- |
-| `session_naming` | `workspace`, `topic`, `template` | `template` | fail-open |
-| `prompt_augmentation` | `session`, `prompt`, `mode`, `surface` | `prompt` | fail-closed |
-| `presentation_policy` | `style`, `theme`, `surface` | `style`, `theme` | fail-open |
-| `plugin_command_routing` | `id`, `surface`, `context` | `id` | fail-closed |
+| Point                    | Input                                  | Mutable output   | Failure policy |
+| ------------------------ | -------------------------------------- | ---------------- | -------------- |
+| `session_naming`         | `workspace`, `topic`, `template`       | `template`       | fail-open      |
+| `prompt_augmentation`    | `session`, `prompt`, `mode`, `surface` | `prompt`         | fail-closed    |
+| `presentation_policy`    | `style`, `theme`, `surface`            | `style`, `theme` | fail-open      |
+| `plugin_command_routing` | `id`, `surface`, `context`             | `id`             | fail-closed    |
 
 Interceptors return `allow`, `modify` with a non-empty subset of the point's
 mutable output fields, or `deny` with a bounded reason. Inputs and outputs are
