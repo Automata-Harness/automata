@@ -2,14 +2,14 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "30072ca77b619db47f8545f6ac3b6e27855bfc04", branch = "main" }
-"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "4e2dc4d4f898397a46d92b4bae1af2192ff724c0", branch = "main" }
-"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "f44eb795986c5462efa08a4495de8b2509dcfa57", branch = "main" }
-"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "a4b5c1398b4e9f2dd0dd03476777917cb82eb26d", branch = "main" }
-"plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "ccc22ce3524f783775271ab8c03b7789f3029e76", branch = "main" }
-"plugins/goal" = { repo = "automata-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "489a8b07359be6ce74c1dad32cf3c43380aef147", branch = "main" }
-"plugins/todo" = { repo = "automata-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "12c14ae089a2f2e57a2832ec6e6fb50260889375", branch = "main" }
-"plugins/ui-panels" = { repo = "automata-plugin-ui-panels", kind = "go", url = "../automata-plugin-ui-panels.git", commit = "b2b31bf02690c3475366d2939995b3f52d7565dc", branch = "main" }
+"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "320eaed69ef73b5d1d30b8b6100e794182a1ac1e", branch = "main" }
+"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "1c7492257e2b963d4ec71167b1b5c8e91d9c4987", branch = "main" }
+"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "72522cc29469948903e390486981156b34d5761a", branch = "main" }
+"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "72fad6e97a79acae854587260a77844156919055", branch = "main" }
+"plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "ea862d66372275af0f1f731526b610d7ae005fd6", branch = "main" }
+"plugins/goal" = { repo = "automata-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "c1a00398eaec891429ec2c13603e369214eb7623", branch = "main" }
+"plugins/todo" = { repo = "automata-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "5eeddf5c5c12c5c448f8d457324f936401b82db9", branch = "main" }
+"plugins/ui-panels" = { repo = "automata-plugin-ui-panels", kind = "go", url = "../automata-plugin-ui-panels.git", commit = "63e1f3600b3bcf5cdb3e4eeba72aa4d7b4730918", branch = "main" }
 "repl-tools/git" = { repo = "automata-repl-tool-git", kind = "python", url = "../automata-repl-tool-git.git", commit = "3aefdc52805206a7662a036fc404e1b102511f9e", branch = "main" }
 "repl-tools/knowledge" = { repo = "automata-repl-tool-knowledge", kind = "python", url = "../automata-repl-tool-knowledge.git", commit = "57cbb13879963d6ea00f8c6d7e49d2042f34195f", branch = "main" }
 "repl-tools/todo" = { repo = "automata-repl-tool-todo", kind = "python", url = "../automata-repl-tool-todo.git", commit = "c92fbb59a9bb4590ed4fa6d1a4569e764ee3ee51", branch = "main" }

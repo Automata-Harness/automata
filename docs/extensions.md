@@ -178,14 +178,52 @@ REPL-Tool and does not appear under `tools.*`.
   my-plugin                 # built executable named by entry
 ```
 
+Legacy version-1 manifests declare one `capabilities` list and optional
+`targets`; both remain accepted for backwards compatibility:
+
 ```toml
 name = "my-plugin"
 version = "0.1.0"
 description = "Adds a pane and an observer hook."
 entry = "my-plugin"          # relative to this directory, or absolute
 capabilities = ["ui:pane", "hook:observe"]
+targets = ["tui", "web"]     # optional; "all" or omitted means all surfaces
 digest = "hex-blake3"        # optional pinned executable digest
 ```
+
+Version-2 manifests separate the surface-independent runtime part (tools,
+commands, events/hooks, automations, storage) from explicit per-surface UI
+contributions. Runtime capabilities are the closed set `tool:register`,
+`command:register`, `hook:observe`, `automation:register` and `storage:use`;
+UI capabilities are `ui:pane`, `ui:block`, `ui:theme`, `ui:control` and
+`ui:keys`. Runtime declarations are non-empty unique lists; UI parts are keyed
+by `tui`, `web` or `gui` with non-empty unique capability lists. Unknown
+parts, surfaces, capabilities, duplicates, empty declarations and mixing
+legacy fields with version 2 are refused atomically. A legacy manifest is
+normalized to the same model: its non-UI capabilities form the runtime part
+and each declared target receives its UI capabilities.
+
+```toml
+name = "my-plugin"
+version = "0.1.0"
+description = "Runtime tool plus a Web-only pane."
+entry = "my-plugin"
+manifest_version = 2
+
+[runtime]
+capabilities = ["tool:register", "hook:observe"]
+
+[ui.web]
+capabilities = ["ui:pane", "ui:control"]
+```
+
+The plugin process owns its runtime part once per workspace whenever the
+plugin is enabled; configuration `targets` narrowing only filters per-surface
+UI projections and never widens manifest UI declarations. A plugin can
+therefore serve runtime tools/events headlessly or through a surface that has
+no UI contribution, while its pane/control/keybinding contributions appear only
+on surfaces listed under `[ui.<surface>]`. The SDK exports the same capability
+sets and manifest validation/projection helpers in Go.
 
 Go source normally lives in the author's repository (for bundled plugins:
 `plugins/<name>/` with `main.go` and `go.mod`); a runtime layer may also hold
