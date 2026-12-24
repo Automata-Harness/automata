@@ -124,6 +124,40 @@ jobs:
       - name: Run repository gates (same script as local)
         run: bash scripts/ci/gates.sh
 
+  live-evals:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout pinned private submodules
+        env:
+          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+        run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - name: Build automata CLI for live eval runner
+        run: cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+      - name: Run opt-in live provider eval matrix
+        run: |
+          python3 evals/live_runner.py             --matrix evals/live_matrix.toml             --runner components/daemon/target/debug/automata             --out "$RUNNER_TEMP/live-evals"             --baseline evals/mock_baseline.json
+      - name: Upload redacted live eval artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: live-eval-report
+          path: ${{ runner.temp }}/live-evals
+          retention-days: 30
+          if-no-files-found: error
+
   ci-required:
     if: always()
     needs: [metadata, hygiene, config, gates]

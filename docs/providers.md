@@ -442,7 +442,10 @@ resolve through the PF-03 keyring/file/env/OAuth chain and never appear in confi
 Known limitations: Gemini thought-signature round-tripping is not implemented;
 Gemini live probes do not cover the full chat probe suite; live-provider
 conformance is opt-in with CI secrets and the offline gate replays recorded
-fixtures only.
+fixtures only. The separate live eval lane (`evals/live_runner.py`, matrix
+`evals/live_matrix.toml`) runs provider/model cells under token/time/USD caps
+with redacted artifacts and approval-gated promotion to offline fixtures; see
+[evals-live.md](evals-live.md).
 
 ## Network mode
 

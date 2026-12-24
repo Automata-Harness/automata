@@ -22,7 +22,17 @@ the same `Expect` list can be played against a live model. The rule the Work
 bullet states - _a model change is evaluated against the same suite before it is
 adopted_ - is met by running the full suite twice, once per model, and recording
 both vectors. That record is what "recorded comparison" means; the mock vector
-is the baseline it is compared with. No live run was performed for this item.
+is the baseline it is compared with. The opt-in live lane is implemented by `evals/live_runner.py` and
+`evals/live_matrix.toml` (see `docs/evals-live.md`): it selects provider
+credentials from CI secret environment variables, applies per-cell and global
+cost/time/token caps, redacts logs/reports, compares against
+`evals/mock_baseline.json`, and exits 2 (not green) when a cell is explicitly
+skipped for a missing secret or tool. A passing live cell can be promoted with
+`--promote-report --approver <name>` into an approved fixture record that
+`--validate-fixture` checks for schema, approval and redaction before an
+offline quirk test consumes it. The live lane is manual/nightly only and never
+runs on untrusted pull requests; no live provider credentials are used by the
+offline gate.
 
 ## The tiers
 
