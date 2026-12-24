@@ -4,7 +4,7 @@
 [components]
 "components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "9e3be1cf10e190fa2c8e25d00187ee40df733076", branch = "main" }
 "components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "becdb229f62e408836ab6d0ed55469ef17d1a709", branch = "main" }
-"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "7a8478819844566d79074b6c4c81bbce252d2962", branch = "main" }
+"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "42810c2ea48fe2d94b7f16036d67e6ebf209db8e", branch = "main" }
 "components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "98e80acd8b4dda236fae71a9878da6578cf5c2f5", branch = "main" }
 "plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "c3e2f9282238f2ccfc11d5189c03460f935d2c6a", branch = "main" }
 "plugins/goal" = { repo = "automata-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "c1a00398eaec891429ec2c13603e369214eb7623", branch = "main" }
