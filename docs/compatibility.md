@@ -18,3 +18,49 @@ storage contracts while the repositories remain private.
   parts use closed capability sets. Unknown fields, invalid targets, empty or
   duplicate declarations, legacy/v2 conflicts or unresolved entries fail the
   same gate.
+
+## Compatibility matrix and drift checks
+
+The protocol version is `1.1` (`automata_core::PROTOCOL`). The protocol
+handshake requires an exact major and minor match: a client one minor behind or
+ahead is refused with `protocol.version_mismatch` naming both versions. Features
+are negotiated as an open intersection: a flag one side does not know is
+ignored, never fatal. Unknown JSON-RPC methods return the typed
+`protocol.unknown_method`; methods a build implements but does not serve return
+`protocol.unsupported_method`. Unknown event kinds are ignored by clients, which
+is what lets the daemon add kinds without a protocol bump. `tests/compat.rs` in
+`automata-proto` pins the v1 golden frames, version matrix, feature negotiation
+and method refusals; `automata-store` tests pin the event-store schema and
+newer-store refusal; `scripts/gates/compat.sh` runs those checks with the Go and
+Python extension manifest contract tests.
+
+Multi-client guarantees are single-writer state: two clients attaching to one
+session see one ordered event stream; `session.ensure` creates one first
+session under a barrier; a concurrent `config.set` hash race refuses the loser;
+`permissions.answer` accepts exactly one answer per pending ask under
+concurrency; duplicate queued dispatch is refused; a lagged subscriber resets
+and replays from its last cursor without lost events. These are covered by
+daemon server, queue and permission-hub tests.
+
+## Rollback drill and unsupported downgrade
+
+Migrations are forward-only. A config document or event store written with a
+newer schema is refused before any mutation; config migrations keep backups
+under `state/backups/` and the rollback drill verifies:
+
+1. a legacy split config migrates to canonical files with a backup and the
+   legacy value preserved;
+2. a newer `schema_version` document is refused even beside another file in
+   the same layer;
+3. restoring the pre-upgrade `.automata` snapshot makes `config check` pass
+   again without corruption.
+
+Run the drill with a built CLI binary:
+
+```sh
+AUTOMATA_BIN=target/debug/automata bash scripts/ci/compat_rollback_drill.sh
+```
+
+There is no destructive down-migration: rollback means restoring the previous
+binary and the previous state snapshot or config backup. The event store refuses
+a newer `event_schema` with a typed schema refusal before reading rows.
