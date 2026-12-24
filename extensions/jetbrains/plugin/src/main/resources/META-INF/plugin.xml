@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<idea-plugin>
+  <id>dev.automata.jetbrains</id>
+  <name>Automata</name>
+  <vendor>Automata</vendor>
+  <description><![CDATA[Connect the JetBrains IDE to a local Automata daemon over its JSON-RPC Unix socket. Streams messages and diffs, carries selected file context as untrusted input, and routes every permission, question and workspace-trust decision to an explicit host dialog.]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Automata" anchor="right" factoryClass="dev.automata.jetbrains.AutomataToolWindowFactory"/>
+  </extensions>
+  <actions>
+    <action id="Automata.AskSelection" class="dev.automata.jetbrains.AskSelectionAction" text="Ask Automata About Selection" description="Send the selected editor text as untrusted file context">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

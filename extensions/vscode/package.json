@@ -1,0 +1,99 @@
+{
+  "name": "automata-vscode",
+  "displayName": "Automata",
+  "description": "Run Automata coding sessions in VS Code with streaming output, diff review, file context and host approvals.",
+  "version": "0.1.0",
+  "publisher": "Automata-Harness",
+  "license": "MIT OR Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onCommand:automata.openPanel",
+    "onCommand:automata.sendPrompt",
+    "onCommand:automata.askSelection",
+    "onCommand:automata.runInTerminal"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "automata.openPanel",
+        "title": "Automata: Open Panel"
+      },
+      {
+        "command": "automata.sendPrompt",
+        "title": "Automata: Send Prompt"
+      },
+      {
+        "command": "automata.askSelection",
+        "title": "Automata: Ask About Selection"
+      },
+      {
+        "command": "automata.cancelRun",
+        "title": "Automata: Cancel Run"
+      },
+      {
+        "command": "automata.openDiff",
+        "title": "Automata: Open Diff View"
+      },
+      {
+        "command": "automata.reviewTrust",
+        "title": "Automata: Review Workspace Trust"
+      },
+      {
+        "command": "automata.runInTerminal",
+        "title": "Automata: Run Task in Terminal"
+      },
+      {
+        "command": "automata.showDiagnostics",
+        "title": "Automata: Show Diagnostics"
+      }
+    ],
+    "configuration": {
+      "title": "Automata",
+      "properties": {
+        "automata.socketPath": {
+          "type": "string",
+          "default": "",
+          "description": "Explicit daemon Unix socket path. Empty discovers from workspace config."
+        },
+        "automata.session": {
+          "type": "string",
+          "default": "",
+          "description": "Session id to resume; empty uses session.ensure."
+        },
+        "automata.executable": {
+          "type": "string",
+          "default": "automata",
+          "description": "CLI executable used by Run Task in Terminal."
+        }
+      }
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "automata.askSelection",
+          "when": "editorHasSelection",
+          "group": "automata@1"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "automata.askSelection",
+          "when": "editorHasSelection",
+          "group": "navigation@9"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "python3 scripts/package_vsix.py",
+    "lint": "node --check src/client.js src/socket.js src/adapter.js src/webview.js src/controller.js src/extension.js"
+  }
+}
