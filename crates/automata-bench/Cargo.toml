@@ -12,12 +12,12 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 toml.workspace = true
-automata-core = { path = "../../components/automata-base/crates/automata-core" }
-automata-budget = { path = "../../components/automata-base/crates/automata-budget" }
-automata-events = { path = "../../components/automata-base/crates/automata-events" }
-automata-store = { path = "../../components/automata-base/crates/automata-store" }
-automata-telemetry = { path = "../../components/automata-base/crates/automata-telemetry" }
-automata-testkit = { path = "../../components/automata-base/crates/automata-testkit" }
+automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-budget = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-events = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-store = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-telemetry = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-testkit = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
 
 [lints]
 workspace = true

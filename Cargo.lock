@@ -27,6 +27,7 @@ dependencies = [
 [[package]]
 name = "automata-budget"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-errors",
@@ -36,11 +37,11 @@ dependencies = [
 [[package]]
 name = "automata-config"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-errors",
  "automata-permissions",
- "automata-testkit",
  "blake3",
  "notify",
  "notify-debouncer-full",
@@ -65,6 +66,7 @@ dependencies = [
 [[package]]
 name = "automata-core"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "serde",
 ]
@@ -72,9 +74,9 @@ dependencies = [
 [[package]]
 name = "automata-errors"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
- "automata-testkit",
  "serde",
  "serde_json",
  "thiserror",
@@ -83,6 +85,7 @@ dependencies = [
 [[package]]
 name = "automata-events"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "serde",
@@ -91,11 +94,11 @@ dependencies = [
 [[package]]
 name = "automata-graph"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-errors",
  "automata-plan",
- "automata-testkit",
  "rusqlite",
  "serde",
 ]
@@ -103,20 +106,20 @@ dependencies = [
 [[package]]
 name = "automata-permissions"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-errors",
- "automata-testkit",
  "serde",
 ]
 
 [[package]]
 name = "automata-plan"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-errors",
- "automata-testkit",
  "serde",
  "toml",
 ]
@@ -124,6 +127,7 @@ dependencies = [
 [[package]]
 name = "automata-scheduler"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-budget",
  "automata-core",
@@ -134,11 +138,11 @@ dependencies = [
 [[package]]
 name = "automata-store"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-errors",
  "automata-events",
- "automata-testkit",
  "rusqlite",
  "serde",
 ]
@@ -146,6 +150,7 @@ dependencies = [
 [[package]]
 name = "automata-telemetry"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-core",
  "automata-events",
@@ -154,12 +159,12 @@ dependencies = [
 [[package]]
 name = "automata-testkit"
 version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/automata-base.git?rev=30072ca77b619db47f8545f6ac3b6e27855bfc04#30072ca77b619db47f8545f6ac3b6e27855bfc04"
 dependencies = [
  "automata-config",
  "automata-core",
  "serde",
  "serde_json",
- "toml",
 ]
 
 [[package]]

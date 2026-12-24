@@ -8,14 +8,14 @@ license = "MIT OR Apache-2.0"
 description = "The coordinator's own deterministic helpers."
 
 [dependencies]
-automata-core = { path = "../../components/automata-base/crates/automata-core" }
-automata-plan = { path = "../../components/automata-base/crates/automata-plan" }
-automata-scheduler = { path = "../../components/automata-base/crates/automata-scheduler" }
-automata-graph = { path = "../../components/automata-base/crates/automata-graph" }
-automata-errors = { path = "../../components/automata-base/crates/automata-errors" }
+automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-plan = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-scheduler = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-graph = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
+automata-errors = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
 
 [dev-dependencies]
-automata-testkit = { path = "../../components/automata-base/crates/automata-testkit" }
+automata-testkit = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }
 
 [lints]
 workspace = true
