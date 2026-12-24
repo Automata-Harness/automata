@@ -63,6 +63,46 @@ REPL-Tools, plugins and the manifest; `--uninstall` removes only files the
 manifest lists. If Go was unavailable during install, the installer warns that
 bundled Go plugins were skipped; rerun with Go on PATH to install them.
 
+## Quickstart: install to first run
+
+After installing into a prefix and putting it on PATH:
+
+```sh
+automata --version
+automata init --root ~/project
+cd ~/project && git init -q
+# optional credential; the value is read from stdin or an env variable, never argv
+automata auth set mock --from-env MOCK_KEY
+automata doctor --root ~/project --json
+automata run "say hi" --provider mock --root ~/project
+```
+
+`init` creates the workspace layer, vault layout and prints the next optional
+commands. `doctor` reports workspace, config, credentials (presence only,
+never values), kernel, sandbox, uv, daemon socket, configured providers, plugin
+manifests, MCP servers, disk and language-server checks; `--json` emits one
+object per line. A missing optional tool is a warning; an actionable error is a
+failure with the command that fixes it.
+
+The TUI opens a provider-connect wizard and the web surface exposes the same
+`provider_connect` action: pick or add a provider, enter the key without it
+being echoed, discover its models, then use the selected model for the first
+prompt. Credentials are stored in the 0600 credential store or OS keyring, never
+in a workspace file.
+
+To create a redacted diagnostic bundle for a support request:
+
+```sh
+automata support --root ~/project --out /tmp/automata-support
+```
+
+The bundle contains the version, OS/arch, environment variable names and
+presence (never values), doctor JSON findings and session log paths; credential
+values and secret-shaped tokens are redacted. `automata update` prints version and
+rollback guidance and never downloads automatically; `automata update
+--check` is opt-in and fetches only the https JSON feed named by
+`AUTOMATA_UPDATE_FEED` (`{version, url, notes}`).
+
 ## Global configuration directory
 
 Global user config lives under:
