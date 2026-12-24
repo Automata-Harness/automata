@@ -119,6 +119,11 @@ the canonical pair with backups under `state/backups/`.
 - `automata config schema --json [--permissions]` prints the versioned JSON
   Schema (draft 2020-12) for `config.toml` or `permissions.toml` for editor and
   `taplo` validation. TOML remains the configuration format.
+- `automata backup --out <dir> [--include-global]` writes a verified workspace
+  (and optional global) backup; `automata restore --from <dir> [--verify-only]
+[--restore-global]` verifies checksums and atomically restores state.
+- `automata supervise [--max-restarts N] [--health-file <path>]` runs the
+  daemon under restart backoff/crash-loop health reporting.
 - `automata permissions explain <action> <resource> [--json]` asks the shared
   broker policy for one request and prints the decision, winning rule, scope,
   default, considered rules, and each layer's `mode`/`allow`/`ask`/`deny`
@@ -156,6 +161,61 @@ global layers are the operator's own and are trusted.
 `targets`, the effective targets after configuration narrowing (or `disabled`)
 and the originating layer/path; `plugins validate` reports configuration
 overrides that name a surface absent from the manifest.
+
+## Persistent stores, backup and restore
+
+| Store                                                            | Schema/guarantee                                                                              | Recovery and backup                                                                                                                      |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.toml` / `permissions.toml` (global, ancestor, workspace) | `schema_version = 1`; comments preserved; newer schema refused                                | per-layer lock, temp+fsync+rename writes, previous bytes copied to `state/backups/` before migration                                     |
+| `sessions/<id>/events.sqlite` + `-wal`/`-shm`                    | SQLite `user_version` forward-only migrations, WAL + `synchronous=FULL`, append-only triggers | transactional migrations; pre-migration copy in `backups/` beside the log; newer schema refused; kill-mid-append leaves no partial event |
+| checkpoints, plans/todo/vault, extension layers and registries   | files/atomic writes; trust pins hash manifest bytes                                           | covered by workspace backup                                                                                                              |
+| `.automata/state/plugins/kv/`                                    | 0600/0700 bounded JSON files                                                                  | covered by workspace backup                                                                                                              |
+| `.automata/state/automations/state.json`                         | schema-v1 durable state                                                                       | corrupt state quarantined as `.corrupt` and restarted                                                                                    |
+| `.automata/state/remote/`                                        | hashed tokens (0600), audit log without secrets                                               | covered by workspace backup                                                                                                              |
+| `.automata/state/run/`                                           | socket (0600), daemon health JSON                                                             | derived/transient; excluded from backup                                                                                                  |
+| global `~/.automata` config, credentials, trust and plugin trust | 0600 credential files, global trust record                                                    | optional `backup --include-global` under the `global/` scope                                                                             |
+
+Derived caches (`.automata/index`, `cache`, `http`, `run`, `state/backups`, `state/plugins/runtime`) are
+excluded and rebuilt. Schema migrations are forward-only: an existing log or
+config with a newer version is refused before mutation, and each migration is
+idempotent/transactional. The event store's pre-migration backup copies the log
+plus WAL siblings before the first version change; config migrations back up
+the old file before replacing it.
+
+Create and restore verified backups with the CLI:
+
+```sh
+automata backup --root ~/project --out /safe/automata-backup-1
+automata restore --from /safe/automata-backup-1 --verify-only --root ~/project
+automata restore --from /safe/automata-backup-1 --root ~/project
+# optional operator global config/credentials/trust:
+automata backup --root ~/project --out /safe/global-backup --include-global
+automata restore --from /safe/global-backup --root ~/project --restore-global
+```
+
+A backup directory contains `manifest.json`, `manifest.blake3` and
+`files/{workspace,global}/...`. The manifest records sorted entries with
+BLAKE3 checksum, size and mode. Restore verifies the manifest digest, every
+file digest and size, rejects missing or unsigned extra files and refuses a
+newer manifest schema before writing. Staging happens in a private temporary
+directory beside the marker; the completed stage atomically replaces the
+marker, and the previous marker is kept as `.automata.pre-restore-<stamp>`
+(global restore keeps a sibling backup). A simulated disk-full or interrupted
+backup/restore leaves no partial output/staging and the current marker intact.
+
+Supervise the daemon (restart backoff, crash-loop detection and health file):
+
+```sh
+automata supervise --root ~/project --max-restarts 5   --health-file ~/project/.automata/state/run/supervisor-health.json
+```
+
+The supervisor restarts unexpected exits with exponential backoff
+(`base-delay-ms` doubling to `max-delay-ms`), stops cleanly on exit 0, does not
+restart a deterministic exit 2 refusal, and writes bounded health JSON
+(`running`/`restarting`/`stopped`/`refused`/`crash_loop` with pid, restarts, failures, last exit and
+next delay). Repeated crashes within the reset window stop in `crash_loop`
+and exit 1. The daemon's own bind path removes a stale socket file only after
+confirming no process is listening; a live socket is left untouched.
 
 ## Reload and diagnostics
 

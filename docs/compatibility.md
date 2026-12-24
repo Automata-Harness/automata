@@ -66,5 +66,40 @@ binary and the previous state snapshot or config backup. Signed release updates 
 keeps a verified copy of the previous manifest-owned files under
 `<prefix>/share/automata/updater/rollback/previous/`, and
 `automata-update rollback` restores that manifest and file set; it does not
-downgrade migrated data files. The event store refuses
-a newer `event_schema` with a typed schema refusal before reading rows.
+downgrade migrated data files. The event store refuses a newer `event_schema`
+with a typed schema refusal before reading rows; the log store refuses a newer
+`user_version` and writes a pre-migration copy of the old log (with WAL
+siblings) under a timestamped `backups/` directory beside the log before
+applying a forward migration (transactional; failed migration rolls back and
+leaves the old version). Config migrations already back up the previous file
+under `state/backups/`.
+
+### Backup, restore and upgrade/downgrade procedure
+
+Before changing binaries/config on a workspace, capture verified state:
+
+```sh
+automata backup --root ~/project --out /safe/automata-before-upgrade
+automata restore --from /safe/automata-before-upgrade --verify-only --root ~/project
+# upgrade binary, then downgrade if needed:
+automata-update rollback
+automata restore --from /safe/automata-before-upgrade --root ~/project
+```
+
+Backups cover `.automata` config, permissions, sessions/event logs (with WAL/SHM),
+checkpoints, plans/todo/vault, plugin KV and durable automation state; derived
+index/cache/http/run/runtime directories are excluded. `--include-global` adds
+the operator global config/credentials/trust files, restored only with
+`--restore-global`. The manifest has a schema version and BLAKE3 checksums;
+restore refuses tampered/missing/extra files and newer manifests before staging,
+atomically swaps the marker into place, and keeps the previous marker as
+`.automata.pre-restore-<stamp>` for rollback. Upgrade compatibility fixtures
+include old-schema logs/configs, newer-schema refusal, rollback drill snapshots
+and fault-injected backup/restore (disk full/partial writes) with integrity
+checks.
+
+Service supervision uses bounded exponential backoff and a health file
+(`automata supervise`): stale socket files are cleaned by the daemon bind
+only when no listener owns them, clean exits stop, deterministic refusals are
+not restarted, and repeated crashes stop in `crash_loop` with health JSON
+(`manual`/`crash_loop` diagnosis for the operator).
