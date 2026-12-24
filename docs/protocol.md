@@ -273,16 +273,15 @@ resolver and never exposes the value. A refusal is not absence: `unknown` is the
 honest answer when presence was not proved, and the client must not tell an
 operator to add a key that may already exist.
 
-One gap is recorded rather than fixed. An unavailable keyring, a locked store
-say, is folded into the resolver's `tried` list and a later miss answers
-`secret.missing`, which the daemon maps to `absent`. A locked store would then
-be reported as no key, and the operator told to add a key that exists. No
-production path wires a keyring backend, because `Broker::new` installs
-`UnavailableKeyring` and `ProviderEntry::new` declares no environment variable,
-so the credentials file is the only real source; a test can reach the state
-through the public `with_keyring` seam, which is why the fold is recorded rather
-than guarded. It becomes reachable in production the day a keyring backend is
-wired, and that change owes the `unknown` answer instead of the fold.
+`Broker::new` now installs the platform keyring backend (Secret Service on
+Linux, macOS Keychain, Windows Credential Manager) and the daemon resolves
+presence with the catalogue's declared `env`/`credential` reference, so the
+keyring, the file and the declared environment are all live sources. One edge
+remains documented: a keyring that cannot be asked (for example a locked store)
+is folded into the resolver's `tried` list with its reason, so a miss still
+answers `secret.missing` and therefore `absent`; operators can see the reason
+through `secret.missing`, and explicit keyring writes refuse with
+`secret.unreadable` naming the reason instead of writing plaintext.
 
 `state` is `queued`, `running`, `done`, `cancelled` or `failed`. `decision` is
 `allow`, `ask` or `deny`. `answer` is `allow_once`, `allow_session` or `deny`.
