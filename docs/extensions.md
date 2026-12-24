@@ -379,6 +379,15 @@ authority is not interceptable: the protected deny list is
 any plugin receives a request, so permissions, trust, approvals, audit,
 sandboxing and policy answers stay host decisions.
 
+## Durable automations
+
+Scheduled, interval, typed-event and manual automations are schema-v1 durable
+records under `.automata/state/automations/state.json` with typed triggers,
+closed plugin/host-effect/prompt actions, approval gates, bounded retries,
+quota and token-budget admission, deterministic catch-up, idempotent occurrence
+ids and crash recovery. See [automations.md](automations.md) for the schema,
+guarantees, limits, CLI and sample automations.
+
 ## REPL-MCP: MCP servers for a session
 
 MCP declarations live in `config.toml` under `[mcp.servers.<name>]` at the
