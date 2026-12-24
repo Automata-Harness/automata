@@ -395,6 +395,54 @@ is an artifact, and an audit line that carried a secret would be a durable copy
 of it. One live run emits one such fact, from the same `Resolved` the transport
 and the context filter share.
 
+### Gemini and enterprise gateway profiles
+
+The native Gemini adapter uses `POST /models/{model}:streamGenerateContent?alt=sse`
+with `x-goog-api-key` credentials, `contents`/`parts` streaming, `functionCall`
+tool turns (parallel calls and name-keyed results), `thought` reasoning frames,
+`usageMetadata` input/output/reasoning and `cachedContentTokenCount` cache
+accounting. It is admitted through `kind = "gemini"` and has recorded quirk
+fixtures; fragmented tool arguments are not applicable because Gemini function
+call arguments arrive as one JSON object. Active discovery probes use the
+`models/{model}:generateContent` path for basic and vision checks; the full
+per-quirk probe suite remains chat-completions only.
+
+Enterprise gateways are configuration profiles, never embedded credentials:
+
+```toml
+[providers.catalog.azure]
+kind = "openai"
+base_url = "https://<resource>.openai.azure.com/openai/deployments/<deployment>"
+gateway = "azure"          # api-key header
+env = "AZURE_OPENAI_API_KEY"
+
+[providers.catalog.vertex]
+kind = "gemini"
+base_url = "https://<location>-aiplatform.googleapis.com/v1beta"
+gateway = "vertex"         # Authorization: Bearer from OAuth/keyring/env
+env = "VERTEX_ACCESS_TOKEN"
+
+[providers.catalog.bedrock]
+kind = "anthropic"
+base_url = "https://<gateway>/bedrock"
+gateway = "bedrock"        # gateway bearer token or OAuth login
+auth_header = "authorization"
+auth_scheme = "Bearer"
+env = "BEDROCK_GATEWAY_TOKEN"
+```
+
+`gateway = "azure|vertex|bedrock|custom"` selects default header/scheme
+conventions; `auth_header` and `auth_scheme` override them for any
+OpenAI/Anthropic/Gemini-compatible gateway. AWS SigV4 signing is not embedded:
+Bedrock is reached through a gateway/endpoint that accepts the configured bearer
+token, and direct SigV4 signing remains a documented limitation. Credentials
+resolve through the PF-03 keyring/file/env/OAuth chain and never appear in config.
+
+Known limitations: Gemini thought-signature round-tripping is not implemented;
+Gemini live probes do not cover the full chat probe suite; live-provider
+conformance is opt-in with CI secrets and the offline gate replays recorded
+fixtures only.
+
 ## Network mode
 
 `[providers] network` says whether a live provider request may open a socket. It
