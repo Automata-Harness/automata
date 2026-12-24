@@ -284,6 +284,54 @@ metrics, and bounded per-plugin projections (maximum 32 plugins, 64 KiB total,
 cached projection revision and shared action results; a reload or crash updates
 all clients on their next snapshot without blocking input.
 
+## Plugin commands, events and typed host effects
+
+A version-2 plugin with the runtime `command:register` capability may
+register commands alongside its tools and panes. Each command name matches
+`^[a-z0-9._-]{1,64}$`, carries a non-empty title and description, declares one
+or more contexts from `global`, `conversation`, `palette` and `slash`,
+at least one surface from its declared UI targets, and optional `palette`,
+`slash` (leading `/` plus a short safe name) and key declarations. Duplicate
+command ids, duplicate keys, unknown contexts, undeclared surfaces and
+malformed slash spellings are refused atomically during registration.
+
+Subscriptions with `hook:observe` select one topic from the closed catalog
+(`session.created`, `session.started`, `session.finished`,
+`turn.started`, `turn.finished`, `message.appended`, `tool.called`,
+`tool.completed`, `permission.requested`, `plugin.action`,
+`command.invoked` and `automation.triggered`), optional equality filters on
+payload fields (dotted paths) and `ordered` or `best_effort` delivery.
+Unknown topics or delivery names, oversized values and duplicate subscriptions
+are refused.
+
+Command and keybinding invocations return a closed set of typed host effects:
+`notify`, `apply_style`, `apply_theme`, `open_pane`, `palette_command`,
+`dispatch_command`, `new_session`, `select_session`, `cancel` and the typed
+goal action. Effects parse and validate atomically before any is applied;
+unknown types, empty identifiers, invalid names and oversized text refuse the
+whole response. `dispatch_command` re-enters a registered command on the same
+surface under a bounded recursion depth; session effects delegate to the host's
+normal action path.
+
+`PluginRuntime::dispatch_event` enqueues a typed event and returns
+immediately. Delivery runs off the render/input path with at most 16 in-flight
+events, 16 KiB payloads, per-plugin host timeouts, cancellation between
+deliveries and restart/failure isolation per subscriber. Completed dispatches
+receive monotonic sequence numbers, an event cursor and ordered replay entries
+(`events_since(cursor)`); pending events can be cancelled. Runtime snapshots
+include bounded `plugin_commands` for the requested surface and the audit
+records, which contain only kind, plugin, action and decision without command
+context or event payload secrets.
+
+The TUI, Web and GUI clients expose plugin commands in their command palette,
+slash input and declared keybindings where the surface and capabilities allow.
+Precedence is built-in keys, then user overrides, then plugin declarations.
+Sending `{"type":"plugin_command","id":...,"context":...}` invokes the
+matching command for that surface, applies the returned `plugin_effects` and
+includes `plugin_command` plus the effects in the response. The bundled
+`ui-panels` plugin registers `ui-panels.status` with `/status` and the
+`alt+y` command key while its legacy `alt+v` action binding remains.
+
 ## REPL-MCP: MCP servers for a session
 
 MCP declarations live in `config.toml` under `[mcp.servers.<name>]` at the

@@ -82,4 +82,9 @@ shared with hosted clients). It supervises plugin processes with timeouts,
 restart/backoff and last-good contributions, persists namespace-isolated
 plugin KV under ignored workspace state, and publishes revisioned bounded
 plugin_projections in snapshots. Render/input paths read cached projections;
-only explicit actions lock plugin processes.
+only explicit actions lock plugin processes. Plugins may also register typed
+commands and event subscriptions: commands project to palettes, slash input
+and keybindings per surface; typed host effects are validated atomically before
+execution; and event delivery runs asynchronously on a bounded queue with
+cancellation, ordered replay cursors and secret-free audit records. Built-in
+keys and user overrides keep precedence over plugin declarations.
