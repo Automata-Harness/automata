@@ -190,6 +190,43 @@ subscription access, pairing replay, plaintext traffic to the TLS listener,
 malformed certificates, non-loopback binds without explicit allow, mismatched
 or absent Host/Origin, null origins, cross-site writes and action rate limits.
 
+## Session archives and read-only share threat model
+
+A session archive (`automata session export|import|inspect`) is a versioned,
+self-contained JSON document carrying the session identity, redacted canonical
+events, attachment metadata and optional attachment bytes. Redaction is enabled
+by default and removes both sensitive object members (tokens, passwords, API
+keys, authorization/cookie credentials) and token-shaped strings (`sk-`, `sk_`
+and `atm_`/`pair_`/GitHub cloud prefixes); attachment bytes are omitted unless
+`--attachments` is passed. A BLAKE3 digest seals the archive body and an optional
+Ed25519 signature pins the exporter key. Encryption uses a random salt,
+PBKDF2-HMAC-SHA256 key derivation and AES-256-GCM with associated data; the
+plaintext archive is never written when encryption is requested. A schema
+version other than the supported one, a tampered body, a wrong passphrase, a
+wrong public key or a corrupt attachment digest/length is refused before any
+import state is committed, and import creates a fresh session directory only
+(an existing target is refused) with private file modes.
+
+A read-only share is a dedicated GET-only web route bound to a random 256-bit
+token whose BLAKE3 hash is the map key; the token is returned once at creation
+and is never written to snapshots, logs or the audit file. Share views default
+to secret redaction, omit any mutation or approval controls, render pending
+permission state as text only, and serve HTML with `default-src 'none'` CSP,
+no-store, nosniff, no-referrer, frame-deny and noindex headers. There is no
+share endpoint that accepts actions, executes tools or answers permissions.
+Expired and revoked shares return 410 (unknown tokens 404). Create, view,
+refusal and revoke events are audited in `.automata/state/share-audit.log`
+with the share id, outcome and reason only.
+
+Presence is advisory: the web snapshot lists connected clients per surface and
+a disconnected client is removed and broadcast, but ownership and conflict
+decisions stay on the daemon's serialized session state. A repeated
+`/api/action` `action_id` with the same canonical payload returns the cached
+response; the same id with a changed payload is refused with 409
+`action_id_conflict`, and an in-flight duplicate with 409 `action_id_in_progress`.
+This prevents split-brain duplicate prompts, cancels or permission answers from
+replayed or concurrent browser requests without making presence authoritative.
+
 ## Managed enterprise policy
 
 An organization-managed layer in the OS-fixed directory above user, workspace,

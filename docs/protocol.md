@@ -586,6 +586,38 @@ refused (`protocol.invalid_request`), and a client-sent notification is not part
 of the protocol: it gets no reply - JSON-RPC forbids replying to a notification -
 and it changes nothing.
 
+### Remote attach, presence and web shares
+
+The default remote attach path is an SSH tunnel to the loopback Unix socket.
+Explicit remote TLS is the opt-in alternative: `automata remote configure`
+binds the configured TLS listener, `issue`/`rotate`/`revoke` manage scoped
+bearer tokens and `pair` exchanges a single-use short-TTL code in `hello.auth`.
+Whatever the transport, a client resumes an event stream with
+`subscribe.from = last_seen_seq`; registration and replay share one critical
+section, so the client receives the exact gap once. Clients may also recover
+from the HTTP snapshot surface with `GET /api/state` and resubscribe.
+
+The web backend projects presence into snapshots as
+`presence: {count, clients: [{id, surface, connected_at_ms}]}`. It is advisory
+UI state; the daemon still serializes session ownership and mutations. Mutating
+HTTP actions may carry an `action_id` string or number. The first delivery
+records the response; a retry with the same canonical payload returns that
+response unchanged, a changed payload returns HTTP 409 with
+`code: action_id_conflict`, and a duplicate while the first is still running
+returns 409 `action_id_in_progress`. Action bodies require the
+`X-Automata-UI` marker and same-origin/same-site fetch metadata.
+
+Read-only sharing uses three web actions: `share_create` (default TTL 3600s,
+bounded to 1..604800s, `redact: true` by default), `share_list` (metadata,
+view count, expiry and audit trail without tokens) and `share_revoke`.
+`GET /share/{token}` returns an escaped, scriptless HTML snapshot and
+`GET /share/{token}/state` the same view as JSON; both are GET-only and carry
+restrictive CSP, cache, referrer, frame and indexing headers. Unknown tokens
+return 404; revoked or expired tokens return 410. A share view never exposes
+approval, execution or mutation controls, and its token is never audited.
+Create, view, refusal and revoke events append JSON lines to
+`.automata/state/share-audit.log` with share id and stable reason.
+
 ## Event stream
 
 Events arrive as notifications named `event`:
@@ -2099,6 +2131,22 @@ returns `permission.denied`, and `allow` answers once. Every configured ask
 emits `permission.asked` / `permission.answered`; the existing pre-spend
 `model.call`/`net.http` gate remains deny-by-default and still emits its audit
 events. No ask waits for a terminal.
+
+### Session archives
+
+`automata session export`, `import` and `inspect` implement schema version 1 of
+the archive format (`automata_proto::archive`). An archive is a JSON envelope
+tagged `envelope: "plain" | "encrypted"`: the plain form carries the sealed
+`SessionArchive`, while the encrypted form carries only schema version,
+PBKDF2-HMAC-SHA256 salt/iteration metadata, AES-256-GCM nonce and ciphertext.
+The sealed body records the session, ordered canonical events, attachment
+metadata, optional base64 attachment bytes, redaction policy/report, a BLAKE3
+digest and an optional Ed25519 signature. Export reads the durable event log
+read-only and redacts secrets by default; `--attachments` opts into bytes and
+`--no-redact` is explicit. Import verifies schema, integrity, optional signature
+against `--public-key-file`, decryption and attachment digest/length before
+atomically installing a new session directory; existing targets are refused.
+Exit code 1 is a refusal, 2 a usage/I/O error.
 
 ### Guards, fallback, exit codes and artifacts
 

@@ -87,6 +87,29 @@ epoch/revision so duplicate or stale SSE frames and action responses cannot
 regress or detach the rendered DOM. The GUI polls state, preserves the last
 snapshot on error, keeps the failed action for Retry, and offers Reconnect.
 
+## Remote access, presence and read-only shares
+
+The desktop is local-first: the daemon listens on a mode-0600 loopback Unix
+socket checked against the effective UID. Remote access defaults to an SSH
+tunnel to that socket (`ssh -N -L ...`) and only opts into a TLS listener with
+`automata remote configure`, bearer tokens and optional one-time pairing codes.
+Reconnecting clients resume from their last event cursor through `subscribe.from`
+and catch up exactly once; the Web client reconciles with `GET /api/state` after
+offline recovery and never regresses a newer epoch/revision.
+
+The Web sidebar footer shows the number of connected clients, and the snapshot
+`presence` object lists client ids, surfaces and connection times. Duplicate
+mutating HTTP requests carrying the same `action_id` replay one cached response
+or fail with a typed conflict instead of applying twice. The share flow
+(`share_create`, `share_list`, `share_revoke`) produces an expiring GET-only
+view at `/share/<token>`: secrets are redacted by default, pending permissions
+appear without approval or execution controls, and revoked or expired links
+return 410. Share views and refusals are recorded in the workspace share audit
+log without the token. Session handoff across machines uses
+`automata session export|import|inspect` redacted archives with checksum,
+optional signature and optional passphrase encryption; see
+[install.md](install.md) and [security.md](security.md).
+
 ## Desktop packaging
 
 The GUI is a native eframe/egui binary with AccessKit accessibility and no

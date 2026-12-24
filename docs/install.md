@@ -158,6 +158,47 @@ required. Tokens are printed once, stored as hashes at mode 0600, and audited
 under `<state_dir>/remote/audit.log` without their values. See
 [security.md](security.md) for the threat model and scope rules.
 
+The default remote workflow is an SSH tunnel to the loopback Unix socket; no
+TCP listener is opened. For example, forward the daemon socket and point the
+local client at the forwarded path:
+
+```sh
+ssh -N -L "$HOME/.automata/run/automata.sock:/home/alice/.automata/run/automata.sock" \
+  alice@workspace-host
+```
+
+Use the explicit TLS listener when SSH tunneling is unavailable. In both modes
+a client that loses its connection reconnects with the last event cursor it
+saw (`subscribe.from`) and receives only the gap, with no duplicate delivery.
+The web client also reconciles with `GET /api/state` after offline recovery.
+
+## Session archives and read-only shares
+
+Sessions can be exported and imported as versioned, sealed archives. Redaction
+is on by default and attachment bytes are opt-in; integrity is always checked
+before an import creates a fresh session directory:
+
+```sh
+automata session export --root ~/project --session <session-id> \
+  --out /tmp/session.archive --passphrase-file /secure/passphrase \
+  --sign-key-file /secure/ed25519-seed.hex
+automata session inspect --in /tmp/session.archive \
+  --passphrase-file /secure/passphrase --public-key-file /secure/public.b64
+automata session import --root ~/other --in /tmp/session.archive \
+  --passphrase-file /secure/passphrase --public-key-file /secure/public.b64
+```
+
+An encrypted archive needs the passphrase; a signed archive fails closed on a
+wrong public key. Imports refuse an existing session directory and verify each
+archived attachment digest and length.
+
+Read-only shares are expiring web views created from a live session with
+`share_create`, listed with `share_list` and revoked immediately with
+`share_revoke`. Each share URL (`/share/<token>`) is GET-only, redacts secrets
+by default, shows pending permission state without approval/execute controls,
+and returns 410 after revocation or expiry. View, refusal, create and revoke
+events are appended to `.automata/state/share-audit.log` without token values.
+
 ## Quickstart: install to first run
 
 After installing into a prefix and putting it on PATH:
