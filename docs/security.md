@@ -59,11 +59,22 @@ Threat checklist covered by adversarial fixtures and tests:
 - hostile-document E2E: Web, TUI and GUI keep host permission controls
   rendered and operable while reporting the document diagnostic.
 
-Trust model: Go plugins are out-of-process native executables lacking an OS
-sandbox unless the PF-08 containment work is enabled; trust pins, capability
-negotiation, the plugin host timeout/restart boundary, validator defaults and
-host-rendered authority UI are the current boundaries. Never treat plugin UI
-claims or plugin status text as permission.
+Go plugin containment is active: manifests may carry an Ed25519 publisher
+signature binding manifest semantics and executable digest, verified against
+the operator global `plugin-trust.toml` with unknown publishers, digest
+mismatches and revoked keys refused before activation; signed project/ancestor
+manifests still require an accepted trust pin, so capability or signature
+changes re-ask for explicit consent and revocation takes effect on reload.
+At launch the environment is cleared and rebuilt from a safe base plus
+non-secret manifest allowlist entries (provider keys are never forwarded),
+stderr is captured and redacted, Linux applies `prlimit` ceilings, and
+supported backends run the plugin through the automata-sandbox launcher with a
+minimal profile (plugin directory read, executable read-execute, per-plugin
+runtime cwd read-write, network off). Missing backend/launcher is surfaced as
+an explicit `unsandboxed` label and warning in projections and all UI
+surfaces unless `require_sandbox = true`/`AUTOMATA_PLUGIN_REQUIRE_SANDBOX=1` refuses
+launch. Trust/signature/isolation labels are displayed in CLI/TUI/Web/GUI.
+Never treat plugin UI claims or plugin status text as permission.
 
 Custom pane escape hatches are bounded host-rendered data: canvas/scene
 payloads are validated for dimensions, primitives and rate ceilings, while the
@@ -108,8 +119,10 @@ Extensions follow the layered discovery chain described in `docs/extensions.md`.
 Skills are instructions only and never grant access. Python REPL-Tools declare
 filesystem/network/subprocess needs that the runtime audit scope and session
 profile intersect, and their declarations are validated before import. Go
-plugins are out-of-process executables gated by manifest capabilities, optional
-digest verification and the plugin host timeout/restart boundary. REPL-MCP
+plugins are out-of-process executables gated by manifest capabilities,
+optional digest pin, publisher signatures/revocation, trust consent, launch
+sandboxing/env sanitization/limits/log redaction and the plugin host
+timeout/restart boundary. REPL-MCP
 servers are processes or HTTP endpoints gated by the MCP permission gate and
 broker; credentials stay broker keys, never tokens. Project, parent and global
 extensions are untrusted until reviewed through the trust flow; Landlock, the

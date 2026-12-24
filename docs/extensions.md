@@ -251,6 +251,57 @@ contributions (`Catalog::for_headless` is empty). A plugin cannot register a too
 keybinding without declaring the matching capability, and a crashed or
 malformed plugin is isolated behind the plugin host boundary.
 
+### Plugin signing, confinement and trust labels
+
+A plugin manifest may add `publisher` and `signature` (Ed25519 over the
+canonical payload in `automata_plugins::security::signing_payload`: manifest
+semantics plus the executable's BLAKE3 digest, excluding `signature`), an
+`env` allowlist (at most 16 uppercase host variable names), and
+`require_sandbox = true`. The operator trust file lives beside the trust
+record, `$XDG_CONFIG_HOME/automata/plugin-trust.toml` or
+`~/.config/automata/plugin-trust.toml` (never inside a workspace):
+
+```toml
+version = 1
+require_signed = false
+[keys]
+acme = "<64 hex chars: raw Ed25519 public key>"
+[revoked]
+old-publisher = "key rotated"
+```
+
+Verification happens on load and reload before any process starts: an unknown
+publisher, malformed signature, digest mismatch, revoked publisher/key, or an
+unsigned plugin when `require_signed = true` is refused with a typed
+`PluginError::Signature`/`Revoked`/`Trust` diagnostic and the plugin is
+inactive. Signed plugins from project/ancestor/custom layers additionally need
+an accepted checkout trust pin for `plugin.toml`; changing capabilities,
+signature or other manifest fields changes the pin and therefore requires
+renewed explicit consent (`automata trust accept plugin:<name>`), while a
+revoked publisher is refused immediately on reload. Projection rows expose
+`trust_label`/`publisher`/`signature`/`signing_key_id`/`trust_warning`
+and the CLI, TUI, Web and GUI render those trust labels and warnings.
+
+Every plugin launches in a per-workspace runtime directory
+`<state_root>/plugins/runtime/<name>/` (mode 0700, used as cwd/HOME/TMPDIR).
+The environment is cleared and rebuilt from a minimal safe set plus manifest
+`env` entries that are not secret-shaped; provider keys and credential-like
+names are never forwarded even if listed. On a supported backend the process
+runs through `automata-sandbox-exec` with a minimal profile: plugin
+directory read-only, executable read-execute, runtime directory read-write,
+network off, and no host home/workspace/tmp grants. On Linux when
+`prlimit` is available the launcher applies numeric process/file and CPU
+ceilings (`--nproc=64 --nofile=256 --cpu=600`). If no sandbox backend/launcher is
+available the plugin is marked `unsandboxed` with an explicit warning in
+projections/CLI/TUI/Web/GUI unless `require_sandbox = true` or
+`AUTOMATA_PLUGIN_REQUIRE_SANDBOX=1` refuses launch. Stderr is captured with
+bounded redacted log lines (tokens, `sk-`/`ghp_/`bearer/secret assignments become
+`[redacted]`) rather than leaking to the host terminal. Projection rows carry
+`isolation` (`sandbox:<backend>` or `unsandboxed`), `isolation_warning` and
+`resource_limits`; the same labels are rendered by the daemon CLI, TUI plugin
+footer/modal, Web plugins panel and GUI plugins panel. The Go SDK validates the
+new manifest fields and exports `signature_protocol` in its schema fixture.
+
 Bundled plugins are `ui-panels` (styles, themes, panes, plugin tools and
 controls), `todo` (session todolist panel) and `goal` (the `/goal` command and
 the session goal sidebar panel). The plugin host keeps timeouts,
@@ -506,8 +557,10 @@ automata extensions mcp     list|show <name>|validate [--root <dir>]
 automata extensions migrate <legacy-skill-dir> [--root <dir>]
 ```
 
-Listings print the source layer, and shadowed/refused entries are reported
-separately. Exit codes: `0` all read declarations parsed, `1` a declaration was
+Listings print the source layer, trust label, signature state and isolation
+state (with warnings in `show`), and shadowed/refused entries are reported
+separately. `validate` marks trust/signature/launch-policy refusals invalid.
+Exit codes: `0` all read declarations parsed, `1` a declaration was
 refused or `show` named nothing, `2` usage error.
 
 `migrate` is one-way. It reads a legacy `SKILL.toml` once and writes
@@ -528,8 +581,10 @@ runtime never reads `SKILL.toml`.
   only into a session overlay; declared filesystem/network/subprocess needs are
   checked by the runtime audit scope and session profile.
 - Go plugins are executables: trust precedes spawning; capabilities gate what
-  the host accepts from the registration; the plugin host supplies timeout and
-  crash isolation.
+  the host accepts from the registration; publisher signatures/revocation,
+  operator trust pins, launch sandbox/env/limits and the plugin host timeout
+  and crash isolation bound the process (see the signing and confinement
+  section above).
 - REPL-MCP servers are processes or network endpoints: trust and approval are
   required before starting a project/ancestor/global-declared server, and every
   call passes the MCP gate and policy.
