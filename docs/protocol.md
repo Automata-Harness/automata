@@ -1999,3 +1999,134 @@ took it. The client draws the error and retry branches dashed and a declared
 loop as a return line, never as a footnote. `run` is absent when the daemon has
 no trace: the graph is then the layer's document with every node `pending`, and
 no step or retry is invented.
+
+## Headless CLI contract: output, sessions, policy and guards
+
+`automata run` is the non-interactive automation surface. It runs the same
+provider admission, pre-spend permission gate, kernel and capability host, and
+event writer as an interactive daemon turn, and it never requires a TTY.
+
+### Output modes and schemas
+
+`--output <text|json|stream-json>` selects the stdout format:
+
+- `text` (default) prints the human digest unchanged.
+- `json` prints one result object with schema `automata.run.result.v1` and
+  integer `version: 1`.
+- `stream-json` prints one JSON object per line, each with schema
+  `automata.run.event.v1`, `version: 1`, a monotonic `seq` starting at 1, and
+  a closed `type`. The final line is always `type: "result"`; its `result`
+  member is the same object `json` prints. A run refused during execution
+  emits an `error` event before the result event.
+
+The result object carries `run`, `ok`, `exit_code`, `session_name`,
+`session_id`, `session_mode`, `session_source`, `output`, `stop`,
+`answered`, `turns`, `limits`, `usage` (`input`, `output`, `reasoning`,
+`cache_read`, `cache_write`), `weighted_tokens`, `cost` (`currency: "USD"`,
+`amount_micros` when every settled turn was priced, `unknown`, `priced_turns`,
+`unpriced_turns`), `text`, `cells`, `calls`, `failed_calls`, `events`,
+`allowed`, `attachments`, `permission_profile`, `approver`, `workflow`,
+`artifacts` and `error`. On success or a stopped run `error` is `null`; on an
+execution refusal it is `{ "code": ..., "message": ... }`. Prices come from
+`[routing.models.<name>.price]` (four rates in millionths of USD per million
+tokens); a model with no price record remains `unknown`, never zero.
+
+Stream event types and required members are:
+
+| `type`                           | members                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `session`                        | `session_id`, `session_name`, `run`, `provider`, `model`, `mode`, `source`, `permission_profile`, `approver` |
+| `turn.started`                   | `call`, `attempt`                                                                                            |
+| `text.delta` / `reasoning.delta` | `call`, `attempt`, `text` (redacted)                                                                         |
+| `tool.started`                   | `tool`, `arguments` (digest, redacted)                                                                       |
+| `tool.finished`                  | `tool`, `ok`, `summary` (redacted)                                                                           |
+| `permission.asked`               | `tool`, `reason`                                                                                             |
+| `permission.answered`            | `tool`, `allowed`, optional `code`                                                                           |
+| `turn.finished`                  | `call`, `attempt`, `stop_reason`, `usage`, `weighted_tokens`                                                 |
+| `usage`                          | `usage`, `weighted_tokens`                                                                                   |
+| `cost`                           | `currency`, `amount_micros`, `unknown`, `priced_turns`, `unpriced_turns`                                     |
+| `model.fallback`                 | `from_model`, `to_model`, `error_code`                                                                       |
+| `error`                          | `code`, `message` (redacted)                                                                                 |
+| `result`                         | `result` (a `automata.run.result.v1` object)                                                                 |
+
+The unit tests in `crates/automata-cli/src/run_schema.rs` validate every event
+kind and the result object, and mutate each envelope (wrong schema, version,
+zero sequence, unknown type, missing field, malformed usage, bad exit code) to
+prove the closed validator refuses.
+
+### Sessions, context and attachments
+
+A session is `<root>/.automata/sessions/<id>/` and remains guarded by the
+existing `run.lock` one-writer rule. Session modes are mutually exclusive:
+
+- default / `--session <name>`: append to an existing session or create it.
+- `--create`: require the session directory to be new (exit 2 otherwise).
+- `--resume <name|id>`: require an existing event log, append to it, and
+  carry its saved conversation into the next request.
+- `--continue`: pick the most recent session with an event log under the
+  workspace and resume it; it cannot be combined with `--session`.
+- `--fork <source> --session <new>`: copy `<source>`'s saved conversation into
+  a new session (the target must not exist); the source log is untouched and
+  the fork writes its own `session.created`.
+
+After each run the log records `conversation.saved` with one bounded string
+holding the `automata.conversation.v1` envelope (roles, text/image content,
+tool calls, tool call ids, names and reasoning blocks). The envelope is
+redacted with the resolved credential before append; resume refuses an unknown
+schema, version or role rather than guessing. An older or daemon-only log with
+no saved conversation folds its `prompt.submitted` texts into user messages
+so a resume still has the operator's words.
+
+`--attach <path|url>` is repeatable (at most 16): image files (`png`, `jpg`,
+`jpeg`, `gif`, `webp`, capped at 1 MiB) become data URLs; text files (capped at
+64 KiB, UTF-8) are appended to the user prompt as `[attachment: <name>]`
+sections; `http(s)://` and `data:image/` URLs are kept as image parts. The
+result's `attachments` array reports kind, source and byte count without the
+file contents or image data.
+
+`--cwd <dir>` selects the explicit working directory and workspace root (same
+as `--root`, last one wins). `--config <dir>` selects the explicit global
+configuration layer for that run. `--permission-profile
+<standard|read-only|workspace-write>` selects the cell capability policy:
+`standard` is the existing allow read/release, deny network/spend/remote,
+leave mutate at ask; `read-only` also denies mutate; `workspace-write`
+allows mutate while keeping network, spend and remote denied. `--allow`
+grants remain additive and visible in the result.
+
+`--approver <fail|deny|allow>` configures the non-interactive permission
+answer for `ask`: `fail` (default) returns `permission.ask_timeout`, `deny`
+returns `permission.denied`, and `allow` answers once. Every configured ask
+emits `permission.asked` / `permission.answered`; the existing pre-spend
+`model.call`/`net.http` gate remains deny-by-default and still emits its audit
+events. No ask waits for a terminal.
+
+### Guards, fallback, exit codes and artifacts
+
+`--turns <n>`, `--max-time <ms>`, `--max-tokens <n>` (weighted tokens),
+`--max-tool-calls <n>` and `--cancel-after <ms>` bound a run; a guard stop
+returns the run record with the typed stop code
+(`stop.limit.turns`, `stop.limit.wall_clock`, `stop.limit.tokens`,
+`stop.limit.tool_calls`, `stop.cancelled`, `stop.budget`). The cell timeout
+remains `--cell-timeout <ms>`. `--fallback-model <id>` rewrites the request
+model to the fallback after one pre-response `provider.rate_limited`,
+`provider.server`, `provider.transport` or `net.*` failure (or a 429/5xx
+response) and keeps that model for later turns; a `model.fallback` event records
+the primary error's closed-set code. The fallback uses the same provider and
+endpoint and is another model on that provider, not a second budgeted route.
+
+The exit code matrix is stable:
+
+| code | meaning                                                                                                                                        |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | the model answered and every dispatched call succeeded (and any workflow completed)                                                            |
+| `1`  | the run stopped without a clean answer: a limit, cancel, budget stop, failed tool call, stopped workflow or no answer                          |
+| `2`  | the run could not start or was refused: usage/config/trust, provider admission, lock/kernel, workflow start, or a pre-spend permission refusal |
+
+`stdout` carries only the selected output document (digest, result object or
+JSONL events); human diagnostics stay on `stderr`. A broken pipe is tolerated
+by the shared output writer. Every result reports artifact paths:
+`session_dir`, `event_log`, `out`, `http` and `stderr_log`. Response bodies
+are retained for the newest three runs (`RETAINED_RUN_LOGS`), cell artifacts for
+the kernel's `RETAINED_CELLS`, and the event log is append-only unless the
+session is recreated; streamed text, tool summaries and persisted conversations
+are redacted with the resolved credential before leaving the process.

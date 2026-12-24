@@ -332,3 +332,73 @@ then record the decision with the trust tooling (`automata trust`) before it
 runs. Bundled assets ship with the harness; project and user packages pass the
 trust gate. Declared permissions are needs intersected with the session
 profile, never grants; Landlock and the permission broker remain the boundary.
+
+## Headless automation and CI
+
+`automata run` is the no-TTY automation surface. The command prints only its
+chosen output on stdout and diagnostics on stderr; combine it with CI step
+outputs and scripted checks:
+
+```sh
+# One result object for a script or CI step.
+automata run "fix the failing test" --provider mock --root ~/project \
+  --output json > result.json
+jq -e '.ok and .exit_code == 0' result.json
+jq -r '.text' result.json
+jq -r '.artifacts.event_log' result.json
+
+# Stream versioned events (one JSON object per line) for step logs.
+automata run "list the files" --provider mock --root ~/project \
+  --output stream-json | tee events.jsonl
+jq -c 'select(.type == "tool.finished" or .type == "result")' events.jsonl
+
+# Resume a session, fork it, or continue the newest session in the workspace.
+automata run "add the missing case" --provider mock --resume headless
+automata run "try the other approach" --provider mock \
+  --fork headless --session experiment
+automata run "continue where we stopped" --provider mock --continue
+
+# Attach context (text files are embedded; images become data URLs).
+automata run "review this" --provider mock \
+  --attach notes.md --attach screenshot.png --output json
+
+# Bound an automated run: turns, wall clock, weighted tokens, tool calls and
+# cancellation all stop with a typed stop code (exit 1).
+automata run "audit the tree" --provider mock \
+  --max-time 60000 --max-tokens 200000 --max-tool-calls 12 --turns 6
+
+# Select policy explicitly. Fail-closed ask is the default; a configured
+# approver and explicit profiles are opt-in per invocation.
+automata run "read only" --provider mock --permission-profile read-only
+automata run "write the fix" --provider mock --permission-profile workspace-write
+automata run "needs approval" --provider mock --approver deny
+
+# Point at an explicit config layer or working directory.
+automata run "run here" --provider mock --config /etc/automata --cwd ~/project
+```
+
+The exit code matrix is `0` (clean answer and successful calls), `1` (limit,
+cancel, budget stop, failed tool call, stopped workflow or no answer) and `2`
+(usage/config/trust refusal, provider admission, lock/kernel, workflow start,
+or a pre-spend permission refusal). JSON output schemas are
+`automata.run.result.v1` and `automata.run.event.v1` (both version 1); the
+full field, event and session-mode contract is in
+[protocol.md](protocol.md#headless-cli-contract-output-sessions-policy-and-guards).
+
+In GitHub Actions, a minimal gated step without a TTY is:
+
+```yaml
+- name: Automata check
+  env:
+    AUTOMATA_PROVIDER_KEY: ${{ secrets.AUTOMATA_PROVIDER_KEY }}
+  run: |
+    automata run "review this branch" --provider mock --root . \
+      --output json --max-time 300000 --max-tokens 2000000 > automata-result.json
+    jq -e '.ok and .exit_code == 0' automata-result.json
+```
+
+Response bodies are retained for the newest three runs and cell artifacts for
+the kernel retention window; the event log is append-only. The result's
+`artifacts` object names the session directory, event log, `out/`, `http/` and
+kernel stderr log for upload or debugging. Streamed text, tool summaries and
+persisted conversations are redacted with any resolved credential.
