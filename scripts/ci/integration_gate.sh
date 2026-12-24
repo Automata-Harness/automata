@@ -14,6 +14,7 @@ python3 scripts/ci/check_docs_links.py
 python3 scripts/ci/check_docs_links_test.py
 python3 scripts/ci/check_docs_examples.py
 python3 scripts/ci/check_docs_examples_test.py
+python3 scripts/integrations/test_automata_ci.py
 python3 scripts/ops/org_audit.py --self-test
 for test in scripts/ops/rulesets_test.py scripts/ops/source_is_release_test.py scripts/ops/owner_approval_test.py scripts/ops/visibility_audit_test.py; do
     python3 "$test"

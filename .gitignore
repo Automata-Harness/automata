@@ -6,6 +6,7 @@
 /.automata/http/
 /.automata/checkpoints/
 /.automata/worktrees/
+/.automata/integrations/
 /.automata/cache/
 /.automata/credentials.toml
 /.automata/trust.toml
