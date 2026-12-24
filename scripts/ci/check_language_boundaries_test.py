@@ -71,8 +71,8 @@ def main() -> int:
         manifest = rel / "crates/automata-bench/Cargo.toml"
         manifest.write_text(
             manifest.read_text().replace(
-                "automata-core = { git = \"https://github.com/Automata-Harness/automata-base.git\", "
-                "rev = \"30072ca77b619db47f8545f6ac3b6e27855bfc04\" }",
+                'automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", '
+                'rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }',
                 'automata-core = { path = "../../components/automata-base/crates/automata-core" }',
             )
         )

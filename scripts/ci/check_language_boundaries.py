@@ -110,7 +110,10 @@ def check_root(root: pathlib.Path) -> list[str]:
                         problems.append(
                             f"{manifest.relative_to(root)} {name} uses a relative path dependency: {spec['path']}"
                         )
-                    elif spec.get("git") != "https://github.com/Automata-Harness/automata-base.git":
+                    elif (
+                        spec.get("git")
+                        != "https://github.com/Automata-Harness/automata-base.git"
+                    ):
                         problems.append(
                             f"{manifest.relative_to(root)} {name} must resolve base crates from the GitHub base repository"
                         )
