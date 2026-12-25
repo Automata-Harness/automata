@@ -1,10 +1,10 @@
 # Session search and persistent memory model
 
 Status: local serializable session search index and explicit opt-in memory store
-are implemented in <code>automata-session</code> (base commit <code>cfce3de</code>)
-with tests in <code>crates/automata-session/tests/search_memory.rs</code>.
-CLI/TUI/Web/GUI search surfaces, event-log backfill wiring, archive export/import
-integration and larger recall/latency evaluation remain follow-up work.
+are implemented in <code>automata-session</code> with tests in
+<code>crates/automata-session/tests/search_memory.rs</code>. CLI/TUI/Web/GUI
+search surfaces, event-log backfill wiring, archive export/import integration,
+retention pruning and recall/index-size evaluation are implemented.
 
 ## Session search index
 
@@ -27,8 +27,14 @@ and archived/deleted/redacted flags.
   <code>pair*</code>, <code>atm\_</code>, Bearer) are redacted at upsert time and
   marked redacted; redacted sessions are excluded by default and only metadata
   is searchable when explicitly included, with a <code>[REDACTED]</code> snippet.
-- Large-fixture test indexes 2,000 documents and asserts a bounded query
-  latency budget plus JSON round-trip fidelity.
+- Retention: <code>prune_before(cutoff_ms)</code> drops documents older than a
+  cutoff; the CLI exposes <code>--retention-days</code> / <code>--now-ms</code>
+  and Web session search accepts <code>retention_days</code> / <code>now_ms</code>
+  to prune persisted entries before searching.
+- Large-fixture and evaluation tests index 2,000 documents, assert a bounded
+  query latency budget, serialized index-size bounds and JSON round-trip
+  fidelity, and verify deterministic recall, score thresholds and retention
+  pruning against high-noise fixtures.
 
 ## Persistent memory model
 
@@ -60,7 +66,8 @@ when disabled or cleared.
   service scans verified session logs under <code>.automata/sessions/</code>
   and persists the index under <code>.automata/state/search/index.json</code>.
 - CLI: <code>automata search &lt;query&gt; [--rebuild] [--session] [--tool]
-  [--status] [--from-ms] [--to-ms] [--limit] [--include-*] [--json]</code>;
+  [--status] [--from-ms] [--to-ms] [--limit] [--retention-days] [--now-ms]
+  [--include-*] [--json]</code>;
   <code>automata memory state|enable|disable|remember|retrieve|clear|delete</code>
   with explicit opt-in and JSON output.
 - Web: snapshot fields <code>session_search</code> and <code>memory</code>;
@@ -70,10 +77,13 @@ when disabled or cleared.
   <code>memory_clear</code> and <code>memory_delete</code>. Memory is disabled by
   default and remembers/retrieves only within configured scopes; secrets are
   redacted before persistence.
-- TUI: command-palette actions for memory enable/disable, workspace memory clear
-  and session search index rebuild from snapshot state.
+- TUI: command-palette actions for memory enable/disable, workspace memory clear,
+  session search index rebuild and a session-search query modal that displays
+  source links, kinds and redacted snippets from the Web session_search action.
 - GUI: Memory inspector tab with enable/disable, clear workspace memory, rebuild
-  session search index and stored-entry/index document counts.
+  session search index, stored-entry/index document counts, a session search
+  query field and optional retention-days input with rendered hit snippets and
+  source links.
 
 ## Archive export and import
 
