@@ -177,6 +177,30 @@ jobs:
       - name: Run release-candidate benchmark smoke and baseline guard
         run: bash scripts/bench/smoke.sh
 
+  perf-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout pinned private submodules
+        env:
+          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+        run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+          targets: wasm32-unknown-unknown
+      - name: Install wasm-bindgen CLI
+        run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - name: Build web backend for performance smoke
+        run: bash components/daemon/scripts/build-web.sh
+      - name: Run scale/soak performance gate
+        run: |
+          python3 scripts/perf/scale_bench.py --mode quick --reps 5             --web-bin components/daemon/target/debug/automata-web             --gate --out target/perf-smoke.json
+
   ci-required:
     if: always()
     needs: [metadata, hygiene, config, gates]
