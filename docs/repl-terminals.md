@@ -197,9 +197,8 @@ The canonical Python API reference is generated from the registry schema at
 `components/base/docs/repl-terminal-api.md`; prompt text is generated from the
 same table by `automata_runtime.automata_api.prompt_text` and contains only
 canonical `automata.<module>.<tool>` names.
-
-The domain REPL-Tools migrate to the same canonical pattern without compatibility
-aliases:
+T-05 migration details and explicit contract changes are recorded in
+`components/base/docs/repl-terminal-migration.md`.
 
 ## Forbidden-shell policy and program-terminal decision
 
