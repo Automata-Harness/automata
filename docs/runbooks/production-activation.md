@@ -37,8 +37,13 @@ matching entry in GOVERNANCE/README/MIGRATION.
 
 ```sh
 python3 scripts/ops/rulesets.py --dry-run > /tmp/opencode/evidence/EX-01/rulesets.json
-python3 -m unittest scripts/ops/rulesets_test.py scripts/ops/owner_approval_test.py scripts/ops/visibility_audit_test.py scripts/ops/source_is_release_test.py -v
+python3 scripts/ops/rulesets_test.py
+python3 scripts/ops/owner_approval_test.py
+python3 scripts/ops/visibility_audit_test.py
+python3 scripts/ops/source_is_release_test.py
+python3 scripts/ops/production_preflight_test.py
 python3 scripts/ops/org_audit.py --self-test
+python3 scripts/ops/production_preflight.py --org Automata-Harness > /tmp/opencode/evidence/EX-01/production-preflight.json
 python3 scripts/ops/visibility_audit.py --fixture <private-repo-fixture.json>
 ```
 
