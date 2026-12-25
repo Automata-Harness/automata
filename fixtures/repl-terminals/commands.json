@@ -32,6 +32,16 @@
       ]
     },
     {
+      "category": "terminal_registry",
+      "path": "components/base/crates/automata-session/tests/terminal_registry.rs",
+      "command": "cd components/base && cargo test --locked --offline -p automata-session --test terminal_registry",
+      "discovery": [
+        "cargo",
+        "test",
+        "--help"
+      ]
+    },
+    {
       "category": "repl_tool",
       "path": "repl-tools/git/tests/test_contract.py",
       "command": "cd repl-tools/git && python3 -m unittest discover -s tests -p 'test_*.py'",

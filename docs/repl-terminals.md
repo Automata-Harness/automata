@@ -259,6 +259,7 @@ blocker.
 | Contract schemas/examples | `fixtures/repl-terminals/`, `scripts/ci/check_repl_terminal_contract.py` | `python3 scripts/ci/check_repl_terminal_contract.py` | `python3 scripts/ci/check_repl_terminal_contract.py --help` |
 | Contract self-test | `scripts/ci/check_repl_terminal_contract_test.py` | `python3 scripts/ci/check_repl_terminal_contract_test.py` | `python3 scripts/ci/check_repl_terminal_contract_test.py --help` |
 | Unit/contract Rust | `components/base/crates/automata-proto/tests/compat.rs` | `cd components/base && cargo test --locked --offline -p automata-proto --test compat` | `cargo test --help` |
+| Terminal registry identity | `components/base/crates/automata-session/tests/terminal_registry.rs` | `cd components/base && cargo test --locked --offline -p automata-session --test terminal_registry` | `cargo test --help` |
 | Python REPL-Tool | `repl-tools/git/tests/test_contract.py` | `cd repl-tools/git && python3 -m unittest discover -s tests -p 'test_*.py'` | `python3 -m unittest --help` |
 | MCP/daemon protocol | `components/daemon/crates/automata-cli/tests/cli.rs` | `cd components/daemon && cargo test --locked --offline -p automata-cli --test cli` | `cargo test --help` |
 | TUI golden/state | `components/tui/crates/automata-tui/src/render.rs` | `cd components/tui && cargo test --locked --offline -p automata-tui --lib` | `cargo test --help` |
