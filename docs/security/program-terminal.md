@@ -75,7 +75,7 @@ cleanup runs before the host accepts new terminal operations.
 ## Residual risks
 
 - The current host adapter uses process-group supervision and a
-  `pgroup:<pid>` label in the schema's `cgroup` field; kernel cgroup
+  `pgroup:<chat>:<terminal>` label in the schema's `cgroup` field; kernel cgroup
   attachment and daemon sandbox integration remain for the daemon/T-16 hardening
   pass. Fail-closed sandbox requirements for Python terminals are unchanged.
 - No interactive PTY or post-start stdin is provided by design.
