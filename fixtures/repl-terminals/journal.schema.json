@@ -246,6 +246,46 @@
       "items": {
         "type": "object"
       }
+    },
+    "generations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "hash"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "runtime_controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "random_seed": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "fixed_time_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
     }
   }
 }

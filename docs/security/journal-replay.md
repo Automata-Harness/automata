@@ -73,12 +73,22 @@ absence and invalid schema, subprocess SIGKILL crash recovery between intent and
 outcome, tool-free exact review and fixed recorded fork, controlled match and
 time-based divergence report with action ids, and full Python/Rust/docs gates.
 
+## T-17 follow-up
+
+Every journal record now carries per-component `generations` (config,
+provider, plugin, tool, environment) and `runtime_controls`; live
+re-execution restores recorded controls and reports missing/changed component
+generations as structured divergences without executing current-generation
+tools. Secret resolution is explicit via `authorize_secrets=True`; default
+live replay reports `secret_ref_unauthorized`. Structured replay diagnostics
+and the full nondeterminism limitations are documented in
+[replay-divergence.md](replay-divergence.md).
+
 ## Residual risks
 
-- Live re-execution resolves secrets only when a future explicit authorization
-  path is implemented; secret-bearing actions currently report
-  `secret_ref_unresolved` rather than resolving values.
-- Seeded/injected runtime services for Python nondeterminism are T-17; current
-  live replay reports time/random divergence instead of hiding it.
+- Secret resolution requires explicit live re-execution authorization; review
+  and fork replay never resolve secret refs.
+- Remaining Python nondeterminism sources and seeded-control limits are listed
+  in [replay-divergence.md](replay-divergence.md).
 - The production daemon turn loop must bind the authenticated Chat Session
   identity to journal calls; UI journal browsing is out of scope for T-11.
