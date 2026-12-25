@@ -15,3 +15,5 @@ fixtures/
 .github/commit-format-grandfathered.txt
 # Prompt sources are byte-pinned by automata-roles fingerprints.
 prompts/
+# Generated reference pages checked by scripts/docs/generate_references.py.
+docs/references/

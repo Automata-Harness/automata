@@ -99,6 +99,7 @@ plugins, skills and generated `.gitignore`; runtime state lives under ignored
 - IDE platforms: `docs/platforms.md`
 - Integrations and releases: `docs/integrations.md`, `docs/install.md`
 - Permissions and extensions: `docs/permissions.md`, `docs/extensions.md`
+- Documentation site preview and reference generation: `docs/docs-site.md`
 - Runbooks: `docs/runbooks/`
 - Migration and owner blockers: `docs/migration/` and
   `~/workspace/automata/MIGRATION.md`

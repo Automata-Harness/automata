@@ -258,6 +258,33 @@ jobs:
           python3 -m unittest scripts/telemetry/test_otel_bridge.py -v
           components/daemon/target/debug/automata telemetry status
 
+  docs-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout pinned private submodules
+        env:
+          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+        run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
+      - name: Build and validate docs site and references
+        run: |
+          python3 scripts/docs/generate_references.py --check
+          python3 scripts/ci/check_docs_links.py
+          python3 scripts/docs/check_site_test.py
+          python3 scripts/docs/docs_tools_test.py
+          python3 scripts/docs/build_site.py --out dist/docs-site > dist/docs-site-manifest.json
+          python3 scripts/docs/check_site.py --site dist/docs-site
+      - name: Install daemon web test dependencies for Playwright
+        run: |
+          npm ci --prefix components/daemon/tests/web
+          npx --prefix components/daemon/tests/web playwright install chromium --with-deps
+      - name: Run accessible navigation smoke
+        run: node scripts/docs/site_smoke.mjs --site dist/docs-site
+
   ci-required:
     if: always()
     needs: [metadata, hygiene, config, gates]
