@@ -130,6 +130,7 @@ plugins, skills and generated `.gitignore`; runtime state lives under ignored
 - Permissions and extensions: `docs/permissions.md`, `docs/extensions.md`
 - Signed plugin registry schema and verification: `docs/registry.md`
 - Enterprise identity/RBAC model: `docs/enterprise/identity.md`
+- Session search and memory model: `docs/session-search.md`
 - Documentation site preview and reference generation: `docs/docs-site.md`
 - Runbooks: `docs/runbooks/`
 - Migration and owner blockers: `docs/migration/` and

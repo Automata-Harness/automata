@@ -1,0 +1,53 @@
+# Session search and persistent memory model
+
+Status: local serializable session search index and explicit opt-in memory store
+are implemented in <code>automata-session</code> (base commit <code>cfce3de</code>)
+with tests in <code>crates/automata-session/tests/search_memory.rs</code>.
+CLI/TUI/Web/GUI search surfaces, event-log backfill wiring, archive export/import
+integration and larger recall/latency evaluation remain follow-up work.
+
+## Session search index
+
+<code>SessionSearchIndex</code> uses schema <code>automata.session-search.v1</code>
+and maps documents by workspace, session, sequence and kind. A document carries
+workspace, session id, seq, timestamp, kind, indexed text, optional tool/status,
+and archived/deleted/redacted flags.
+
+- Filters: required workspace scope, optional session id, date range, tool,
+  status, include-archived, include-deleted and include-redacted; default limit 20. Queries are restricted to the filter workspace and cannot cross projects.
+- Ranking: deterministic term-frequency scoring with an exact-phrase bonus,
+  sorted by score, timestamp desc, session id and seq. Hits carry a bounded
+  snippet and a stable <code>session://workspace/session/kind#seq</code> source
+  link.
+- Incremental updates: <code>upsert_session</code> replaces one session's
+  documents while preserving other sessions; <code>archive_session</code>,
+  <code>delete_session</code>, <code>redact_session</code> and
+  <code>remove_session</code> update/remove metadata atomically.
+- Privacy: secret-shaped tokens (<code>sk-</code>, <code>ghp*</code>,
+  <code>pair*</code>, <code>atm\_</code>, Bearer) are redacted at upsert time and
+  marked redacted; redacted sessions are excluded by default and only metadata
+  is searchable when explicitly included, with a <code>[REDACTED]</code> snippet.
+- Large-fixture test indexes 2,000 documents and asserts a bounded query
+  latency budget plus JSON round-trip fidelity.
+
+## Persistent memory model
+
+<code>MemoryPolicy</code> is disabled by default. When explicitly enabled it
+allows session, workspace and/or global scopes, a max entry count, provenance
+requirements and optional retention days. <code>MemoryStore</code> uses schema
+<code>automata.memory.v1</code> and stores <code>MemoryEntry</code> values with:
+
+- scope, optional workspace/session bindings, tags, text, and provenance
+  (originating session id, seq, created timestamp, confidence 0..100);
+- secret redaction before persistence;
+- scope-isolated retrieval: session entries only in the matching workspace and
+  session, workspace entries only in the same workspace, global entries only
+  when the policy allows the global scope;
+- explicit disable (policy enabled=false returns no retrieval), capacity
+  enforcement, retention expiry filtering, per-entry delete and scope/workspace/
+  session clear.
+
+Tests cover opt-in refusal, redaction, provenance, confidence validation,
+workspace/session isolation, capacity, retention, disable/clear/delete and a
+memory recall ablation showing a query improves with memory and returns nothing
+when disabled or cleared.
