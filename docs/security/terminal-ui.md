@@ -31,8 +31,8 @@ projection and broadcast through SSE.
 ## Client rendering and sanitization
 
 TUI, Web/WASM and GUI consume the same terminal fields. Terminal runs replace
-Python REPL cell cards (legacy transcript cell blocks are skipped when
-terminals are present), show purpose/state/unread/read-only badges and attach
+archived REPL cell-card rendering (legacy transcript cell blocks are skipped when
+terminals are present, and the active rrepl tool returns tool.removed), show purpose/state/unread/read-only badges and attach
 semantic cells to their run. Observers have no input/run/interrupt/terminate
 controls; the TUI composer and Web composer are replaced by a read-only notice.
 Rendered ANSI/control sequences are stripped or replaced, markdown HTML is

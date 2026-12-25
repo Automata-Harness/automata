@@ -314,3 +314,35 @@ non-admins and root-owned in the production location; malformed or tampered
 policy fails resolution closed. Lower layers cannot write the `[managed]` table
 and cannot widen a managed permission deny. See
 `docs/runbooks/managed-enterprise-policy.md`.
+
+## Terminal security model
+
+Terminal security is layered and fail-closed: the Python runtime image and
+seccomp policy deny process creation, shell executables, external network and
+workspace mounts; Landlock/cgroup limits and a private scratch directory confine
+filesystem/runtime resources; CPython audit hooks and pre-execution AST policy
+produce actionable refusals; unregistered RPC methods and cross-chat mutations are
+refused with typed codes. Program terminals use direct argv only under group
+supervision with no interactive stdin. See [security/terminal-sandbox.md](security/terminal-sandbox.md), [security/program-terminal.md](security/program-terminal.md) and [security/terminal-acl.md](security/terminal-acl.md).
+
+The daemon owns registry, append-only journal and replay authority. Intent is
+written before execution and outcome after; reload recovery marks in-flight
+actions interrupted/unknown and never auto-runs them. Exact review reconstructs
+stored results without executing tools or mutating workspace/journal; fork replay
+uses new ids and fixed recorded responses; live re-execution restores an isolated
+snapshot and reports divergence, never claiming bit-exact heap replay. Missing or
+changed generation/trust hashes are explicit refusals/findings. Secrets are
+redacted everywhere model-visible, including errors, snapshots, journal,
+notifications and artifacts. See [security/journal-replay.md](security/journal-replay.md) and [security/replay-divergence.md](security/replay-divergence.md).
+
+Notifications are delivered only at safe model boundaries with bounded one-shot
+or coalesced pending sets, survive compaction/reload, and carry status/cursor
+rather than full output; observers receive untrusted read-only events. UI
+rendering strips ANSI/control text, HTML/scripts, images and hostile links and
+caps payloads; rendered terminal/UI events never enter model context. Observer
+projections are read-only by construction and mutation refusals are journaled.
+See [security/terminal-notifications.md](security/terminal-notifications.md) and [security/terminal-ui.md](security/terminal-ui.md). Hot reload stages and
+validates generations before atomic commit, keeps last-known-good diagnostics,
+drains old transports/plugin calls, re-evaluates permissions/trust/sandbox against
+the current generation and never stores credentials in events or journals.
+See [hot-reload.md](hot-reload.md).

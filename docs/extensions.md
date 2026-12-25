@@ -620,3 +620,26 @@ overrides)`; the stable `Catalog::for_target` remains the manifest-only filter.
 `automata extensions plugins list --surface <surface>` and `plugins show` apply
 the same intersection and show the effective targets and layer; `validate`
 reports a config override naming a surface the manifest does not declare.
+
+## Terminal binding, REPL-Tool reload and environment profiles
+
+REPL-Tools are session-local typed Python functions loaded from `tool.toml` plus
+a Python package and exposed under the pre-bound `automata.<namespace>.<tool>(...)`
+surface with implicit caller identity and permission filtering. The retired
+`tools.<namespace>` namespace is not a compatibility alias and returns a typed
+`tool.removed` refusal naming the canonical replacement. JSON terminal twin names
+and Python `automata.terminal.<method>` calls share journal spans, ordering,
+idempotency and authorization.
+
+REPL-Tool reload is generationed and atomic: the daemon stages a new immutable
+snapshot of manifests, content hashes, signatures, prompts and generated stubs,
+rejects invalid manifests/syntax/imports/contracts while keeping the previous
+generation callable, and swaps only on commit. Existing Python terminals keep
+running and call the new generation without restart; removed tools return
+`tool.removed` with replacement hints; journal records carry the tool generation/
+hash used. Package bytecode caches are invalidated so same-second same-size module
+rewrites cannot serve stale code. Classic environment profiles in
+`.automata/environments.toml` are staged/reloaded the same way; changes apply to
+new terminals only and never mutate an existing terminal's environment. Go plugin
+reload stages build/health checks, keeps the old instance on failure and drains
+old calls after commit. See [hot-reload.md](hot-reload.md).

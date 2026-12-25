@@ -328,6 +328,8 @@ blocker.
 | TUI golden/state | `components/tui/crates/automata-tui/src/render.rs` | `cd components/tui && cargo test --locked --offline -p automata-tui --lib` | `cargo test --help` |
 | Web e2e/Playwright | `components/daemon/tests/web/run.mjs` | `node components/daemon/tests/web/run.mjs` | `node --check components/daemon/tests/web/run.mjs` |
 | E2E terminal orchestration | `scripts/e2e/terminal_e2e.sh` | `bash scripts/e2e/terminal_e2e.sh /tmp/opencode/evidence/T-23/run` | `bash -n scripts/e2e/terminal_e2e.sh` |
+| Hot-reload doc check | `scripts/ci/check_hot_reload_docs.py` | `python3 scripts/ci/check_hot_reload_docs.py` | `python3 scripts/ci/check_hot_reload_docs.py --help` |
+| Prompt/tool snapshot | `scripts/ci/check_terminal_prompt_snapshot.py` | `python3 scripts/ci/check_terminal_prompt_snapshot.py` | `python3 scripts/ci/check_terminal_prompt_snapshot.py --help` |
 | GUI kittest | `components/gui/crates/automata-gui/src/lib.rs` | `cd components/gui && cargo test --locked --offline -p automata-gui --lib` | `cargo test --help` |
 | Gate | `scripts/ci/gates.sh` | `bash scripts/ci/gates.sh` | `bash -n scripts/ci/gates.sh` |
 | Profile | `scripts/perf/scale_bench.py` | `python3 scripts/perf/scale_bench.py` | `python3 scripts/perf/scale_bench.py --help` |

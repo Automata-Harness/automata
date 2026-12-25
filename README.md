@@ -34,6 +34,15 @@ binary by scripts/docs/quickstart_smoke.sh in CI. Common issues and limits are
 in [docs/troubleshooting.md](docs/troubleshooting.md) and
 [docs/faq.md](docs/faq.md).
 
+## Agent surface
+
+The model works in daemon-owned persistent Python and program terminals. Chat
+Sessions own terminals (default reserved id `main`); Python calls use the
+pre-bound `automata` package and canonical `automata.<module>.<tool>(...)`.
+The retired `tools.*` namespace and `rrepl` return a typed `tool.removed`
+refusal. Program terminals accept direct argv only (no shell interpreters or
+scripts). See docs/repl-terminals.md, docs/hot-reload.md and docs/tui.md.
+
 ## Repository map
 
 | Mount                                       | Private repository     | Contents                                                                                                                 |

@@ -150,6 +150,26 @@
         "scripts/e2e/terminal_e2e.py",
         "--help"
       ]
+    },
+    {
+      "category": "hot_reload_docs",
+      "path": "scripts/ci/check_hot_reload_docs.py",
+      "command": "python3 scripts/ci/check_hot_reload_docs.py",
+      "discovery": [
+        "python3",
+        "scripts/ci/check_hot_reload_docs.py",
+        "--help"
+      ]
+    },
+    {
+      "category": "terminal_prompt",
+      "path": "scripts/ci/check_terminal_prompt_snapshot.py",
+      "command": "python3 scripts/ci/check_terminal_prompt_snapshot.py",
+      "discovery": [
+        "python3",
+        "scripts/ci/check_terminal_prompt_snapshot.py",
+        "--help"
+      ]
     }
   ]
 }

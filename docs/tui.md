@@ -31,7 +31,7 @@ and footer hints:
 | View         | Shortcut | Content and actions                                                                                                                                                                                                                                                                                                                                                        |
 | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Conversation | `Alt-1`  | Transcript, composer, draft/history/search, permission controls, error banner                                                                                                                                                                                                                                                                                              |
-| REPL / Terminals | `Alt-2` | When terminals exist, shows the continuous terminal transcript with a TERMINALS switcher (status/unread/read-only), per-terminal run boundaries and semantic diff/table/markdown cells, plus a REPLAY & JOURNAL browser with generation components and a divergence note. `Up`/`Down` or `[`/`]` selects a terminal (`terminal N/M`), `f` opens the fork modal, wheel/PgUp/PgDn scrolls and large event lists are bounded. Legacy sessions without terminal projection keep the scrollable cell-card mode (`o` output, `r` rerun, `t` raw). |
+| REPL / Terminals | `Alt-2` | When terminals exist, shows the continuous terminal transcript with a TERMINALS switcher (status/unread/read-only), per-terminal run boundaries and semantic diff/table/markdown cells, plus a REPLAY & JOURNAL browser with generation components and a divergence note. `Up`/`Down` or `[`/`]` selects a terminal (`terminal N/M`), `f` opens the fork modal, wheel/PgUp/PgDn scrolls and large event lists are bounded. Legacy fixture snapshots without terminal projection render archived cell metadata; active sessions use terminal views and the `rrepl` tool/entry was removed (`tool.removed`). |
 | Context      | `Alt-3`  | Scrollable per-turn/round captured messages with role/number, token estimates and provider-reported prompt/completion totals; plain wheel/PgUp/PgDn scrolls the round document line by line, `Ctrl`/`Shift`+wheel or `Up`/`Down` jumps rounds                                                                                                                              |
 | Instructions | `Alt-4`  | Injected prompt fragments with precedence, kind, source, hash, token count, active state and preview; `Up`/`Down` selects fragments                                                                                                                                                                                                                                        |
 | Symbols      | `Alt-5`  | Annotated functions/classes/constants/variables with source, note, signature and replay state; `Up`/`Down` selects symbols, `n` sends `annotate_symbol`                                                                                                                                                                                                                    |
@@ -78,7 +78,7 @@ content. Navigation works from the keyboard (`Alt-1..7`, `Ctrl-Tab`,
 `Ctrl-Shift-Tab`), the command palette (`Go to tab: ...`, `Next tab`,
 `Previous tab`) and mouse clicks on the top tabs or the Orchid vertical rail.
 Tab labels show live counts
-for REPL cells, context rounds, instructions, symbols and subagents. Views with
+for terminal runs/events, context rounds, instructions, symbols and subagents. Views with
 no data show explicit empty states (`No annotated symbol yet`, etc.).
 Read-only observer sessions render an `OBSERVER · READ-ONLY` banner, omit
 composer/input regions and show `fork disabled` in the replay browser; plugin
@@ -268,7 +268,7 @@ the palette transparency toggle), never during live preview or `Esc` revert.
 
 Transparent background is a renderer mode, not a theme field, so every bundled,
 plugin and custom theme supports it. It follows per-widget rules: the title bar
-(all header styles), composer input body, side panel/rail/inspector, REPL cells
+(all header styles), composer input body, side panel/rail/inspector, terminal transcript/REPL raw views
 and context collapsible boxes render without a background, while workspace
 session tabs, modals, pickers, palette, selection rows, chips/buttons, bubbles,
 diffs and status badges stay opaque. Text colours are unchanged and contrast
@@ -767,10 +767,16 @@ projects `plugin_control.keybindings` from the live plugin registration.
 - Permission controls work via `Alt-A`/`Alt-D`, inline buttons, the `Alt-P`
   permission modal and mouse clicks.
 - A prompt refused by the daemon with `provider.not_admitted` keeps the draft
-  and shows the daemon error banner. The refusal means the bound daemon has no
-  admitted provider (missing catalogue entry, approval or credential); fix the
-  provider configuration (`automata auth set <provider>` or a local/mock
-  entry) and restart the daemon. The TUI itself does not invent a provider.
-- `Alt-C` opens plugin controls; `Ctrl-P` provides fuzzy palette filtering for
-  sessions, tabs, sidebar, style/theme, search, help, rename/delete and plugin
-  actions.
+
+## Terminal-first views and hot reload presentation
+
+The TUI terminal views share the daemon terminal projection: a TERMINALS
+switcher with state/unread/read-only projection, per-terminal transcript with
+run boundaries and semantic diff/table/markdown cells, bounded 512-event rendering
+aligned to run boundaries, a REPLAY & JOURNAL browser with generation markers and
+divergence notes, and read-only observer mode with no composer/input and fork
+disabled. Legacy fixture snapshots without terminal projection are archived/test
+metadata only; active sessions use terminal views and `rrepl` is removed
+(typed `tool.removed`). Reload events and generation diagnostics are rendered as
+typed status/error banners without replacing the active session state; hot-reload
+behavior is documented in [hot-reload.md](hot-reload.md).

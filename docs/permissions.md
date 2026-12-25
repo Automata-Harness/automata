@@ -194,3 +194,37 @@ audited as `permission.asked` / `permission.answered` (daemon also emits
 `spend.checked`) with only action, resource, decision and code; prompts and
 credentials never appear. The scripted mock provider is not live and bypasses
 the spend gate.
+
+## Terminal permissions, observer access and redaction
+
+Chat Session is the security principal: owner identity is derived from the
+authenticated caller and never accepted as an argument. Every terminal records
+`chat_session_id`/owner; same-workspace other Chat Sessions are read-only
+observers and cross-workspace callers are refused. Owners may create/start/run/
+notify/interrupt/terminate/update; observers may read/wait/list/status and receive
+redacted read-only snapshots/events, and mutation attempts return typed
+`terminal.read_only` or `permission.denied` outcomes recorded in the journal.
+
+Python terminals have a minimal runtime with no shell binaries, no workspace
+mount, no external network route and no process creation (`fork`, `vfork`, process
+`clone`, `execve`, `execveat` denied by seccomp, with AST/audit checks giving
+clear `automata.policy.shell_forbidden` errors). Program terminals are opt-in
+`kind = program` terminals started with explicit direct argv only; shell
+interpreters/scripts are refused, stdin is not interactive and processes run in
+their own cgroup. Child tools may internally invoke a shell; the harness never
+constructs or offers a shell command.
+
+Capability calls use the pre-bound `automata` package and canonical
+`automata.<module>.<tool>(...)`; `tools.*` is retired and returns
+`tool.removed`. Permission layers compose by intersection and manifest needs are
+never grants. Permissions, trust checks and sandbox policy are evaluated against
+the current daemon generation even inside an older run, so a tightening applies
+to the next call immediately. Extension packages declare filesystem/network/
+subprocess needs and run under the intersected policy and least-privilege roots.
+
+Secrets and token-shaped values are redacted before model-visible output, journal
+records, snapshots, notifications, errors and artifacts; program argv/env/output
+and fs path errors are redacted too. Live replay never resolves secret values
+implicitly (`authorize_secrets` is explicit opt-in). Read-only observer UI hides
+mutation controls, and server-side refusal remains the boundary even if a client
+renders a hostile or stale control.
