@@ -3,7 +3,7 @@
 
 [components]
 "components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "e2373501e53cbee458da1a6457f9b33f087a2bd4", branch = "main" }
-"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "b649759c18861fac386dd47c69a8718b6d2fc1e5", branch = "main" }
+"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "b8e5e74d3ab1dbec7b748271728aa609fe33fce1", branch = "main" }
 "components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "891945d5be8e4613e31b3f52f16e48e3dbbab003", branch = "main" }
 "components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "fea25205ce035b89f1d32cc9f4f03e658ff9ef86", branch = "main" }
 "plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "41143c9ef5688b266d3649f26cd59c284f1b67e5", branch = "main" }
