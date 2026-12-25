@@ -34,6 +34,7 @@ waivers.
 | F-17 | medium | Web replay journal rendered every historical run for large sessions | 5000-event snapshot produced 639840 DOM bytes; bounded to 64 runs; `large_terminal_output_render_is_bounded_and_fast` | daemon fa1e503 | fixed |
 | F-18 | high | interrupted Python terminal could not resume after restart | old `terminal_run` returned `terminal.invalid_state main is interrupted, not idle`; `test_restart_interrupted_python_terminal_resumes_on_next_run` | base 4592f0f | fixed |
 | F-19 | high | same-second same-size REPL-Tool rewrite served stale bytecode | old reload returned v1 after v1->v2 same-size/mtime rewrite; `test_reload_ignores_same_second_same_size_bytecode_cache` | base 4592f0f | fixed |
+| F-20 | low | stale TUI unit test expected a default plugin region overlay after T-33 made host-default rendering overlay-free | `cargo test -p automata-tui --lib` failed `region_overlay_control_rejects_protected_and_invalid_documents_atomically` on the acceptance revision; test aligned with host-default rendering and rollback assertions preserved | tui 90af6da | fixed, TUI lib 90 passed |
 
 Earlier T-16 findings F-01..F-05 are detailed with reproducers and residual
 risks in [security/adversarial-corpus.md](security/adversarial-corpus.md);

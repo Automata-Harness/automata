@@ -1,8 +1,9 @@
 # UI rework accessibility and usability review (T-36)
 
 Status: reviewed. Date: 2026-12-25. Reviewer: opencode. Scope: Web, TUI and
-GUI terminal-first rework on final UI revision (base 42f169e, daemon 75d419f,
-tui 90af6da, gui bfbee32, umbrella af9b9e9). Raw logs and artifacts:
+GUI terminal-first rework on final UI revision (UI source base 42f169e,
+daemon 75d419f, tui 90af6da, gui bfbee32; final pins base 464f02d,
+daemon 3df6cc9, tui 6307a18, gui 1467f3d). Raw logs and artifacts:
 `/tmp/opencode/evidence/T-36/`.
 
 ## Checklist and disposition
