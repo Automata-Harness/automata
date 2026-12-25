@@ -105,6 +105,7 @@ WORKSPACE_FILES: dict[str, str] = {
     "labels.toml": "automata-labels",
     "addons.toml": "automata-addons",
     "coverage.toml": "automata-coverage",
+    "environments.toml": "automata-daemon",
     "repl-mcp.toml": "automata-repl-mcp",
 }
 
