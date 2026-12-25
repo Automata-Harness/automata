@@ -189,20 +189,32 @@ reload; observers receive read-only untrusted events. See
 
 ## Journal and replay
 
-The action journal is append-only and authoritative. Each record stores schema,
-sequence, timestamp, chat session, actor, canonical tool name (or JSON tool
-twin), terminal/run ids, redacted args digest/payload, result/output digest,
-generation and replay metadata. Original records are immutable; redaction
-happens before persistence.
+The action journal is append-only and authoritative. Each record is a closed
+`automata.terminal-journal.v1` object validated against
+`fixtures/repl-terminals/journal.schema.json` and stores schema, sequence,
+timestamp, chat session, actor, canonical tool name (or JSON tool twin),
+terminal/run ids, redacted args digest/payload, result/output digest,
+generation, replay metadata, kind (`intent`/`outcome`/`artifact`), layer (1-4),
+span id, causal `parent_seq`, policy decision and secret references. Every
+action writes intent before execution and outcome after; child in-Python
+`automata.*` calls link to their parent span; artifacts carry content hashes.
+Original records are immutable; redaction happens before persistence and secret
+values are never stored. On reload, in-flight intents become `interrupted` or
+`unknown` recovery outcomes and are never auto-executed.
 
-Replay modes are closed: `exact_recorded` reconstructs review output from stored
-results without re-running mutating tools; `fork_replay` copies a chat into new
-chat/terminal ids and replays against recorded results; `live_reexecution` runs
-the recorded calls in a fork and records a divergence report. Review never
-mutates the original chat/terminal. If the recorded generation/hash is missing,
-replay fails explicitly (for example `journal.missing_generation`) instead of
-substituting the current implementation. Live divergence records the first
-differing action/output and is never silently retried.
+Replay modes are closed: `exact_recorded` reconstructs review output, errors,
+transcript, diff summaries and artifact hashes from stored results without
+re-running tools or mutating the original chat; `fork_replay` copies a chat
+into new chat/terminal ids and replays against fixed recorded responses; and
+`live_reexecution` restores the initial workspace snapshot in an isolated
+fresh workspace, runs recorded top-level calls in fresh terminals and records a
+structured divergence report referencing source action ids. Review never
+mutates the original chat/terminal/workspace. If the recorded generation/hash
+is missing, replay fails explicitly (for example `journal.missing_generation`)
+instead of substituting the current implementation; changed generations are
+reported as `generation_mismatch`. Live divergence records the first differing
+action/output and is never silently retried. See
+[security/journal-replay.md](security/journal-replay.md).
 
 The canonical Python API reference is generated from the registry schema at
 `components/base/docs/repl-terminal-api.md`; prompt text is generated from the

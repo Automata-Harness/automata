@@ -111,6 +111,141 @@
     },
     "diverged": {
       "type": "boolean"
+    },
+    "kind": {
+      "enum": [
+        "intent",
+        "outcome",
+        "artifact"
+      ]
+    },
+    "layer": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "span_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parent_seq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "ok",
+        "error",
+        "refused",
+        "interrupted",
+        "unknown"
+      ]
+    },
+    "outcome": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1
+    },
+    "json_tool": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "host_call_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "request_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy_decision": {
+      "enum": [
+        "allow",
+        "deny",
+        "redact"
+      ]
+    },
+    "result_redacted": {},
+    "error_redacted": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "detail": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sha256",
+          "bytes",
+          "name"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "secret_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "terminal_digest": {
+      "type": "string"
+    },
+    "env_digest": {
+      "type": "string"
+    },
+    "image_digest": {
+      "type": "string"
+    },
+    "package_digest": {
+      "type": "string"
+    },
+    "workspace_snapshot": {
+      "type": "string"
+    },
+    "recovered": {
+      "type": "boolean"
+    },
+    "transcript": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
     }
   }
 }
