@@ -47,6 +47,7 @@ def collect_docs(root: pathlib.Path) -> dict[str, str]:
         "CODE_OF_CONDUCT.md",
         "MAINTAINERS.md",
         "CHANGELOG.md",
+        "ROADMAP.md",
     ):
         path = root / extra
         if path.is_file() and extra not in docs:
