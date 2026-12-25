@@ -247,8 +247,14 @@ rebuild an identical transcript. TUI, Web and GUI render one continuous
 transcript per terminal with subtle run boundaries, semantic diff/table/markdown
 cells attached to runs, unknown-event text fallback, unread/state/purpose and
 observer read-only badges; observers have no input/run/terminate controls and
-observer actions return `terminal.read_only`. Markdown/HTML/links/images and
-ANSI/control text are sanitized and capped before rendering. See
+observer actions return `terminal.read_only`. Terminal summaries carry
+`tools_executed`: the bounded, deduplicated canonical REPL-Tool names executed
+in that terminal (for example `automata.fs.edit`, `automata.knowledge.refresh`,
+`automata.terminal.start`), so Web, TUI and GUI display the multi-terminal
+switcher and each terminal's executed REPL-Tools. Direct bash/shell execution is
+not an activated REPL-Tool; processes run only through direct-argv
+`automata.terminal.start`. Markdown/HTML/links/images and ANSI/control text are
+sanitized and capped before rendering. See
 [security/terminal-ui.md](security/terminal-ui.md).
 
 ## Implicit ergonomics and explicit non-implicit rules

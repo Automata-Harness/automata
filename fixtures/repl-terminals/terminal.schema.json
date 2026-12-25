@@ -131,6 +131,14 @@
     },
     "environment": {
       "$ref": "#/$defs/environment"
+    },
+    "tools_executed": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "pattern": "^automata\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+      }
     }
   },
   "$defs": {
