@@ -74,3 +74,21 @@ when disabled or cleared.
   and session search index rebuild from snapshot state.
 - GUI: Memory inspector tab with enable/disable, clear workspace memory, rebuild
   session search index and stored-entry/index document counts.
+
+## Archive export and import
+
+Session archives (SW-05) carry optional scoped memory entries in addition to
+redacted events and attachments. Export includes only session-scoped memory for
+the exported session and workspace-scoped memory for the current workspace;
+global-scope and other-workspace entries are excluded. Entry text passes through
+secret redaction before sealing and remains covered by the archive integrity
+digest/signature/encryption envelope.
+
+On import, workspace and session entries are rebound to the target workspace
+(label = target workspace root) and the imported session id; global/cross-session
+entries are skipped or refused. Import respects the target opt-in policy: if
+memory is disabled, entries are skipped and reported as skipped; if enabled,
+allowed scopes are imported through the target memory store (redacted and
+validated) and disallowed scopes are skipped. Archive tests verify scope
+filtering, target opt-in, fidelity, redaction and normal archive
+integrity/encryption behavior.
