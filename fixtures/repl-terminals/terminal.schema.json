@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automata.local/schemas/repl-terminals/terminal.v1.json",
+  "title": "Automata terminal summary v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "chat_session_id",
+    "kind",
+    "state",
+    "owner_chat_session_id",
+    "read_only",
+    "purpose",
+    "created_at_ms",
+    "cursor",
+    "unread",
+    "active_run_id",
+    "program"
+  ],
+  "properties": {
+    "schema": {
+      "const": "automata.terminal.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "chat_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "python",
+        "program"
+      ]
+    },
+    "state": {
+      "enum": [
+        "idle",
+        "running",
+        "exited",
+        "terminated",
+        "interrupted"
+      ]
+    },
+    "owner_chat_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "read_only": {
+      "type": "boolean"
+    },
+    "purpose": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "created_at_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cursor": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "unread": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "active_run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "program": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "argv",
+        "cgroup"
+      ],
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cgroup": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "tombstone": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "terminated_at_ms",
+        "transcript_ref"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "terminated_at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transcript_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

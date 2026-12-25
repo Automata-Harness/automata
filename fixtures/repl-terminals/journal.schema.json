@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automata.local/schemas/repl-terminals/journal.v1.json",
+  "title": "Automata terminal journal record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "seq",
+    "ts_ms",
+    "chat_session_id",
+    "actor",
+    "tool",
+    "terminal_id",
+    "run_id",
+    "args_redacted",
+    "args_digest",
+    "result_digest",
+    "output_digest",
+    "generation",
+    "replay_mode",
+    "fork_of_chat_session_id",
+    "diverged"
+  ],
+  "properties": {
+    "schema": {
+      "const": "automata.terminal-journal.v1"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "ts_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "chat_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chat_session_id",
+        "terminal_id"
+      ],
+      "properties": {
+        "chat_session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminal_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+        }
+      }
+    },
+    "tool": {
+      "type": "string",
+      "pattern": "^(automata\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*|terminal_[a-z_]+)$"
+    },
+    "terminal_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "args_redacted": {
+      "type": "object"
+    },
+    "args_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "replay_mode": {
+      "enum": [
+        "none",
+        "exact_recorded",
+        "fork_replay",
+        "live_reexecution"
+      ]
+    },
+    "fork_of_chat_session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "diverged": {
+      "type": "boolean"
+    }
+  }
+}

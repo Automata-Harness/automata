@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automata.local/schemas/repl-terminals/snapshot.v1.json",
+  "title": "Automata terminal compaction snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "chat_session_id",
+    "caller_chat_session_id",
+    "generated_at_ms",
+    "read_only",
+    "generated_from",
+    "terminals"
+  ],
+  "properties": {
+    "schema": {
+      "const": "automata.terminal-snapshot.v1"
+    },
+    "chat_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "caller_chat_session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "read_only": {
+      "type": "boolean"
+    },
+    "generated_from": {
+      "enum": [
+        "registry",
+        "compaction",
+        "reconnect"
+      ]
+    },
+    "terminals": {
+      "type": "array",
+      "items": {
+        "$ref": "terminal.schema.json"
+      }
+    }
+  }
+}
