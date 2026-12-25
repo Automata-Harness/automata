@@ -223,6 +223,19 @@ canonical `automata.<module>.<tool>` names.
 T-05 migration details and explicit contract changes are recorded in
 `components/base/docs/repl-terminal-migration.md`.
 
+## Terminal views and reconnection
+
+The daemon snapshot projects per-terminal summaries, a closed
+`automata.terminal-snapshot.v1` envelope and ordered
+`automata.terminal-delta.v1` events; reconnect applies deltas by cursor/seq to
+rebuild an identical transcript. TUI, Web and GUI render one continuous
+transcript per terminal with subtle run boundaries, semantic diff/table/markdown
+cells attached to runs, unknown-event text fallback, unread/state/purpose and
+observer read-only badges; observers have no input/run/terminate controls and
+observer actions return `terminal.read_only`. Markdown/HTML/links/images and
+ANSI/control text are sanitized and capped before rendering. See
+[security/terminal-ui.md](security/terminal-ui.md).
+
 ## Implicit ergonomics and explicit non-implicit rules
 
 See [repl-terminal-implicit.md](repl-terminal-implicit.md) for the complete
