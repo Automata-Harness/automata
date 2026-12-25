@@ -1,10 +1,12 @@
 # Signed plugin registry index
 
-Status: the index schema and verification layer are implemented in
-<code>components/base/crates/automata-plugins/src/registry.rs</code> (base commit
-<code>9487820</code>). CLI/UI install/update/disable/rollback backed by a local
-registry fixture and the curated starter registry remain follow-up work. No
-public registry publication is enabled while repositories are private.
+Status: the index schema, verification layer and atomic lifecycle manager are
+implemented in <code>components/base/crates/automata-plugins/src/registry.rs</code>
+and <code>manager.rs</code> (base commit <code>6d82108</code>), with CLI commands
+in <code>automata-daemon</code> commit <code>eac9030</code>: preview, install,
+update, disable/enable and rollback against a signed local fixture. UI surfaces
+and the curated starter registry/vetting flow remain follow-up work. No public
+registry publication is enabled while repositories are private.
 
 ## Index schema
 
@@ -89,3 +91,23 @@ Run targeted checks from <code>automata-base</code>:
 
 See [plugin-authoring.md](plugin-authoring.md) and
 [permissions.md](permissions.md) for manifest capabilities and trust boundaries.
+
+## CLI lifecycle
+
+The CLI verifies the local index/trust pair, caches immutable artifacts and swaps
+the discovered plugin directory atomically; workspace config is preserved.
+
+    automata plugins preview acme/demo --index index.json --trust plugin-trust.toml --json
+    automata plugins install acme/demo --index index.json --trust plugin-trust.toml --version 0.1.0
+    automata plugins update acme/demo --index index.json --trust plugin-trust.toml
+    automata plugins disable acme/demo
+    automata plugins enable acme/demo
+    automata plugins rollback acme/demo --index index.json --trust plugin-trust.toml
+
+State and immutable artifact copies live under
+<code>.automata/state/registry/</code>; installed plugins live under
+<code>.automata/plugins/&lt;manifest-name&gt;/</code>. Rollback requires prior
+history and re-verifies revocation/signature metadata, and updates refuse
+downgrades. CLI end-to-end coverage in <code>automata-daemon</code>
+<code>tests/registry.rs</code> exercises signed install/update/disable/enable/
+rollback plus tampered, revoked, incompatible and capability-escalated packages.
