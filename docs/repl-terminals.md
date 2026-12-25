@@ -202,7 +202,9 @@ scoped daemon RPC socket are available. CPython audit hooks and pre-execution AS
 policy deny common process/shell calls with typed
 `automata.policy.shell_forbidden` and an actionable hint before partial code
 runs. Seccomp is authoritative; unavailable required sandbox primitives refuse
-terminal creation (`terminal.unavailable`), never fall back unconfined.
+terminal creation (`terminal.unavailable`), never fall back unconfined. The
+internal security review and residual risks are in
+[security/terminal-sandbox.md](security/terminal-sandbox.md).
 
 **Program-terminal decision (E-01.4): accepted as a separate terminal kind.**
 Program terminals use explicit argv only, reject shell interpreters/scripts

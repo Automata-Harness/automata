@@ -2,7 +2,7 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "be5024ccdc68dbfaf95075034b431a6a76e00c9e", branch = "main" }
+"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "c014a3d0cfdf2d4817097c77581a8c447d3d3f55", branch = "main" }
 "components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "f47f0c7761b0e1758a357ab405803ccfd5e27ea0", branch = "main" }
 "components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "ac614fa8942bb0f918bb544468f86c88b67cbd4f", branch = "main" }
 "components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "65a79928cfcf589e49734923d5c868a5d3b4a831", branch = "main" }
