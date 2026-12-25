@@ -5,7 +5,11 @@ Status: the pure organization/RBAC/SCIM/OIDC/break-glass model is implemented in
 with integration tests in <code>crates/automata-proto/tests/identity.rs</code>.
 Daemon/web endpoints, real OIDC/SAML/SCIM network connectors, admin console UI,
 retention/encryption enforcement and compliance attestations remain follow-up
-work. No SOC 2 or ISO 27001 claim is made without an external audit.
+work. See [deployment.md](deployment.md), [backup-dr.md](backup-dr.md),
+[security-whitepaper.md](security-whitepaper.md) and
+[compliance-matrix.md](compliance-matrix.md) for deployment, recovery,
+security and control-gap guidance. No SOC 2 or ISO 27001 claim is made without
+an external audit.
 
 ## Organization model
 
