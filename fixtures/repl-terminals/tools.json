@@ -88,7 +88,8 @@
       "json_tool": "terminal_notify",
       "python_tool": "automata.terminal.notify",
       "access": [
-        "owner"
+        "owner",
+        "observer_read_only"
       ],
       "state_change": true,
       "errors": [
