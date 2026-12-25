@@ -88,6 +88,7 @@ def schema_constants() -> list[dict[str, str]]:
         "components/base/crates/automata-config/src/bootstrap.rs",
         "components/base/crates/automata-events/src/lib.rs",
         "components/base/crates/automata-net/src/notify.rs",
+        "components/base/crates/automata-plugins/src/registry.rs",
         "components/base/crates/automata-plan/src/workflow.rs",
         "components/daemon/crates/automata-cli/src/run_schema.rs",
         "components/daemon/crates/automata-cli/src/backup.rs",
@@ -102,7 +103,7 @@ def schema_constants() -> list[dict[str, str]]:
             continue
         for match in pattern.finditer(path.read_text(encoding="utf-8")):
             name = match.group(1)
-            if "SCHEMA" not in name and name != "PROTOCOL":
+            if "SCHEMA" not in name and "PROTOCOL" not in name:
                 continue
             value = match.group(2).strip()
             if value.startswith("Version::new"):
