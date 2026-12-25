@@ -32,3 +32,11 @@ Follow [docs/plugin-authoring.md](../plugin-authoring.md): Go plugin manifest v2
 closed runtime/UI capabilities, typed host effects and conformance tests.
 Python REPL-Tools are Python-only; MCP servers are declarative. Do not bypass
 capability or signature/trust checks.
+
+## Recorded dry run
+
+Run <code>bash scripts/community/contributor_dry_run.sh</code> to exercise the
+fresh-contributor onboarding path in an isolated archive: bootstrap
+prerequisites, hook install, DCO-signed sample commit, commit-message check,
+docs link check and community policy validation. Evidence is recorded under
+/tmp/opencode/evidence/EX-06/.
