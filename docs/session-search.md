@@ -51,3 +51,26 @@ Tests cover opt-in refusal, redaction, provenance, confidence validation,
 workspace/session isolation, capacity, retention, disable/clear/delete and a
 memory recall ablation showing a query improves with memory and returns nothing
 when disabled or cleared.
+
+## CLI, Web and UI controls
+
+- Event-log backfill: <code>automata-session</code> builds documents from
+  SessionCreated, PromptSubmitted, ToolCallFinished, PermissionAsked/Answered,
+  ErrorRecorded, ContextCompacted and ModelCallFinished events; the CLI/Web
+  service scans verified session logs under <code>.automata/sessions/</code>
+  and persists the index under <code>.automata/state/search/index.json</code>.
+- CLI: <code>automata search &lt;query&gt; [--rebuild] [--session] [--tool]
+  [--status] [--from-ms] [--to-ms] [--limit] [--include-*] [--json]</code>;
+  <code>automata memory state|enable|disable|remember|retrieve|clear|delete</code>
+  with explicit opt-in and JSON output.
+- Web: snapshot fields <code>session_search</code> and <code>memory</code>;
+  actions <code>session_search</code>, <code>session_search_rebuild</code>,
+  <code>memory_state</code>, <code>memory_configure</code>,
+  <code>memory_remember</code>, <code>memory_retrieve</code>,
+  <code>memory_clear</code> and <code>memory_delete</code>. Memory is disabled by
+  default and remembers/retrieves only within configured scopes; secrets are
+  redacted before persistence.
+- TUI: command-palette actions for memory enable/disable, workspace memory clear
+  and session search index rebuild from snapshot state.
+- GUI: Memory inspector tab with enable/disable, clear workspace memory, rebuild
+  session search index and stored-entry/index document counts.
