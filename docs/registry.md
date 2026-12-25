@@ -2,15 +2,18 @@
 
 Status: the index schema, verification layer and atomic lifecycle manager are
 implemented in <code>components/base/crates/automata-plugins/src/registry.rs</code>
-and <code>manager.rs</code> (base commit <code>6d82108</code>), with CLI commands
-and UI surfaces in <code>automata-daemon</code> (commits <code>eac9030</code>
-and <code>9e4ece8</code>): preview, install, update, disable/enable and rollback
-against a signed local fixture. The Web backend exposes
+and <code>manager.rs</code>, with CLI commands and UI surfaces in
+<code>automata-daemon</code>: preview, install, update, disable/enable and
+rollback against a signed local fixture. The Web backend exposes
 <code>plugin_registry_state/preview/install/update/disable/enable/rollback</code>
 actions and attaches <code>plugin_registry</code> snapshot state; the TUI adds
-registry palette actions and the GUI adds a Registry inspector tab. The curated
-starter registry/vetting flow remains follow-up work, and no public registry
-publication is enabled while repositories are private.
+registry palette actions and the GUI adds a Registry inspector tab. Namespace
+ownership, manifest-name conflict refusal, bounded install/consent audit and
+offline cache re-enable are enforced. See
+[registry-vetting.md](registry-vetting.md) for the review, consent and starter
+curation policy. No public registry publication is enabled while repositories
+are private; production starter index entries still require owner publisher
+signing keys.
 
 ## Index schema
 
@@ -61,6 +64,10 @@ revocation fields are excluded so revocation can be applied independently.
 
 ## Trust, revocation and compatibility
 
+- Package names are namespaced <code>publisher/slug</code> with safe lowercase
+  segments; the namespace must equal <code>publisher</code>, and the installed
+  plugin manifest name must equal the slug. A second package that maps to an
+  already-installed manifest directory is refused as a conflict.
 - Publisher keys and trust revocation use the operator
   <code>plugin-trust.toml</code> format (<code>[keys]</code> and
   <code>[revoked]</code>); unknown publishers and unsigned entries are refused
@@ -108,11 +115,15 @@ the discovered plugin directory atomically; workspace config is preserved.
     automata plugins enable acme/demo
     automata plugins rollback acme/demo --index index.json --trust plugin-trust.toml
 
-State and immutable artifact copies live under
+State, bounded lifecycle audit entries (action, package, versions, digest,
+capabilities, timestamp) and immutable artifact copies live under
 <code>.automata/state/registry/</code>; installed plugins live under
 <code>.automata/plugins/&lt;manifest-name&gt;/</code>. Rollback requires prior
 history and re-verifies revocation/signature metadata, and updates refuse
-downgrades. CLI end-to-end coverage in <code>automata-daemon</code>
+downgrades. Operations use only the local index/trust/artifact fixture with no
+network fetch: a missing or unavailable index/artifact fails closed without
+mutating installed state, while re-enable verifies the immutable cache digest
+and works offline. CLI end-to-end coverage in <code>automata-daemon</code>
 <code>tests/registry.rs</code> exercises signed install/update/disable/enable/
 rollback plus tampered, revoked, incompatible and capability-escalated packages.
 
