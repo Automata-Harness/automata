@@ -101,3 +101,14 @@ rejects an invalid/protected claim).
   refuses protected claims.
 - `automata-plugin-ui-panels/design`: `TestDefaultDocumentCarriesEveryDisplayedRegionDefinition`
   checks all 13 definitions and excludes protected ids.
+
+## Terminal UI extension
+
+The terminal-first rework adds terminal switcher/tabs, continuous terminal
+transcript, semantic cells, replay/journal browser, observer badge and live
+announcer as adapter chrome inside the existing `transcript`, `view_tabs` and
+`header`/`composer` regions; it does not add protected regions or bypass the
+document validation boundary. Observer mode is a host projection (server-refused),
+not a plugin document option. The region catalog and protected authority list
+remain unchanged; all 13 regions retain replace/append/override paths and fail-closed
+protected-region checks.

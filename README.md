@@ -135,6 +135,7 @@ plugins, skills and generated `.gitignore`; runtime state lives under ignored
 - Architecture and embedding: `docs/architecture.md`
 - Terminal model and hot reload: `docs/repl-terminals.md`, `docs/hot-reload.md`
 - Terminal integration findings: `docs/findings-terminal-integration.md`
+- Terminal-first UI demo and review: `docs/ui-demo.md`, `docs/ui-accessibility-review.md`, `docs/launch/ui-rework-release-notes.md`
 - Clients and parity: `docs/clients.md`, `docs/tui.md`, `docs/ui-regions.md`
 - IDE platforms: `docs/platforms.md`
 - Integrations and releases: `docs/integrations.md`, `docs/install.md`

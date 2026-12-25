@@ -223,6 +223,21 @@ canonical `automata.<module>.<tool>` names.
 T-05 migration details and explicit contract changes are recorded in
 `components/base/docs/repl-terminal-migration.md`.
 
+## Migration from REPL cells and rrepl
+
+The legacy `rrepl` tool, cell-card agent UI and `tools.*` namespace are
+removed. Calls to `rrepl` return typed `tool.removed` (with a
+`terminal_run`/`automata.terminal.run` hint); calls to `tools.*` return a
+typed `tool.removed` refusal naming `automata.<module>.<tool>`. Old saved sessions with
+cell transcript blocks are projected by the daemon terminal projection into the
+continuous terminal transcript; Web/TUI/GUI skip legacy cell blocks whenever
+terminal projection exists. Archived snapshots without terminal projection render
+legacy fixture metadata read-only and are not an active entry point. Replace old
+rerun flows with a new `terminal_run`, or use replay Review/Fork from here;
+semantic cells carry diff/table/markdown display metadata and never enter model
+context. Removal search and allowlist evidence is in
+/tmp/opencode/evidence/T-14/.
+
 ## Terminal views and reconnection
 
 The daemon snapshot projects per-terminal summaries, a closed

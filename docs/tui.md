@@ -780,3 +780,7 @@ metadata only; active sessions use terminal views and `rrepl` is removed
 (typed `tool.removed`). Reload events and generation diagnostics are rendered as
 typed status/error banners without replacing the active session state; hot-reload
 behavior is documented in [hot-reload.md](hot-reload.md).
+
+See [ui-demo.md](ui-demo.md) for reproducible demo commands, screenshots and
+the terminal-first transcript, and [ui-accessibility-review.md](ui-accessibility-review.md)
+for accessibility checks and known limitations.

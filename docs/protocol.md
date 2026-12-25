@@ -418,6 +418,20 @@ setting, and adding one stays `automata auth set`. The **value** is not inspecte
 the daemon cannot tell a secret from a policy string. The guarantee is about
 naming, not content: no member can name a destination, and a credential-shaped
 
+## Headless CLI contract: output, sessions, policy and guards
+
+The headless CLI shares the daemon protocol and session state rather than a
+second run path. `automata run` accepts an explicit provider/root/config/cwd,
+emits `automata.run.result.v1` and `automata.run.event.v1` with
+`--output json`, supports session modes and resume rules, and enforces the same
+permission, trust, sandbox and budget guards as interactive clients. Exit codes
+are 0 (clean answer and successful calls), 1 (limit, cancel, budget stop, failed
+tool call, stopped workflow or no answer) and 2 (usage/config/trust refusal,
+provider admission, lock/kernel, workflow start or pre-spend permission refusal).
+See [install.md](install.md) for commands, CI examples and the session/timeout
+flags, and [permissions.md](permissions.md), [security.md](security.md) for policy
+and trust guards.
+
 ## Python terminal protocol projection
 
 The terminal-first clients consume daemon-owned versioned records rather than

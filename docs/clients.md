@@ -171,7 +171,7 @@ The packaged GUI smoke launches `<prefix>/bin/automata-gui` against a local
 socket, renders the snapshot and responds to keyboard overlays:
 
 ```sh
-AUTOMATA_TARGET_DIR=automata-gui/target bash automata-gui/tests/gui/run.sh
+AUTOMATA_TARGET_DIR=components/gui/target bash components/gui/tests/gui/run.sh
 ```
 
 Local dry-run release evidence uses `--dry-run --ephemeral-key`; publishing
@@ -180,26 +180,75 @@ pre-production. macOS and Windows native artifacts are produced by the same
 matrix workflow on their native runners (workflow disabled in pre-production,
 so only Linux local smoke is claimed as executed).
 
+## Terminal-first workflow and shortcuts
+
+Web, TUI and GUI open on the active session's terminal workspace. The terminal
+switcher lists every terminal with state, purpose, unread count and read-only
+projection; selecting a terminal shows its continuous transcript with subtle run
+boundaries and semantic diff/table/markdown cells attached to the run that
+emitted them. Large transcripts are bounded (512 terminal events, 64 replay-journal
+runs and 64 detail events per expanded run) with explicit omission markers.
+
+- **Web:** terminal tabs are anchors with accessible labels; replay journal
+  Review expands bounded sanitized events and Fork from here opens the rewind/fork
+  confirmation for runs with cell boundaries; the live region announces session,
+  streaming and unread changes. Shortcuts: Ctrl+K palette, Ctrl+F search, F1/? help,
+  Escape closes the top overlay; terminal controls remain keyboard reachable.
+- **TUI:** Alt-2 opens Terminals/Repl; Up/Down or [ / ] selects a terminal
+  (`terminal N/M`), f opens the fork modal, o/r/t retain fixture-only cell
+  metadata handling for archived snapshots, PageUp/PageDown scrolls, F1 help.
+- **GUI:** terminal tabs and per-terminal panes, Review/Hide review journal
+  toggle, Fork from here owner confirmation, Theme cycle, Reduce motion checkbox
+  (and AUTOMATA_REDUCED_MOTION=1). Observer mode hides mutation controls and
+  offers only Reconnect/read-only views.
+
+Observer views are read-only by construction: Web/GUI/TUI omit input, run,
+interrupt, terminate and fork controls, show a read-only badge/banner, and the
+server refuses direct mutations with `terminal.read_only` even after reload.
+Reconnect rebuilds the identical transcript from snapshot plus deltas without
+duplicating or losing events; the daemon projection marks every observer event
+and terminal read-only.
+
+See [ui-demo.md](ui-demo.md) for reproducible demo commands, screenshots and
+the demo transcript; [ui-accessibility-review.md](ui-accessibility-review.md)
+records the accessibility/usability checklist, mutation proof and known
+limitations; [ui-rework.md](ui-rework.md) and [ui-regions.md](ui-regions.md) hold
+the design/token/region contracts.
+
+## Migration from REPL cells and rrepl
+
+Active `rrepl` and `tools.*` agent surfaces are removed. An old invocation
+returns a typed `tool.removed` error naming `automata.<module>.<tool>`,
+`automata.terminal.*` or `terminal_run` as the replacement; it never silently
+falls back or executes code. Saved sessions with cell blocks are projected by the
+daemon terminal projection into terminal transcripts; Web/TUI/GUI skip legacy cell
+cards whenever terminals are present, and archived fixtures without projection are
+read-only metadata only. Use `terminal_create`/`automata.terminal.create`,
+`terminal_run`/`automata.terminal.run`, replay Review for exact recorded output,
+Fork from here/new terminal for branching, and semantic cells for diff/table/markdown
+display. See [repl-terminals.md](repl-terminals.md) and
+/tmp/opencode/evidence/T-14/ for the removal/allowlist evidence.
+
 ## Proof and commands
 
 - Web scenario matrix (desktop/mobile, keyboard-only, reconnect, a11y audit,
   contrast, reduced motion, every capability screenshot):
   ```sh
-  cd automata-daemon/tests/web && npm ci && node run.mjs
+  cd components/daemon/tests/web && npm ci && node run.mjs
   ```
 - Web daemon-backed E2E (prompt/kernel/rerun/permission/goal/attachments/
   rename/queue/rewind/replay):
   ```sh
-  cd automata-daemon/tests/web && node daemon.mjs
+  cd components/daemon/tests/web && node daemon.mjs
   ```
 - GUI egui/kittest accessibility + ui-document + terminal rework suites:
-  `sh
-  cd automata-gui && cargo test --locked -p automata-gui
-  `
+  `cd components/gui && cargo test --locked -p automata-gui`
 - GUI real-binary screenshot matrix (terminal owner, 1024x700, 800x600,
   Ayu Light theme, observer + reduced motion, DPI 1.5) is captured by
-  automata-gui/tests/gui/run.sh into automata-gui/tests/gui/artifacts/
+  components/gui/tests/gui/run.sh into components/gui/tests/gui/artifacts/
   (gui-terminal-owner.png, gui-1024x700.png, gui-800x600.png,
   gui-theme-ayu-light.png, gui-observer-reduced-motion.png, gui-dpi-1.5.png).
 - GUI objective regression details for this task live under
   `/tmp/opencode/evidence/SW-04/` during production-readiness work.
+- TUI golden/state and headless MCP terminal suite:
+  `cd components/tui && cargo test --locked -p automata-tui --test golden --test terminal_view --test tokens --test ui_document && python3 tests/tui/mcp_terminal.py`
