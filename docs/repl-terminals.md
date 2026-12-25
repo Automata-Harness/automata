@@ -101,7 +101,7 @@ both. `tools.*` is not a compatibility namespace and must not be exposed.
 | `terminal_run` | `automata.terminal.run` | owner | `idle` -> `running`; appends run | `terminal.not_found`, `terminal.terminated`, `terminal.busy`, `terminal.invalid_state`, `terminal.invalid_argument`, `terminal.unavailable`, `automata.policy.shell_forbidden` | id omitted defaults `main`; one active run; host call id idempotency; timeout is result status; journaled |
 | `terminal_read` | `automata.terminal.read` | owner or observer | none | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument` | id omitted defaults `main`; opaque cursor; bounded snippet; full output stays daemon-side |
 | `terminal_wait` | `automata.terminal.wait` | owner or observer | none | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state` | id omitted defaults `main`; default bounded wait, timeout is normal status; observer sees read-only state |
-| `terminal_notify` | `automata.terminal.notify` | owner or observer | registers bounded notification subscription | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state` | id required; payload carries status/cursor only; delivery at safe model boundary; journaled |
+| `terminal_notify` | `automata.terminal.notify` | owner or observer | registers bounded one-shot notification subscription | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state`, `terminal.no_active_run` | id required; optional run_id targets a known run or running program terminal; idle Python refuses `terminal.no_active_run`; one-shot read-only; payload carries status/exit code/cursor only; delivery at safe model boundary; journaled |
 | `terminal_interrupt` | `automata.terminal.interrupt` | owner | active run -> `cancelled`; terminal to `idle` where applicable | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.read_only`, `terminal.forbidden` | id required; no queue; idempotent only by original host call id; journaled |
 | `terminal_terminate` | `automata.terminal.terminate` | owner | terminal -> `terminated`; active run -> `killed` | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.read_only`, `terminal.forbidden` | id required; tombstones id/reason/time/transcript ref; journaled |
 | `terminal_list` | `automata.terminal.list` | owner or observer | none | `terminal.invalid_argument` | lists caller's own and readable observer terminals with owner/read-only flags; bounded pagination |
@@ -171,13 +171,21 @@ mutation-only metadata and always set `read_only: true`.
 ## Waits, notifications and subscriptions
 
 `terminal_wait` is synchronous and host/LLM-boundary safe: `timeout_ms` is
-0..600000 with default 30000. Deadlines return the current state/run/cursor and
-`timed_out: true` as a normal result, not an error. Python code calls
-`automata.terminal.wait`; asynchronous `terminal_notify` registers a bounded
-durable subscription keyed by terminal/cursor. The daemon queues notifications
-and delivers them only at a safe model boundary. Payloads contain status and
-cursor, never full output. Subscriptions survive compaction, deduplicate by
-cursor/seq and can be cancelled/expired; observers receive read-only events.
+0..600000 with default 30000. Deadlines return `met: false`, `timed_out: true`
+and the current state/run/cursor as a normal result, not an error. Python code
+calls `automata.terminal.wait`; waits block on the host condition and cancel on
+`cancel_turn`, and self-wait on the caller's own active terminal/run is refused
+with `terminal.invalid_state`. `terminal_notify` is a bounded one-shot
+read-only subscription: it targets a known `run_id`, a running program
+terminal, or a running Python terminal's active run; an idle Python terminal
+refuses with `terminal.no_active_run`. A run that yields `running`
+auto-subscribes the calling Chat Session unless opted out. The daemon queues
+notifications durably and delivers them only at a safe model boundary;
+payloads carry event id, terminal id, run id, status, exit code, cursor, origin
+and untrusted flag, never full output. Pending sets are bounded and coalesce
+storms with a counter; pending events and subscriptions survive compaction and
+reload; observers receive read-only untrusted events. See
+[security/terminal-notifications.md](security/terminal-notifications.md).
 
 ## Journal and replay
 

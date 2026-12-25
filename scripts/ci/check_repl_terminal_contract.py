@@ -39,6 +39,7 @@ ALLOWED_ERRORS = {
     "terminal.forbidden",
     "terminal.invalid_argument",
     "terminal.unavailable",
+    "terminal.no_active_run",
     "automata.policy.shell_forbidden",
 }
 ALLOWED_ACCESS = {"owner", "observer_read_only"}

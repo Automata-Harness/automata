@@ -96,9 +96,10 @@
         "terminal.not_found",
         "terminal.terminated",
         "terminal.invalid_argument",
-        "terminal.invalid_state"
+        "terminal.invalid_state",
+        "terminal.no_active_run"
       ],
-      "implicit": "id required; payload carries status/cursor only; delivery at safe model boundary; journaled"
+      "implicit": "id required; run_id targets known run or running program; idle Python refuses terminal.no_active_run; one-shot read-only; payload status/cursor only; delivery at safe model boundary; journaled"
     },
     {
       "json_tool": "terminal_interrupt",
