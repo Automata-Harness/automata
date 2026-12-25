@@ -223,6 +223,16 @@ canonical `automata.<module>.<tool>` names.
 T-05 migration details and explicit contract changes are recorded in
 `components/base/docs/repl-terminal-migration.md`.
 
+## Implicit ergonomics and explicit non-implicit rules
+
+See [repl-terminal-implicit.md](repl-terminal-implicit.md) for the complete
+implicit defaults contract (pre-bound root, default `main`, automatic result
+capture, workspace/repository defaults, one-call edit with diff event and
+derived refresh, host-call idempotency, auto-subscription, compaction restore,
+purpose fallback and actionable shell refusals) and the explicit rules (unknown
+ids never auto-created, no auto-restart/retry/test-run, irreversible actions
+explicit, explicit arguments override defaults).
+
 ## Forbidden-shell policy and program-terminal decision
 
 Python terminals cannot create processes: seccomp denies `fork`, `vfork`,
