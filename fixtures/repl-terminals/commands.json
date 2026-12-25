@@ -130,6 +130,26 @@
         "python3",
         "scripts/ci/check_docs_links.py"
       ]
+    },
+    {
+      "category": "terminal_e2e",
+      "path": "scripts/e2e/terminal_e2e.sh",
+      "command": "bash scripts/e2e/terminal_e2e.sh",
+      "discovery": [
+        "bash",
+        "-n",
+        "scripts/e2e/terminal_e2e.sh"
+      ]
+    },
+    {
+      "category": "terminal_e2e_supervisor",
+      "path": "scripts/e2e/terminal_e2e.py",
+      "command": "python3 scripts/e2e/terminal_e2e.py",
+      "discovery": [
+        "python3",
+        "scripts/e2e/terminal_e2e.py",
+        "--help"
+      ]
     }
   ]
 }

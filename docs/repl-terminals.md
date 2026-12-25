@@ -327,6 +327,7 @@ blocker.
 | MCP/daemon protocol | `components/daemon/crates/automata-cli/tests/cli.rs` | `cd components/daemon && cargo test --locked --offline -p automata-cli --test cli` | `cargo test --help` |
 | TUI golden/state | `components/tui/crates/automata-tui/src/render.rs` | `cd components/tui && cargo test --locked --offline -p automata-tui --lib` | `cargo test --help` |
 | Web e2e/Playwright | `components/daemon/tests/web/run.mjs` | `node components/daemon/tests/web/run.mjs` | `node --check components/daemon/tests/web/run.mjs` |
+| E2E terminal orchestration | `scripts/e2e/terminal_e2e.sh` | `bash scripts/e2e/terminal_e2e.sh /tmp/opencode/evidence/T-23/run` | `bash -n scripts/e2e/terminal_e2e.sh` |
 | GUI kittest | `components/gui/crates/automata-gui/src/lib.rs` | `cd components/gui && cargo test --locked --offline -p automata-gui --lib` | `cargo test --help` |
 | Gate | `scripts/ci/gates.sh` | `bash scripts/ci/gates.sh` | `bash -n scripts/ci/gates.sh` |
 | Profile | `scripts/perf/scale_bench.py` | `python3 scripts/perf/scale_bench.py` | `python3 scripts/perf/scale_bench.py --help` |
