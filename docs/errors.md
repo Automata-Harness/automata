@@ -1,6 +1,6 @@
 # Errors
 
-`automata-errors` is the closed set of refusal codes. Every refusal carries one of the 62 codes below, one sentence, structured detail, whether a retry can help, and the catalog hint and next actions.
+`automata-errors` is the closed set of refusal codes. Every refusal carries one of the 63 codes below, one sentence, structured detail, whether a retry can help, and the catalog hint and next actions.
 
 A model-facing refusal is rendered as:
 
@@ -62,6 +62,7 @@ A code not in this set is reported as `internal.unexpected` rather than guessed.
 | code                    | class    | retryable | hint                                                                                                    | next actions                                                                                                  |
 | ----------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `tool.unknown`          | terminal | no        | the capability is not one this host declares; the detail lists the ones it does                         | call `ai.capability.list` and use a name from it; check the namespace and member spelling                     |
+| `tool.removed`          | terminal | no        | the capability was removed or moved to a canonical replacement; the detail names the replacement        | use `automata.<module>.<tool>` or `automata.terminal.run` / terminal tools instead of the removed name          |
 | `tool.invalid_argument` | terminal | no        | an argument is missing, unexpected, or not the type the schema declares; the detail names the parameter | fix the named parameter and retry once; call `ai.capability.describe` for its type and whether it is required |
 | `tool.failed`           | terminal | no        | the capability ran and failed; its own message is the detail                                            | read the message and correct the input; do not retry; report the message                                      |
 | `tool.cancelled`        | terminal | no        | the call was cancelled before it finished, so nothing ran to an answer; the run it belonged to is over  | do not retry in this run; start a new run to call it again                                                    |
