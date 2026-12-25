@@ -12,18 +12,19 @@ daemon/Web fixture (`terminal` for multiple terminals, semantic cells, replay
 journal and observer; `terminal_observer` for TUI observer read-only):
 
 ```sh
-# Web fixture backend
+# from the umbrella repository root
 cargo build --locked -p automata-web --manifest-path components/daemon/Cargo.toml
-mkdir -p /tmp/opencode/automata-ui-demo && cd /tmp/opencode/automata-ui-demo
-../components/daemon/target/debug/automata-web --port 8787 --step-ms 150
+REPO=$(pwd)
+mkdir -p /tmp/opencode/automata-ui-demo
+(cd /tmp/opencode/automata-ui-demo && "$REPO/components/daemon/target/debug/automata-web" --port 8787 --step-ms 150)
 curl -s -X POST -H 'Content-Type: application/json' -H 'X-Automata-UI: 1' \
   -d '{"type":"reset","scenario":"terminal"}' http://127.0.0.1:8787/api/action
 # Open http://127.0.0.1:8787/ (owner) and /?observer=1 (read-only observer)
 
 # Automated Web/TUI/GUI acceptance captures
-cd components/daemon && bash scripts/build-web.sh && node tests/web/run.mjs
+(cd components/daemon && bash scripts/build-web.sh && node tests/web/run.mjs)
 python3 components/tui/tests/tui/mcp_terminal.py
-AUTOMATA_WEB=../automata-daemon/target/debug/automata-web \
+AUTOMATA_WEB="$PWD/components/daemon/target/debug/automata-web" \
   bash components/gui/tests/gui/run.sh
 ```
 
