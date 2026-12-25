@@ -129,8 +129,10 @@ enter model context.
   validated and fail closed; region ids stay stable across Web/TUI/GUI.
 - SW-04 parity tests: keep existing Web/TUI/GUI parity and golden tests green;
   update snapshots only for intentional terminal-first layout changes.
-- QA-03 performance budgets: large-output rendering bounded/virtualized; frame
-  and reconnect budgets recorded in T-35.
+- QA-03 performance budgets: large-output rendering bounded/virtualized; terminal
+  transcript/replay-journal bounds, 5k-event render, 10k-event reconnect and
+  scale/soak budgets are recorded in docs/performance.md and enforced by T-35
+  tests.
 
 ## Non-goals
 

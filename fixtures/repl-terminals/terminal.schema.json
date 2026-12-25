@@ -97,6 +97,9 @@
         "cgroup": {
           "type": "string",
           "minLength": 1
+        },
+        "environment": {
+          "$ref": "#/$defs/environment"
         }
       }
     },
@@ -123,6 +126,73 @@
         "transcript_ref": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    }
+  },
+  "$defs": {
+    "environment": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "hash",
+        "spec_hash",
+        "generation",
+        "interpreter",
+        "store_mounts",
+        "env_hash",
+        "env_keys",
+        "setup_output",
+        "cached"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "spec_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interpreter": {
+          "type": "string"
+        },
+        "store_mounts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "env_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "env_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "setup_output": {
+          "type": "string"
+        },
+        "cached": {
+          "type": "boolean"
         }
       }
     }

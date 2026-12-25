@@ -51,3 +51,27 @@ retention and generated web assets remain ignored runtime data; disk growth in
 soak is bounded by the per-run event-log fixture and cleanup. Full browser
 memory profiling and long-duration multi-hour soak on stable hardware remain
 owner-run production checks; this gate is deterministic and CI-sized.
+
+## Terminal UI protocol and rendering budgets
+
+The terminal-first Web/TUI/GUI surfaces share the projection in
+`automata-web/src/terminal.rs` and enforce bounded rendering in
+`automata-ui-web`:
+
+| Surface budget | Limit | Test / evidence |
+| --- | --- | --- |
+| Terminal transcript events rendered | 512 most recent events per terminal; omission marker names hidden count | `automata-ui-web` `terminal_tabs_replay_journal_observer_and_bounds` |
+| Replay journal runs rendered | 64 most recent runs per terminal; omission marker names hidden count | `automata-ui-web` `large_terminal_output_render_is_bounded_and_fast` |
+| Expanded replay detail events | 64 most recent events per run | `automata-ui-web` `terminal_tabs_replay_journal_observer_and_bounds` |
+| Large-output render bound | 5,000-event terminal fixture renders under 200,000 DOM bytes and under 250 ms locally | `cargo test -p automata-ui-web --lib large_terminal_output_render_is_bounded_and_fast` |
+| Reconnect rebuild bound | 10,000 terminal snapshot+deltas rebuild under 2,000 ms | `cargo test -p automata-web --test terminal_protocol hostile_terminal_events_and_large_reconnect_stay_bounded` |
+| Cross-surface parity | Web/TUI/GUI owner projections equal; observer projection read-only; snapshot+deltas rebuild equals full projection | `cargo test -p automata-web --test terminal_protocol multi_surface_snapshot_observer_and_reconnect_are_equivalent` |
+
+The scale gate (`scripts/perf/scale_bench.py --mode quick --gate` and
+`--mode soak --gate`) remains the end-to-end regression contract for Web
+snapshot latency/bytes, server RSS/fd growth and 10k-event replay. T-35
+evidence under `/tmp/opencode/evidence/T-35/` records a quick run and a
+24-iteration soak run passing all thresholds (Web state p95 under 100 ms,
+payload 404,200 bytes, RSS ~30-35 MiB, 0 fd growth, stable 10k replay
+checksum). Re-run both commands after changing terminal rendering bounds or
+the `/api/state` projection.
