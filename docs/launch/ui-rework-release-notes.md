@@ -1,7 +1,7 @@
 # Terminal-first UI rework release notes (T-30..T-37)
 
 Status: ready for owner review. Date: 2026-12-25. Final UI revision:
-base 42f169e, daemon 75d419f, tui 301ef8c, gui bfbee32, umbrella af9b9e9.
+base 42f169e, daemon 75d419f, tui 90af6da, gui bfbee32, umbrella af9b9e9.
 
 ## What changed
 

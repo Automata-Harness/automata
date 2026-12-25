@@ -2,7 +2,7 @@
 
 Status: reviewed. Date: 2026-12-25. Reviewer: opencode. Scope: Web, TUI and
 GUI terminal-first rework on final UI revision (base 42f169e, daemon 75d419f,
-tui 301ef8c, gui bfbee32, umbrella af9b9e9). Raw logs and artifacts:
+tui 90af6da, gui bfbee32, umbrella af9b9e9). Raw logs and artifacts:
 `/tmp/opencode/evidence/T-36/`.
 
 ## Checklist and disposition
