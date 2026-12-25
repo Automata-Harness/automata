@@ -5,7 +5,7 @@
 #
 #   * builds the five binaries from this checkout with `cargo build --release`;
 #   * copies them to <prefix>/bin;
-#   * copies python/automata_runtime to <prefix>/lib/automata/python, excluding caches;
+#   * copies python/automata_runtime and python/automata to <prefix>/lib/automata/python, excluding caches;
 #   * copies bundled Python REPL-Tools to <prefix>/lib/automata/repl-tools;
 #   * builds and installs bundled Go plugins to <prefix>/lib/automata/plugins when Go is available;
 #   * installs the pinned `dill` next to it with `uv` when `uv` is available;
@@ -53,6 +53,7 @@ It writes only under <prefix> (and cargo's own target/ build output in the
 checkout):
   <prefix>/bin/<binary>
   <prefix>/lib/automata/python/automata_runtime/**
+  <prefix>/lib/automata/python/automata/**
   <prefix>/lib/automata/repl-tools/<name>/tool.toml and *.py
   <prefix>/lib/automata/plugins/<name>/plugin.toml and built executable (when Go is available)
   <prefix>/lib/automata/licenses/LICENSE-MIT and LICENSE-APACHE
@@ -98,6 +99,7 @@ script_dir() {
 REPO=$(script_dir)
 [ -f "$REPO/Cargo.toml" ] || die 2 "$REPO is not the automata checkout: no Cargo.toml"
 [ -d "$REPO/components/base/python/automata_runtime" ] || die 2 "$REPO/components/base/python/automata_runtime is missing (initialize submodules)"
+[ -d "$REPO/components/base/python/automata" ] || die 2 "$REPO/components/base/python/automata is missing (initialize submodules)"
 
 MODE=install
 MODE_SET=0
@@ -359,7 +361,7 @@ build_binaries() {
 copy_runtime() {
     rm -rf -- "$RUNTIME"
     mkdir -p -- "$RUNTIME"
-    (cd "$REPO/components/base/python" && find automata_runtime -type f ! -name '*.pyc' ! -path '*/__pycache__/*' -print0) |
+    (cd "$REPO/components/base/python" && find automata_runtime automata -type f ! -name '*.pyc' ! -path '*/__pycache__/*' -print0) |
         while IFS= read -r -d '' relative; do
             install -D -m 0644 -- "$REPO/components/base/python/$relative" "$RUNTIME/$relative"
         done

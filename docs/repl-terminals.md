@@ -193,6 +193,14 @@ replay fails explicitly (for example `journal.missing_generation`) instead of
 substituting the current implementation. Live divergence records the first
 differing action/output and is never silently retried.
 
+The canonical Python API reference is generated from the registry schema at
+`components/base/docs/repl-terminal-api.md`; prompt text is generated from the
+same table by `automata_runtime.automata_api.prompt_text` and contains only
+canonical `automata.<module>.<tool>` names.
+
+The domain REPL-Tools migrate to the same canonical pattern without compatibility
+aliases:
+
 ## Forbidden-shell policy and program-terminal decision
 
 Python terminals cannot create processes: seccomp denies `fork`, `vfork`,

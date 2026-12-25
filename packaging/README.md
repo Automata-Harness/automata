@@ -26,6 +26,7 @@ unlocks public releases.
     <prefix>/bin/automata-sandbox-exec
     <prefix>/bin/automata-update                         signed-update launcher
     <prefix>/lib/automata/python/automata_runtime/**     kernel runtime, copied from python/
+    <prefix>/lib/automata/python/automata/**             pre-bound canonical terminal API package
     <prefix>/lib/automata/python/dill/**                 when uv installed dill
     <prefix>/lib/automata/repl-tools/**                  bundled Python REPL-Tools
     <prefix>/lib/automata/plugins/**                     bundled Go plugins when Go is available

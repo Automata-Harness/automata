@@ -42,6 +42,7 @@ Typical prefix layout:
 <prefix>/bin/automata-sandbox-exec
 <prefix>/bin/automata-update
 <prefix>/lib/automata/python/automata_runtime/**
+<prefix>/lib/automata/python/automata/**
 <prefix>/lib/automata/repl-tools/todo/tool.toml
 <prefix>/lib/automata/repl-tools/workspace/tool.toml
 <prefix>/lib/automata/repl-tools/git/tool.toml
