@@ -2,10 +2,10 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "a287df78b22f47165e7c5a55fc52a6639212ff4c", branch = "main" }
-"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "fdf928c926742a5b30d142b2ceacac2ee61e1ab7", branch = "main" }
-"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "f6d95fa7c177dd89696c3a2a216fad50d1b4fe33", branch = "main" }
-"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "ce04c46d8a72d582291c940ff53dc2129bbab814", branch = "main" }
+"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "0e0f67bfc678dfffa350680d2668c4f7dd3f6c5a", branch = "main" }
+"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "c11850f4656d6c382a3a7427ec7003b154198ef4", branch = "main" }
+"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "a1e16be1091ea688486f6344876ca51fe16db531", branch = "main" }
+"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "72f7a66bcee0943e0b9a0875c80800a804a528f9", branch = "main" }
 "plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "41143c9ef5688b266d3649f26cd59c284f1b67e5", branch = "main" }
 "plugins/goal" = { repo = "automata-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "0c4ef330b0354ceb649af6204840bee8c8e59e1a", branch = "main" }
 "plugins/todo" = { repo = "automata-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "b0801a42fb91e11d4da1c2fde4cece51088cb431", branch = "main" }

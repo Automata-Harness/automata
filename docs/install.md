@@ -298,7 +298,7 @@ def review_range(from_ref: str, to_ref: str = "HEAD") -> dict[str, object]:
     return {"from": from_ref, "to": to_ref}
 ```
 
-Then a cell calls `tools.git_review.review_range(from_ref="HEAD~1")`.
+Then a terminal cell calls `automata.git_review.review_range(from_ref="HEAD~1")`.
 Validate the manifest and see its origin/shadowing:
 
 ```sh
@@ -341,7 +341,7 @@ automata extensions plugins validate --root .
 automata extensions plugins list --root .
 ```
 
-Go plugins are not REPL-Tools and never become `tools.*` bindings. The same
+Go plugins are not REPL-Tools and never become `automata.*` bindings (the retired `tools.*` namespace returns `tool.removed`). The same
 `plugin.toml` + executable can be placed under a parent
 `.automata/plugins/` directory or under
 `~/.automata/plugins/<name>/`.

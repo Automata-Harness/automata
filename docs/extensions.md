@@ -6,7 +6,7 @@ model and one file format.
 | Surface        | Purpose                                            | Format                                                            | In a cell                                   | Grants access                     |
 | -------------- | -------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------- | --------------------------------- |
 | **Skills**     | Instructions, references, scripts and assets       | Agent Skills `SKILL.md`                                           | Catalog + activated body; resources by path | Never                             |
-| **REPL-Tools** | Session-local typed Python functions               | `tool.toml` + Python package                                      | `tools.<namespace>.<tool>(...)`             | Declares needs; policy intersects |
+| **REPL-Tools** | Session-local typed Python functions               | `tool.toml` + Python package                                      | `automata.<namespace>.<tool>(...)`             | Declares needs; policy intersects |
 | **Go plugins** | Out-of-process UI, control, hooks and plugin tools | `plugin.toml` + Go executable                                     | Plugin host/UI surfaces                     | Plugin capabilities               |
 | **REPL-MCP**   | External MCP servers                               | `config.toml` `[mcp.servers.*]` (legacy `repl-mcp.toml` fallback) | `ai.mcp.<server>.<tool>(...)`               | MCP gate + policy                 |
 
@@ -117,8 +117,8 @@ namespace = "git_review"          # optional; derived from name if omitted
 version = "0.1.0"
 description = "Review commit ranges with typed helpers."
 prompt = """
-### tools.git_review
-Namespace: tools.git_review
+### automata.git_review
+Namespace: automata.git_review
 Available tools: review_range
 
 Purpose:
@@ -142,7 +142,7 @@ permissions before executing the Python code. Rules enforced by
 
 - unknown keys are refused; `name` is kebab-case and equals the directory;
 - `namespace` must be a free Python identifier and is exposed as
-  `tools.<namespace>`;
+  `automata.<namespace>`;
 - at least one public Python-identifier tool is required;
 - every `module:attribute` entry resolves to a `.py` file or package inside the
   package directory after symlink resolution;
@@ -153,12 +153,12 @@ permissions before executing the Python code. Rules enforced by
 - `network` and `subprocess` default to `false` and are declarations of need,
   intersected with the session profile, never grants.
 
-The session exposes the package as `tools.<namespace>.<tool>`. Each call runs
+The session exposes the package as `automata.<namespace>.<tool>`. Each call runs
 in a worker process in the package's declared audit scope, with JSON arguments
 and result capped by the kernel frame limits. The optional `prompt` field is
 the package's hand-written module guide: it is injected into the compiled
 system prompt's `--- repl ---` section for the session and exposed as
-`tools.<namespace>.__prompt__`. When it is omitted, the one-line
+`automata.<namespace>.__prompt__`. When it is omitted, the one-line
 `description` is used as the fallback. Bundled packages in this tree:
 
 - `todo` — session-scoped evidence-gated todolist;
@@ -170,7 +170,7 @@ system prompt's `--- repl ---` section for the session and exposed as
 ## Go plugins
 
 A Go plugin is a standalone executable described by `plugin.toml`; it is not a
-REPL-Tool and does not appear under `tools.*`.
+REPL-Tool and does not appear under `automata.*` (the retired `tools.*` namespace returns `tool.removed`).
 
 ```text
 .automata/plugins/my-plugin/
