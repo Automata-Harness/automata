@@ -1,9 +1,38 @@
-# automata (umbrella, private)
+# Automata
 
-Private umbrella superproject for Automata. It owns documentation, prompts,
-examples, cross-component integration checks, release pin manifests, packaging
-and `install.sh`; component source lives in pinned git submodules and is never
-duplicated here.
+Automata is a local-first agent harness for a repository. One daemon owns
+durable sessions, permissions, sandboxed tools and the protocol; the CLI, TUI,
+Web and GUI clients share that same session and event log. It is designed for
+inspectable local work: explicit trust and permission boundaries, replayable
+logs, redacted support bundles and opt-in telemetry.
+
+Pre-production status: repositories stay private, workflows are committed but
+disabled, and no public package, mirror or Pages publication occurs without an
+owner decision. See [GOVERNANCE.md](GOVERNANCE.md) and
+[docs/migration/visibility-decision.md](docs/migration/visibility-decision.md).
+
+## Five-minute quickstart
+
+Prerequisites and installation details live in [docs/install.md](docs/install.md).
+From a checkout with the pinned toolchains installed:
+
+```sh
+./install.sh --prefix "$HOME/.local"
+export PATH="$HOME/.local/bin:$PATH"
+git init -q ~/project
+automata init --root ~/project
+automata config check --root ~/project
+automata run "say hi" --provider mock --root ~/project
+automata support --root ~/project --out /tmp/automata-support --json
+```
+
+The mock provider needs no credentials. The support bundle contains version,
+environment names/presence, doctor findings and log paths with secret-shaped
+values redacted. Continue with the screenshot-guided
+[docs/tutorial.md](docs/tutorial.md); the same flow is exercised against a built
+binary by scripts/docs/quickstart_smoke.sh in CI. Common issues and limits are
+in [docs/troubleshooting.md](docs/troubleshooting.md) and
+[docs/faq.md](docs/faq.md).
 
 ## Repository map
 

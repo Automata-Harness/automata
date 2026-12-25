@@ -81,6 +81,8 @@ def rewrite_factory(current_rel: str, current_page: str):
                 page_for(resolved), posixpath.dirname(current_page) or "."
             )
             return href + (marker + anchor if marker else "")
+        if resolved.startswith("docs/assets/"):
+            return posixpath.relpath(resolved, posixpath.dirname(current_page) or ".")
         return target
 
     return rewrite
@@ -320,7 +322,11 @@ def build_docs(
     docs = collect_docs(root)
     entries = sorted(
         ((title_of(source, rel), page_for(rel)) for rel, source in docs.items()),
-        key=lambda item: (item[1] != "index.html", item[1].startswith("docs/references/"), item[0].lower()),
+        key=lambda item: (
+            item[1] != "index.html",
+            item[1].startswith("docs/references/"),
+            item[0].lower(),
+        ),
     )
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -367,6 +373,14 @@ def build_docs(
             json.dumps(search_items, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        source_assets = root / "docs" / "assets"
+        if source_assets.is_dir():
+            shutil.copytree(source_assets, version_dir / "docs" / "assets")
+        source_examples = root / "examples"
+        if source_examples.is_dir():
+            shutil.copytree(
+                source_examples, version_dir / "examples", dirs_exist_ok=True
+            )
     (out_dir / "index.html").write_text(render_landing(versions), encoding="utf-8")
     manifest["search_entries"] = len(search_items)
     return manifest

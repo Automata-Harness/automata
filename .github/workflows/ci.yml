@@ -276,6 +276,8 @@ jobs:
           python3 scripts/ci/check_docs_links.py
           python3 scripts/docs/check_site_test.py
           python3 scripts/docs/docs_tools_test.py
+          python3 scripts/docs/check_examples.py
+          python3 scripts/docs/check_examples_test.py
           python3 scripts/docs/build_site.py --out dist/docs-site > dist/docs-site-manifest.json
           python3 scripts/docs/check_site.py --site dist/docs-site
       - name: Install daemon web test dependencies for Playwright
@@ -284,6 +286,26 @@ jobs:
           npx --prefix components/daemon/tests/web playwright install chromium --with-deps
       - name: Run accessible navigation smoke
         run: node scripts/docs/site_smoke.mjs --site dist/docs-site
+
+  quickstart-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Checkout pinned private submodules
+        env:
+          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+        run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+      - name: Build CLI and run quickstart smoke
+        run: |
+          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+          bash scripts/docs/quickstart_smoke.sh components/daemon/target/debug/automata
 
   ci-required:
     if: always()

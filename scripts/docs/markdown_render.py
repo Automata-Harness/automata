@@ -10,6 +10,7 @@ from typing import Callable
 
 BT = chr(96)
 CODE_SPAN = re.compile(BT + r"([^" + BT + r"]+)" + BT)
+IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^\s*(" + re.escape(BT * 3) + r"+|~{3,})\s*([A-Za-z0-9_+-]*)\s*$")
@@ -42,6 +43,14 @@ def render_inline(text: str, rewrite_link: Callable[[str], str]) -> str:
     text = CODE_SPAN.sub(
         lambda m: keep("<code>" + html.escape(m.group(1)) + "</code>"), text
     )
+
+    def image(match: re.Match[str]) -> str:
+        alt = html.escape(match.group(1), quote=True)
+        target = html.unescape(match.group(2)).strip()
+        src = html.escape(rewrite_link(target), quote=True)
+        return keep(f'<img src="{src}" alt="{alt}" loading="lazy">')
+
+    text = IMAGE.sub(image, text)
     escaped = html.escape(text)
 
     def link(match: re.Match[str]) -> str:
@@ -106,7 +115,9 @@ def render_markdown(
             language = fence.group(2)
             buffer: list[str] = []
             index += 1
-            while index < len(lines) and not lines[index].strip().startswith(marker[:3]):
+            while index < len(lines) and not lines[index].strip().startswith(
+                marker[:3]
+            ):
                 buffer.append(lines[index])
                 index += 1
             index += 1
@@ -137,7 +148,7 @@ def render_markdown(
                 while index < len(lines) and lines[index].lstrip().startswith("|"):
                     rows.append(split_table_row(lines[index]))
                     index += 1
-                out.append("<div class=\"table-wrap\"><table><thead><tr>")
+                out.append('<div class="table-wrap"><table><thead><tr>')
                 out.extend(
                     f"<th>{render_inline(cell, rewrite)}</th>" for cell in headers
                 )

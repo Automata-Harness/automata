@@ -44,6 +44,12 @@ class PageParser(HTMLParser):
             self.skip_link = "skip-link" in data.get("class", "").split()
         if tag == "a" and data.get("href"):
             self.hrefs.append(data["href"])
+        if tag == "img" and data.get("src"):
+            self.hrefs.append(data["src"])
+        if tag == "link" and data.get("href"):
+            self.hrefs.append(data["href"])
+        if tag == "script" and data.get("src"):
+            self.hrefs.append(data["src"])
         if tag == "main":
             self.main_count += 1
             self.has_main = "main-content" in data.get("id", "")
@@ -93,7 +99,11 @@ def check_site(site: pathlib.Path, versions: tuple[str, ...]) -> list[str]:
         rel = page.relative_to(site)
         for href in parser.hrefs:
             parts = urlsplit(href)
-            if parts.scheme in {"http", "https", "mailto"} or not parts.path and not parts.fragment:
+            if (
+                parts.scheme in {"http", "https", "mailto"}
+                or not parts.path
+                and not parts.fragment
+            ):
                 continue
             if parts.path:
                 target = (page.parent / unquote(parts.path)).resolve()
@@ -104,7 +114,10 @@ def check_site(site: pathlib.Path, versions: tuple[str, ...]) -> list[str]:
                 target = page
             if parts.fragment:
                 target_parsed = parsed.get(target)
-                if target_parsed is None or unquote(parts.fragment) not in target_parsed.ids:
+                if (
+                    target_parsed is None
+                    or unquote(parts.fragment) not in target_parsed.ids
+                ):
                     problems.append(f"{rel}: broken anchor {href}")
     for version in versions:
         index = site / version / "assets" / "search.json"

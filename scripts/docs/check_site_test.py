@@ -33,7 +33,9 @@ def main() -> int:
         build_site.build_docs(root, site, ("stable", "next"))
         problems = check_site.check_site(site, ("stable", "next"))
         if problems:
-            print(f"check_site self-test: clean site refused {problems}", file=sys.stderr)
+            print(
+                f"check_site self-test: clean site refused {problems}", file=sys.stderr
+            )
             return 1
         target = site / "next" / "docs" / "guide.html"
         target.write_text(

@@ -27,7 +27,9 @@ def protocol_methods() -> list[dict[str, str]]:
     names = re.findall(r'Method::\w+\s*=>\s*"([^"]+)"', source)
     params: dict[str, tuple[str, str]] = {}
     protocol = (ROOT / "docs/protocol.md").read_text(encoding="utf-8")
-    row = re.compile(r"^\|\s*" + BT + r"([^" + BT + r"]+)" + BT + r"\s*\|(.*?)\|(.*?)\|\s*$")
+    row = re.compile(
+        r"^\|\s*" + BT + r"([^" + BT + r"]+)" + BT + r"\s*\|(.*?)\|(.*?)\|\s*$"
+    )
     for line in protocol.splitlines():
         match = row.match(line)
         if match:
@@ -67,7 +69,9 @@ def plugin_runtime() -> tuple[list[str], list[str]]:
             match = re.match(r"-\s*" + BT + r"([^" + BT + r"]+)" + BT, line)
             if match:
                 methods.append(match.group(1))
-    effects_match = re.search(r"Host effects are a closed typed set \((.*?)\)", text, re.S)
+    effects_match = re.search(
+        r"Host effects are a closed typed set \((.*?)\)", text, re.S
+    )
     effects: list[str] = []
     if effects_match:
         effects = re.findall(BT + r"([^" + BT + r"]+)" + BT, effects_match.group(1))
@@ -122,9 +126,7 @@ def render_protocol() -> str:
         "| --- | --- | --- |",
     ]
     for row in protocol_methods():
-        lines.append(
-            f"| {code(row['method'])} | {row['params']} | {row['result']} |"
-        )
+        lines.append(f"| {code(row['method'])} | {row['params']} | {row['result']} |")
     return "\n".join(lines) + "\n"
 
 

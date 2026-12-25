@@ -16,6 +16,7 @@ def main() -> int:
     source = (
         "# Demo\n\n## Details\n\n"
         "Text with \x60x < y\x60 and [guide](docs/guide.md#details).\n\n"
+        "![demo](assets/demo.svg)\n\n"
         "| A | B |\n| --- | --- |\n| 1 | 2 |\n"
     )
     rendered, headings = markdown_render.render_markdown(
@@ -23,6 +24,9 @@ def main() -> int:
     )
     if "&lt; y" not in rendered or "rewritten:docs/guide.md#details" not in rendered:
         print("docs-tools self-test: inline escaping/rewrite failed", file=sys.stderr)
+        return 1
+    if '<img src="rewritten:assets/demo.svg"' not in rendered:
+        print("docs-tools self-test: image rendering failed", file=sys.stderr)
         return 1
     if "<table>" not in rendered or "<th>A</th>" not in rendered:
         print("docs-tools self-test: table rendering failed", file=sys.stderr)
@@ -44,7 +48,9 @@ def main() -> int:
     if "plugin.shutdown" not in runtime or "notify" not in effects:
         print("docs-tools self-test: plugin reference incomplete", file=sys.stderr)
         return 1
-    schemas = {row["name"]: row["value"] for row in generate_references.schema_constants()}
+    schemas = {
+        row["name"]: row["value"] for row in generate_references.schema_constants()
+    }
     if schemas.get("PROTOCOL") != "1.1" or schemas.get("ARCHIVE_SCHEMA_VERSION") != "1":
         print("docs-tools self-test: schema constants incomplete", file=sys.stderr)
         return 1
