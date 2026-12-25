@@ -30,6 +30,11 @@ tests; `different` is implemented with a documented surface-specific form;
 | Workspace graph facts and filtering                                             | yes             | yes                    | yes                                          | Web Graph panel with filter/counts; GUI Graph panel; daemon stores `display` `graph_view` facts                                                              |
 | Automations management                                                          | yes             | yes                    | yes                                          | Shared durable automation actions                                                                                                                            |
 | Error recovery: retry failed action, dismiss banner, reconnect after offline    | yes             | yes                    | yes                                          | Web caches snapshot offline, shows reconnect banner/retry; GUI Retry/Reconnect controls                                                                      |
+| Terminal-first workspace, multi-terminal tabs/switcher/status/unread           | yes             | yes                    | yes                                          | TUI TERMINALS switcher + Alt-2 pane; Web terminal-tabs navigation; GUI terminal tab selectable panes; TUI MCP, Playwright and kittest                   |
+| Continuous terminal transcript, semantic diff/table/markdown and bounded output | yes             | yes                    | yes                                          | Run boundaries, sanitized semantic cells, 512-event transcript bound and replay journal bound across surfaces; tests in TUI/Web/GUI suites              |
+| Replay/journal browser with generations, review, fork and divergence note      | yes             | yes                    | yes                                          | Recorded replay exact; fork branches session (owner only); live re-execution can diverge on changed generation components                               |
+| Read-only observer mode without mutation controls                              | yes             | yes                    | yes                                          | TUI OBSERVER banner + no composer regions; Web observer DOM and 403 refusal; GUI observer view hides Send/New session/Rewind/Fork and shows Reconnect only  |
+| Theme catalog and reduced-motion controls                                      | yes             | yes                    | yes                                          | Shared automata-ui theme catalog; Web prefers-reduced-motion; TUI AUTOMATA_REDUCED_MOTION; GUI Theme cycle + Reduce motion checkbox/env              |
 | Debug raw full snapshot JSON view                                               | yes             | deferred               | deferred                                     | TUI-only developer diagnostic; the full snapshot is still available from `GET /api/state` and never hidden silently (inspector shows named errors/fallbacks) |
 | Terminal mouse/OSC/clipboard rhythm                                             | yes             | different              | different                                    | Browser/GUI use native selection, clipboard and windowing; no terminal emulation is claimed                                                                  |
 | Custom plugin HTML pane                                                         | different       | yes (sandboxed iframe) | deferred (canvas/scene; HTML fallback shown) | Web renders plugin HTML in a scriptless `sandbox` CSP iframe; GUI shows the declared fallback text explicitly, never hides it                                |
@@ -187,9 +192,14 @@ so only Linux local smoke is claimed as executed).
   ```sh
   cd automata-daemon/tests/web && node daemon.mjs
   ```
-- GUI egui/kittest accessibility + ui-document suites:
-  ```sh
+- GUI egui/kittest accessibility + ui-document + terminal rework suites:
+  `sh
   cd automata-gui && cargo test --locked -p automata-gui
-  ```
+  `
+- GUI real-binary screenshot matrix (terminal owner, 1024x700, 800x600,
+  Ayu Light theme, observer + reduced motion, DPI 1.5) is captured by
+  automata-gui/tests/gui/run.sh into automata-gui/tests/gui/artifacts/
+  (gui-terminal-owner.png, gui-1024x700.png, gui-800x600.png,
+  gui-theme-ayu-light.png, gui-observer-reduced-motion.png, gui-dpi-1.5.png).
 - GUI objective regression details for this task live under
   `/tmp/opencode/evidence/SW-04/` during production-readiness work.
