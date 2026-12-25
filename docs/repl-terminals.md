@@ -214,15 +214,23 @@ internal security review and residual risks are in
 [security/terminal-sandbox.md](security/terminal-sandbox.md).
 
 **Program-terminal decision (E-01.4): accepted as a separate terminal kind.**
-Program terminals use explicit argv only, reject shell interpreters/scripts
-(basename/policy allowlist keeps `sh`, `bash`, `dash`, `zsh`, PowerShell,
-cmd and script interpreters out), have no interactive stdin, and are supervised
-in their own process group/cgroup with bounded output and timeout. The harness
-never constructs or offers a shell command string. `terminal_start` and
-`automata.terminal.start` implement this kind; Python `terminal_run` accepts only
-Python source. Impact: T-07 owns argv runner/shell refusal tests; T-10 includes
-program-exit notifications; T-32..T-35 UI shows argv, exit status and process
-state without exposing a shell input.
+Program terminals use explicit `argv` only, a workspace-relative virtual
+`cwd`, allowlisted `env` and optional initial `stdin`; they reject shell
+interpreters/scripts (including `sh`, `bash`, `dash`, `zsh`, `fish`,
+`rbash`, PowerShell, cmd, busybox shell applets, nested multicall names,
+shell symlinks and shell-shebang scripts) with
+`automata.policy.shell_forbidden` before any process starts. There is no
+command string, shell parsing, globbing, redirection or interactive stdin. The
+harness never constructs or offers a shell command string; child build tools
+may internally invoke a shell (documented caveat). Each program runs in its
+own process group with whole-tree cleanup, bounded stdout/stderr, exit status,
+duration, cursor and sha256 output artifacts. Restart cleanup marks live
+terminals `interrupted`, never `idle`. Approved command profiles and the
+security review are in [security/program-terminal.md](security/program-terminal.md).
+`terminal_start` and `automata.terminal.start` implement this kind; Python
+`terminal_run` accepts only Python source. Impact: T-10 includes program-exit
+notifications; T-32..T-35 UI shows argv, exit status and process state without
+exposing a shell input.
 
 ## Secret redaction policy
 
