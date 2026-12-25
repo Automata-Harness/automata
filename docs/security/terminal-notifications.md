@@ -24,7 +24,9 @@ currently running program terminal, or a currently running Python terminal
 first. A completed known run queues its one-shot status notification
 immediately; an active run/program queues it when it completes or terminates.
 A `terminal_run` that yields `running` auto-subscribes the calling Chat
-Session for completion unless `auto_subscribe=False`.
+Session for completion unless `auto_subscribe=False`. Repeating
+`terminal_notify` for the same active caller/terminal/run reuses the active
+subscription instead of queueing duplicate completion events (T-15).
 
 Notifications are queued durably and delivered only when the host reaches a
 safe model boundary (`deliver_notifications`), never by interrupting an active
@@ -52,6 +54,14 @@ met/timeout, cancel, self-wait refusal, one-shot before/after subscribe,
 coalescing cap/counter, observer read-only status-only payloads, program
 terminal notify/termination, compaction-race reload delivery, and schema
 snapshot checks.
+
+## T-15 restart stress follow-up
+
+Reload after daemon restart publishes an `interrupted` notification to active
+subscriptions for each newly interrupted terminal, with the same durable event
+id/cursor contract. Concurrent Python terminal runs route stdout/stderr through
+a thread-aware proxy so completions cannot cross-contaminate output or leave
+global stdio replaced. See `docs/security/terminal-stress.md`.
 
 ## Residual risks
 
