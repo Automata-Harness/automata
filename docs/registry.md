@@ -3,10 +3,14 @@
 Status: the index schema, verification layer and atomic lifecycle manager are
 implemented in <code>components/base/crates/automata-plugins/src/registry.rs</code>
 and <code>manager.rs</code> (base commit <code>6d82108</code>), with CLI commands
-in <code>automata-daemon</code> commit <code>eac9030</code>: preview, install,
-update, disable/enable and rollback against a signed local fixture. UI surfaces
-and the curated starter registry/vetting flow remain follow-up work. No public
-registry publication is enabled while repositories are private.
+and UI surfaces in <code>automata-daemon</code> (commits <code>eac9030</code>
+and <code>9e4ece8</code>): preview, install, update, disable/enable and rollback
+against a signed local fixture. The Web backend exposes
+<code>plugin_registry_state/preview/install/update/disable/enable/rollback</code>
+actions and attaches <code>plugin_registry</code> snapshot state; the TUI adds
+registry palette actions and the GUI adds a Registry inspector tab. The curated
+starter registry/vetting flow remains follow-up work, and no public registry
+publication is enabled while repositories are private.
 
 ## Index schema
 
@@ -111,3 +115,18 @@ history and re-verifies revocation/signature metadata, and updates refuse
 downgrades. CLI end-to-end coverage in <code>automata-daemon</code>
 <code>tests/registry.rs</code> exercises signed install/update/disable/enable/
 rollback plus tampered, revoked, incompatible and capability-escalated packages.
+
+## UI surfaces
+
+- Web: <code>/api/action</code> accepts <code>plugin_registry_state</code>,
+  <code>plugin_registry_preview</code>, <code>plugin_registry_install</code>,
+  <code>plugin_registry_update</code>, <code>plugin_registry_disable</code>,
+  <code>plugin_registry_enable</code> and <code>plugin_registry_rollback</code>;
+  snapshots include installed state and available index packages under
+  <code>plugin_registry</code>. The local index/trust defaults are
+  <code>.automata/registry/index.json</code> and
+  <code>.automata/registry/plugin-trust.toml</code> under the workspace.
+- TUI: the command palette lists registry preview/install/update/disable/enable/
+  rollback actions from snapshot state.
+- GUI: the inspector has a Registry tab with installed package controls and
+  available package preview/install buttons.
