@@ -64,6 +64,15 @@ risks are tracked for later plan items or owner/deployment action:
 - Independent penetration testing/security sign-off remains owner-gated under
   QA-05.
 
+## T-16 adversarial follow-up
+
+The T-16 corpus (`docs/security/adversarial-corpus.md`) added AST alias/
+introspection hardening, in-process terminal audit guard for sensitive paths,
+env/shebang split-string parsing, shell-binary copy detection and
+`pidfd_getfd` seccomp denial; 63/63 corpus cases are denied side-effect-free.
+The residual risks section there covers renamed/modified shell binaries and
+the in-process host versus kernel boundary.
+
 ## Evidence
 
 `/tmp/opencode/evidence/T-03/` holds Rust fmt/clippy/test logs, Python
