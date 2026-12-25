@@ -76,7 +76,10 @@ reference. Per-chat terminal caps and resource quotas fail with
 
 Ownership is derived from the authenticated caller, never an owner argument.
 Owner identity is the Chat Session; every terminal records its owning
-`chat_session_id`. Other Chat Sessions have read-only observer access.
+`chat_session_id`. Other Chat Sessions have read-only observer access. The
+per-Chat-Session registry persists under schema
+`automata.terminal-registry.v1` with bounded live records plus retired
+tombstones.
 
 | Operation | Owner | Observer (other Chat Session) |
 | --- | --- | --- |
