@@ -48,3 +48,18 @@ auditor read-only enforcement, admin-to-owner privilege escalation refusal,
 last-owner protection, service-account expiry/revocation, mock OIDC claim
 validation, SCIM provisioning/role change/deprovisioning, break-glass expiry and
 one-time use, and serde round-trip/unknown-field refusal.
+
+## Web admin actions
+
+The daemon-web backend persists state under .automata/state/admin/state.json
+(mode 0600, atomic replace) and exposes admin actions: admin_state,
+admin_bootstrap, admin_configure_oidc, admin_member_add/admin_member_role/
+admin_member_remove, admin_workspace_create/admin_workspace_role,
+admin_service_account_create/admin_service_account_revoke,
+admin_scim_group_set/admin_scim_user_sync, admin_oidc_login, admin_authorize
+and admin_break_glass_issue/admin_break_glass_redeem. Snapshots include the
+persisted admin state. Mutating actions enforce the identity role matrix and
+return admin_error refusals for escalation, owner protection, expiry,
+deprovisioning and break-glass replay. A Web integration test covers bootstrap,
+mock OIDC login, SCIM role update/deprovisioning, service-account expiry,
+break-glass and owner/admin escalation refusal.
