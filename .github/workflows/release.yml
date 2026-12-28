@@ -1,0 +1,164 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build (must exist)'
+        required: true
+      dry_run:
+        description: 'Build and verify only; do not create a private GitHub Release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x86_64
+          - runner: ubuntu-24.04-arm
+            target: linux-aarch64
+          - runner: macos-15
+            target: macos-arm64
+          - runner: macos-15-intel
+            target: macos-x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.22'
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install pinned release build tools
+        run: |
+          cargo install --locked wasm-bindgen-cli --version 0.2.130
+          npm install -g prettier@3.8.1 @taplo/cli@0.7.0
+      - name: Checkout pinned private submodules
+        env:
+          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+        run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
+      - name: Verify tag and build reproducible target fragment
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+          AUTOMATA_RELEASE_TARGET: ${{ matrix.target }}
+          AUTOMATA_RELEASE_FRAGMENT_ONLY: '1'
+          AUTOMATA_RELEASE_OUT_DIR: release-fragment
+          AUTOMATA_RELEASE_DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run || 'false' }}
+          AUTOMATA_RELEASE_INVOCATION: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          case "$TAG" in v*) ;; *) echo "release tags must start with v" >&2; exit 1 ;; esac
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null
+          git rev-parse --verify "refs/remotes/origin/main" >/dev/null
+          git merge-base --is-ancestor "$TAG^{commit}" refs/remotes/origin/main
+          bash scripts/gates/release.sh "$TAG"
+          python3 packaging/verify_release.py --help >/dev/null
+      - name: Attest target artifact provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: release-fragment/automata-*.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-fragment-${{ matrix.target }}
+          path: release-fragment/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: release-fragment-*
+          path: fragments
+      - name: Assemble, sign, verify and gate publication
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+          DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run }}
+          AUTOMATA_RELEASE_SIGNING_KEY: ${{ secrets.AUTOMATA_RELEASE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          OUT=dist
+          KEY_FILE="$RUNNER_TEMP/release-signing-key.pem"
+          PUB_KEY="$RUNNER_TEMP/release-pub.pem"
+          args=(python3 packaging/release.py assemble --tag "$TAG" --fragments-dir fragments --out-dir "$OUT")
+          if [ -n "${AUTOMATA_RELEASE_SIGNING_KEY:-}" ]; then
+            umask 077
+            printf '%s\n' "$AUTOMATA_RELEASE_SIGNING_KEY" > "$KEY_FILE"
+            args+=(--signing-key "$KEY_FILE")
+            openssl pkey -in "$KEY_FILE" -pubout -out "$PUB_KEY" >/dev/null 2>&1
+          elif [ "$DRY_RUN" = "true" ]; then
+            args+=(--ephemeral-key --dry-run)
+            PUB_KEY="$OUT/release-pubkey.pem"
+          else
+            echo "release: AUTOMATA_RELEASE_SIGNING_KEY is required to publish" >&2
+            exit 1
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          "${args[@]}"
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 packaging/verify_release.py --release-dir "$OUT" --public-key "$PUB_KEY" \
+              --allow-dry-run --require-target linux-x86_64 --require-target linux-aarch64 \
+              --require-target macos-arm64 --require-target macos-x86_64
+          else
+            python3 packaging/verify_release.py --release-dir "$OUT" --public-key "$PUB_KEY" \
+              --require-target linux-x86_64 --require-target linux-aarch64 \
+              --require-target macos-arm64 --require-target macos-x86_64
+          fi
+          rm -f "$KEY_FILE" "$RUNNER_TEMP/release-pub.pem"
+          { echo "tag=$TAG"; echo "dry_run=$DRY_RUN"; } >> "$GITHUB_STEP_SUMMARY"
+          ls -l "$OUT" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attest signed release artifacts
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: dist/automata-*.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Create private GitHub Release (explicit owner dispatch only)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$TAG" dist/* --title "$TAG" --notes-file CHANGELOG.md --verify-tag --prerelease

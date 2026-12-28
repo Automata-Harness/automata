@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""Audit organization repository settings, labels, teams and Actions policy."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/ops"))
+import visibility_audit  # noqa: E402
+
+REPOS = visibility_audit.REPOS
+TEAM_PERMS = {"owners": "admin", "maintainers": "push", "triage": "pull"}
+
+
+def settings_problems(name: str, repo: dict[str, object]) -> list[str]:
+    """Return drift between one repository payload and the baseline settings."""
+    problems: list[str] = []
+    expected = {
+        "private": True,
+        "visibility": "private",
+        "default_branch": "main",
+        "has_issues": True,
+        "has_wiki": False,
+        "has_projects": False,
+        "has_discussions": False,
+        "allow_squash_merge": True,
+        "allow_merge_commit": False,
+        "allow_rebase_merge": False,
+        "delete_branch_on_merge": True,
+        "allow_auto_merge": False,
+        "allow_update_branch": False,
+    }
+    for field, value in expected.items():
+        if field in repo and repo[field] != value:
+            problems.append(f"{name}: {field}={repo[field]!r}, expected {value!r}")
+    return problems
+
+
+def action_problems(
+    org_permissions: dict[str, object], workflow: dict[str, object]
+) -> list[str]:
+    """Return drift from the selected-action and read-only token policy."""
+    problems: list[str] = []
+    if org_permissions.get("enabled_repositories") != "all":
+        problems.append("org Actions enabled_repositories must be all")
+    if org_permissions.get("allowed_actions") != "selected":
+        problems.append("org Actions allowed_actions must be selected")
+    if org_permissions.get("sha_pinning_required") is not True:
+        problems.append("org Actions must require SHA pinning")
+    if workflow.get("default_workflow_permissions") != "read":
+        problems.append("default workflow token permissions must be read")
+    if workflow.get("can_approve_pull_request_reviews") is not False:
+        problems.append("workflow tokens must not approve pull requests")
+    return problems
+
+
+def team_problems(
+    team_repos: dict[str, list[dict[str, object]]],
+    owner_members: list[str],
+    owner: str,
+) -> list[str]:
+    """Return missing teams, permissions or owner membership."""
+    problems: list[str] = []
+    if owner not in owner_members:
+        problems.append(f"owners team must contain {owner}")
+    expected_flag = {"owners": "admin", "maintainers": "push", "triage": "pull"}
+    for slug, permission in TEAM_PERMS.items():
+        entries = {str(item.get("name")): item for item in team_repos.get(slug, [])}
+        for repo in REPOS:
+            entry = entries.get(repo)
+            if entry is None:
+                problems.append(f"team {slug} missing access to {repo}")
+                continue
+            permissions = entry.get("permissions") or {}
+            if not isinstance(permissions, dict):
+                problems.append(f"team {slug} malformed permissions for {repo}")
+                continue
+            if expected_flag[slug] not in {"admin", "push", "pull"}:
+                problems.append(f"team {slug} has unknown permission policy")
+            if slug == "owners" and permissions.get("admin") is not True:
+                problems.append(f"owners team lacks admin on {repo}")
+            elif slug == "maintainers" and permissions.get("push") is not True:
+                problems.append(f"maintainers team lacks push on {repo}")
+            elif slug == "triage" and permissions.get("pull") is not True:
+                problems.append(f"triage team lacks pull on {repo}")
+    return problems
+
+
+def label_problems(repo: str, labels: set[str], expected: set[str]) -> list[str]:
+    """Return labels declared in labels.yml but absent remotely."""
+    return [f"{repo}: label {name} missing" for name in sorted(expected - labels)]
+
+
+def expected_labels(root: pathlib.Path = ROOT) -> set[str]:
+    """Return label names declared by the repository labels.yml."""
+    names: set[str] = set()
+    for line in (root / ".github/labels.yml").read_text(encoding="utf-8").splitlines():
+        if line.startswith("- name:"):
+            raw = line.split(":", 1)[1].strip()
+            names.add(raw.strip('"').strip("'"))
+    return names
+
+
+def gh(args: list[str], data: object | None = None) -> object:
+    """Run one gh api call and decode JSON, raising a typed error on failure."""
+    result = subprocess.run(
+        ["gh", "api", *args],
+        input=json.dumps(data) if data is not None else None,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip())
+    text = result.stdout.strip()
+    return json.loads(text) if text else None
+
+
+def audit(org: str, owner: str) -> list[str]:
+    """Fetch live organization state and return all drift findings."""
+    problems: list[str] = []
+    repos = gh([f"orgs/{org}/repos?per_page=100", "--paginate"])
+    if not isinstance(repos, list):
+        return [f"organization {org}: repository list is malformed"]
+    by_name = {str(item.get("name")): item for item in repos if isinstance(item, dict)}
+    public = [
+        name for name, item in by_name.items() if item.get("visibility") != "private"
+    ]
+    if public:
+        problems.append("public repositories: " + ", ".join(sorted(public)))
+    for repo in REPOS:
+        item = by_name.get(repo)
+        if item is None:
+            problems.append(f"repository missing: {repo}")
+        else:
+            problems.extend(settings_problems(repo, item))
+    expected = expected_labels()
+    for repo in REPOS:
+        if repo not in by_name:
+            continue
+        labels = gh([f"repos/{org}/{repo}/labels?per_page=100", "--paginate"])
+        names = (
+            {str(item.get("name")) for item in labels if isinstance(item, dict)}
+            if isinstance(labels, list)
+            else set()
+        )
+        problems.extend(label_problems(repo, names, expected))
+    org_permissions = gh([f"orgs/{org}/actions/permissions"])
+    workflow = gh([f"orgs/{org}/actions/permissions/workflow"])
+    if isinstance(org_permissions, dict) and isinstance(workflow, dict):
+        problems.extend(action_problems(org_permissions, workflow))
+    team_repos: dict[str, list[dict[str, object]]] = {}
+    for slug in TEAM_PERMS:
+        entries = gh([f"orgs/{org}/teams/{slug}/repos?per_page=100", "--paginate"])
+        team_repos[slug] = entries if isinstance(entries, list) else []
+    owner_members = gh([f"orgs/{org}/teams/owners/members"])
+    logins = (
+        [str(item.get("login")) for item in owner_members if isinstance(item, dict)]
+        if isinstance(owner_members, list)
+        else []
+    )
+    problems.extend(team_problems(team_repos, logins, owner))
+    return problems
+
+
+def main() -> int:
+    """Run drift audit or test pure findings helpers."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--org", default="")
+    parser.add_argument("--owner", default="flouffy0")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        if not settings_problems("demo", {"private": True, "visibility": "public"}):
+            print("org-audit self-test: public repo accepted", file=sys.stderr)
+            return 1
+        if not action_problems(
+            {"enabled_repositories": "all", "allowed_actions": "all"}, {}
+        ):
+            print("org-audit self-test: unselected actions accepted", file=sys.stderr)
+            return 1
+        if not team_problems({}, [], "flouffy0"):
+            print("org-audit self-test: missing owner team accepted", file=sys.stderr)
+            return 1
+        print("org-audit self-test ok")
+        return 0
+    if not args.org:
+        print("org-audit: --org required", file=sys.stderr)
+        return 2
+    if shutil.which("gh") is None:
+        print("org-audit: gh missing", file=sys.stderr)
+        return 2
+    problems = audit(args.org, args.owner)
+    if problems:
+        for problem in problems:
+            print(f"org-audit: {problem}", file=sys.stderr)
+        return 1
+    print(
+        f"org-audit: {len(REPOS)} private repositories, settings, labels, teams and Actions policy clean"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

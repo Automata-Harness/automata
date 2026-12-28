@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# GitLab CI template: pass a webhook or pipeline event payload file to the same
+# runner. Protect AUTOMATA_FORGE_TOKEN as a masked project variable.
+stages:
+  - automata
+
+automata-handle:
+  stage: automata
+  image: python:3.14
+  rules:
+    - if: '$AUTOMATA_EVENT_FILE'
+  script:
+    - >-
+      python3 scripts/integrations/automata_ci.py handle
+      --provider gitlab
+      --event "$AUTOMATA_EVENT_FILE"
+      --api-base "$CI_API_V4_URL"
+      --repository "$CI_PROJECT_PATH"
+      --root "$CI_PROJECT_DIR"
+      --llm-provider mock
+      --policy "$AUTOMATA_POLICY_FILE"

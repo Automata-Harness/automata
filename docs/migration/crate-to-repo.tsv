@@ -1,0 +1,74 @@
+crate	repo	directory	publishable	description
+automata-addons	automata-base	crates/automata-addons	yes	The addon registry, capabilities and hooks.
+automata-agent	automata-base	crates/automata-agent	yes	The turn loop: stream, tools, cancel, retry.
+automata-agent-skills	automata-base	crates/automata-agent-skills	yes	Standard Agent Skills (SKILL.md) parsing, discovery and activation.
+automata-app	automata-base	crates/automata-app	yes	The application adapter protocol, and the desktop adapter.
+automata-bench	automata	crates/automata-bench	no	Benchmark tasks, their acceptance checks and the four-number report.
+automata-bridge	automata-base	crates/automata-bridge	yes	The typed RPC between Python and Rust.
+automata-budget	automata-base	crates/automata-budget	yes	Work credits: reserve, settle, refund.
+automata-canvas	automata-base	crates/automata-canvas	yes	JSON Canvas export of the graph.
+automata-cli	automata-daemon	crates/automata-cli	no	The `automata` command.
+automata-client	automata-base	crates/automata-client	yes	The client that speaks the daemon protocol.
+automata-config	automata-base	crates/automata-config	yes	Layered configuration with provenance and `explain`.
+automata-context	automata-base	crates/automata-context	yes	The context compiler and its section budgets.
+automata-coord	automata	crates/automata-coord	no	The coordinator's own deterministic helpers.
+automata-core	automata-base	crates/automata-core	yes	Identifiers, versions and the shared vocabulary.
+automata-coverage	automata-base	crates/automata-coverage	yes	Claims, semantic hashes, statuses and the lockfile.
+automata-daemon	automata-daemon	crates/automata-daemon	no	The workspace daemon: one writer, one event log.
+automata-decide	automata-base	crates/automata-decide	yes	Decision requests, proposals and their validator.
+automata-delegates	automata-base	crates/automata-delegates	yes	Child runs, their kernels and their briefs.
+automata-docs	automata-base	crates/automata-docs	yes	Dependency documentation: lockfile, ingester, staleness.
+automata-embed	automata-base	crates/automata-embed	yes	Pinned local embeddings and their cache.
+automata-errors	automata-base	crates/automata-errors	yes	The error taxonomy and its model-facing formatting.
+automata-evals	automata-base	crates/automata-evals	yes	Behavioural evals: what the agent did, not what it said.
+automata-events	automata-base	crates/automata-events	yes	The event vocabulary, one type per fact.
+automata-extract	automata-base	crates/automata-extract	yes	Tree-sitter extraction, the approximate tier.
+automata-git	automata-base	crates/automata-git	yes	Lanes: worktrees, branches and commit policy.
+automata-graph	automata-base	crates/automata-graph	yes	The derived code graph: schema, queries, labels.
+automata-gui	automata-gui	crates/automata-gui	no	Pure-Rust egui GUI for Automata.
+automata-index	automata-base	crates/automata-index	yes	Discovery, watching and incremental indexing.
+automata-instructions	automata-base	crates/automata-instructions	yes	AGENTS.md import and instruction precedence.
+automata-kernel	automata-base	crates/automata-kernel	yes	The CPython supervisor, protocol and artifacts.
+automata-knowledge	automata-base	crates/automata-knowledge	yes	Retrieval: fusion, budgets and provenance.
+automata-labels	automata-base	crates/automata-labels	yes	The label registry and the semantic router.
+automata-lsp	automata-base	crates/automata-lsp	yes	Language servers: sessions, backends, diagnostics.
+automata-mcp	automata-base	crates/automata-mcp	yes	The MCP client and server adapters.
+automata-merge	automata-base	crates/automata-merge	yes	The merge queue and its conflict handling.
+automata-net	automata-base	crates/automata-net	yes	HTTP with host policy, SSRF protection and redaction.
+automata-orchestrator	automata-base	crates/automata-orchestrator	yes	The transition table and the stuck detector.
+automata-permissions	automata-base	crates/automata-permissions	yes	Actions, resources, scopes and rule resolution.
+automata-plan	automata-base	crates/automata-plan	yes	The plan store, its schema and validation.
+automata-plugins	automata-base	crates/automata-plugins	yes	Out-of-process Go plugin host for Automata.
+automata-policy	automata-base	crates/automata-policy	yes	Policies: the rung ladder before any model is asked.
+automata-proto	automata-base	crates/automata-proto	yes	The client protocol: JSON-RPC methods and events.
+automata-provider	automata-base	crates/automata-provider	yes	The provider trait and its adapters.
+automata-pybindings	automata-base	crates/automata-pybindings	no	Internal Rust extension bindings exposed behind Python REPL modules.
+automata-questions	automata-base	crates/automata-questions	yes	Questions, triage and policy auto-answers.
+automata-repl-mcp	automata-base	crates/automata-repl-mcp	yes	REPL-MCP configuration: session-scoped MCP servers without skill coupling.
+automata-repl-tools	automata-base	crates/automata-repl-tools	yes	REPL-Tools manifests: session-local typed Python tool packages.
+automata-research	automata-base	crates/automata-research	yes	Keyless paper and citation lookup.
+automata-resolve	automata-base	crates/automata-resolve	yes	Name resolution, confidence and ambiguity.
+automata-roles	automata-base	crates/automata-roles	yes	Role authority, allowlists and output schemas.
+automata-routing	automata-base	crates/automata-routing	yes	Model selection from criteria, with a recorded reason.
+automata-sandbox	automata-base	crates/automata-sandbox	yes	Sandbox profiles: landlock, grants, network modes.
+automata-sandbox-exec	automata-base	crates/automata-sandbox-exec	no	Applies a landlock ruleset, then execs.
+automata-scheduler	automata-base	crates/automata-scheduler	yes	Readiness, conflicts, slots and reservations.
+automata-scip	automata-base	crates/automata-scip	yes	SCIP indexes, the precise tier.
+automata-secrets	automata-base	crates/automata-secrets	yes	Credential resolution, zeroization and redaction.
+automata-session	automata-base	crates/automata-session	yes	Session state as a projection, and resume.
+automata-shell	automata-base	crates/automata-shell	yes	The shell parser: what the shell will actually run.
+automata-skills	automata-base	crates/automata-skills	yes	The SKILL.toml catalog, overlays and clean room.
+automata-store	automata-base	crates/automata-store	yes	The append-only event store, projections and replay.
+automata-telemetry	automata-base	crates/automata-telemetry	yes	Tokens, cache, cost and interventions.
+automata-testkit	automata-base	crates/automata-testkit	no	Fake provider, fake clock, temp workspace.
+automata-tools	automata-base	crates/automata-tools	yes	Native capabilities behind the `ai` bridge.
+automata-tui	automata-tui	crates/automata-tui	no	Cell-grid Rust terminal client for Automata.
+automata-tui-mcp	automata-tui	crates/automata-tui-mcp	no	Headless MCP server and path explorer for the Automata TUI.
+automata-ui	automata-base	crates/automata-ui	yes	Shared Rust UI model: scene tree, themes, layout and semantic actions.
+automata-ui-web	automata-daemon	crates/automata-ui-web	no	Rust/WASM web frontend for Automata.
+automata-vault	automata-base	crates/automata-vault	yes	The Obsidian vault: parse, index, write, export.
+automata-vault-tools	automata-base	crates/automata-vault-tools	yes	The `ai.vault` annotation capabilities, over the vault's disk store.
+automata-wasm	automata-base	crates/automata-wasm	yes	The WASM component host and its host functions.
+automata-web	automata-daemon	crates/automata-web	no	Loopback Rust web backend for Automata.
+automata-workflow-host	automata-base	crates/automata-workflow-host	yes	The production workflow host shared by the daemon and `automata run`.
+automata-workspace	automata-base	crates/automata-workspace	yes	The workspace manifest and project registry.

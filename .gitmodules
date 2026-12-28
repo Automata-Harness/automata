@@ -1,0 +1,48 @@
+[submodule "components/base"]
+	path = components/base
+	url = ../automata-base.git
+	branch = main
+[submodule "components/daemon"]
+	path = components/daemon
+	url = ../automata-daemon.git
+	branch = main
+[submodule "components/tui"]
+	path = components/tui
+	url = ../automata-tui.git
+	branch = main
+[submodule "components/gui"]
+	path = components/gui
+	url = ../automata-gui.git
+	branch = main
+[submodule "plugins/sdk"]
+	path = plugins/sdk
+	url = ../automata-plugin-sdk.git
+	branch = main
+[submodule "plugins/goal"]
+	path = plugins/goal
+	url = ../automata-plugin-goal.git
+	branch = main
+[submodule "plugins/todo"]
+	path = plugins/todo
+	url = ../automata-plugin-todo.git
+	branch = main
+[submodule "plugins/ui-panels"]
+	path = plugins/ui-panels
+	url = ../automata-plugin-ui-panels.git
+	branch = main
+[submodule "repl-tools/git"]
+	path = repl-tools/git
+	url = ../automata-repl-tool-git.git
+	branch = main
+[submodule "repl-tools/knowledge"]
+	path = repl-tools/knowledge
+	url = ../automata-repl-tool-knowledge.git
+	branch = main
+[submodule "repl-tools/todo"]
+	path = repl-tools/todo
+	url = ../automata-repl-tool-todo.git
+	branch = main
+[submodule "repl-tools/workspace"]
+	path = repl-tools/workspace
+	url = ../automata-repl-tool-workspace.git
+	branch = main

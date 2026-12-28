@@ -1,0 +1,37 @@
+# Ruleset policy (rulesets-as-code). Apply only after the private org exists.
+# Evaluate on automata-staging before promoting to Active.
+[policy]
+required_check = "ci-required"
+owner = "flouffy0"
+main_extra_checks = ["source-is-release", "owner-approval"]
+
+[ruleset.dev]
+target = "branch"
+include = ["refs/heads/dev"]
+enforcement = "active"
+required_approving_review_count = 1
+require_latest_push = true
+dismiss_stale = true
+require_conversation_resolution = true
+require_linear_history = true
+block_force_push = true
+block_deletion = true
+
+[ruleset.main]
+target = "branch"
+include = ["refs/heads/main"]
+enforcement = "active"
+required_approving_review_count = 1
+require_latest_push = true
+dismiss_stale = true
+require_conversation_resolution = true
+require_linear_history = true
+block_force_push = true
+block_deletion = true
+
+[ruleset.tags]
+target = "tag"
+include = ["refs/tags/v*"]
+enforcement = "active"
+block_update = true
+block_deletion = true
