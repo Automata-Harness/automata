@@ -170,7 +170,7 @@ jobs:
         with:
           toolchain: 1.100.0
       - name: Build automata CLI for live eval runner
-        run: cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+        run: cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
       - name: Run opt-in live provider eval matrix
         run: |
           python3 evals/live_runner.py             --matrix evals/live_matrix.toml             --runner components/daemon/target/debug/automata             --out "$RUNNER_TEMP/live-evals"             --baseline evals/mock_baseline.json
@@ -271,9 +271,9 @@ jobs:
       - name: Build daemon and web binaries for chaos harness
         run: |
           bash components/daemon/scripts/build-web.sh
-          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli -p automata-daemon
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli -p automata-daemon
       - name: Run base fault corpus tests
-        run: cargo test --locked --offline --manifest-path components/base/Cargo.toml -p automata-testkit --lib -- faults
+        run: cargo test --locked --manifest-path components/base/Cargo.toml -p automata-testkit --lib -- faults
       - name: Run malformed-frame and kill/restart chaos smoke
         run: |
           python3 scripts/faults/chaos_fuzz.py \
@@ -308,8 +308,8 @@ jobs:
           toolchain: 1.100.0
       - name: Build CLI and run telemetry audit test
         run: |
-          cargo test --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --lib telemetry
-          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+          cargo test --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --lib telemetry
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
       - name: Run opt-in OTel bridge collector smoke
         run: |
           python3 -m unittest scripts/telemetry/test_otel_bridge.py -v
@@ -377,7 +377,7 @@ jobs:
           toolchain: 1.100.0
       - name: Build CLI and run quickstart smoke
         run: |
-          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
           bash scripts/docs/quickstart_smoke.sh components/daemon/target/debug/automata
 
   ci-required:
