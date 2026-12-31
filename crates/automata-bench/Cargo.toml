@@ -12,12 +12,12 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 toml.workspace = true
-automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "af5f5ea2205aef43e775505728c55c1b9b9e9d4b" }
-automata-budget = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "af5f5ea2205aef43e775505728c55c1b9b9e9d4b" }
-automata-events = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "af5f5ea2205aef43e775505728c55c1b9b9e9d4b" }
-automata-store = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "af5f5ea2205aef43e775505728c55c1b9b9e9d4b" }
-automata-telemetry = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "af5f5ea2205aef43e775505728c55c1b9b9e9d4b" }
-automata-testkit = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "af5f5ea2205aef43e775505728c55c1b9b9e9d4b" }
+automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "060ea82f1ae390e6e37e0f284416deec69cff6cb" }
+automata-budget = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "060ea82f1ae390e6e37e0f284416deec69cff6cb" }
+automata-events = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "060ea82f1ae390e6e37e0f284416deec69cff6cb" }
+automata-store = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "060ea82f1ae390e6e37e0f284416deec69cff6cb" }
+automata-telemetry = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "060ea82f1ae390e6e37e0f284416deec69cff6cb" }
+automata-testkit = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "060ea82f1ae390e6e37e0f284416deec69cff6cb" }
 
 [lints]
 workspace = true
