@@ -176,7 +176,7 @@ pub fn tests_of_symbol(
 /// `warn_at_half` as false, so neither of them emits `SuiteShare`; the variant
 /// is live on this command line and still unset on those two. Making it live
 /// everywhere is a change in `automata-graph`, outside this item's scope.
-fn name_suite_share(selection: &mut TestSelection) {
+const fn name_suite_share(selection: &mut TestSelection) {
     if selection.no_limit && selection.cut.is_none() && selection.warn.is_some() {
         selection.cut = Some(Cut {
             reason: CutReason::SuiteShare,

@@ -911,7 +911,7 @@ mod tests {
                 returned: 3,
                 edges: 2,
                 edges_total: 2,
-                truncated: false,
+                cuts: automata_graph::api::SummaryCuts::default(),
                 ..Summary::default()
             },
         }
@@ -919,7 +919,7 @@ mod tests {
 
     fn truncated_fixture() -> Subgraph {
         let mut subgraph = fixture();
-        subgraph.summary.truncated = true;
+        subgraph.summary.cuts.truncated = true;
         subgraph
     }
 
