@@ -22,10 +22,11 @@ is green and the owner decision is recorded in
    public in one coordinated wave. `automata-staging` stays private.
 4. **Rulesets and required checks**: review `ops/rulesets.toml`; dry-run
    `python3 scripts/ops/rulesets.py --dry-run`; apply with `--org Automata-Harness
---apply` after the public flip. `dev` requires `ci-required` with linear
-   history; `main` requires `ci-required` and `source-is-release` and allows the
-   release merge commit. Review count is zero; tags `v*` are protected; no
-   bypass. Verify with `python3 scripts/ops/org_audit.py --org Automata-Harness`
+--apply` after the public flip. `dev` requires one owner/maintainer approval via CODEOWNERS plus
+   `ci-required`, `secret-scan` and `dependency-review`, with linear history
+   and linear PR branches; `main` requires the same plus `source-is-release`,
+   accepts only `dev`, and allows the release merge commit. Tags `v*` are
+   protected; no bypass. Verify with `python3 scripts/ops/org_audit.py --org Automata-Harness`
    and `python3 scripts/ops/visibility_policy.py --org Automata-Harness`.
 5. **Workflows and security**: enable CI, labels, main-policy, release and
    security workflows; enable secret scanning/push protection, Dependabot

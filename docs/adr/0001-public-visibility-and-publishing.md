@@ -47,11 +47,12 @@ target state.
    crates.io limits: five new crates in a burst, then one every ten minutes.
 6. `dev` is the default and integration branch; `main` is the release branch.
    Feature and fix PRs target `dev` and are squash-merged. Release PRs target
-   `main` from `dev` and are merged with a merge commit. `dev` requires
-   `ci-required`; `main` requires `ci-required` and `source-is-release`.
-   Review count is zero; conversation resolution, up-to-date branches, linear
-   `dev` history, protected `v*` tags and no direct pushes are enforced by
-   rulesets after the public flip.
+   `main` from `dev` and are merged with a merge commit. `dev` requires `ci-required`, `secret-scan` and
+   `dependency-review`; `main` requires the same plus `source-is-release` and
+   only accepts `dev`. Every PR requires one owner/maintainer approval via
+   CODEOWNERS; conversation resolution, up-to-date branches, linear `dev`
+   history and linear PR branches, protected `v*` tags and no direct pushes
+   are enforced by rulesets after the public flip.
 7. Separate ADRs record the branch/review model, Renovate automation, the Rust
    strict policy and the crates.io release strategy. This ADR records
    visibility and publication only.

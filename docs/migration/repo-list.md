@@ -28,10 +28,12 @@ default in C2.1.
 | `automata-staging`             | `automata-staging`             | private    | `dev`          | Private policy and release-flow validation repository                                                                | `main-policy` checks |
 
 Each repository carries MIT OR Apache-2.0 licence files, governance/community
-docs, CODEOWNERS (`@Automata-Harness/owners`), issue/PR templates,
+docs, CODEOWNERS (`@Automata-Harness/owners @Automata-Harness/maintainers`), issue/PR templates,
 labels/labeler, Renovate, release-plz, security scan workflow and repo-local
-hooks. `main` additionally requires `source-is-release`; review count is zero;
-`dev` is linear and `main` allows the release merge commit. Public repositories
+hooks. `main` additionally requires `source-is-release`; every PR requires one
+`owners`/`maintainers` approval through CODEOWNERS plus `ci-required`,
+`secret-scan` and `dependency-review`; `dev` is linear with linear PR
+branches and `main` allows the release merge commit. Public repositories
 get rulesets, secret scanning, CodeQL, dependency review and Scorecard on the
 Free plan. See `docs/adr/0001-public-visibility-and-publishing.md` and
 `docs/runbooks/production-activation.md`.
