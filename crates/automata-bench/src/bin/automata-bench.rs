@@ -139,7 +139,11 @@ fn run() -> Result<ExitCode, BenchError> {
     let report = outcome.report();
     match &options.out {
         Some(path) => {
-            report.write(path, options.force)?;
+            if options.force {
+                report.overwrite(path)?;
+            } else {
+                report.write(path)?;
+            }
             eprintln!(
                 "automata-bench: {} tasks, {} accepted -> {}",
                 report.tasks().len(),
@@ -266,6 +270,6 @@ where
         .ok_or_else(|| refusal(format!("{option} needs a value")))
 }
 
-fn refusal(reason: String) -> BenchError {
+const fn refusal(reason: String) -> BenchError {
     BenchError::CannotRun { reason }
 }

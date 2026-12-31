@@ -69,7 +69,7 @@ impl<'a> Plan<'a> {
 
     /// How many tasks the plan would run.
     #[must_use]
-    pub fn selected(&self) -> usize {
+    pub const fn selected(&self) -> usize {
         self.selected.len()
     }
 

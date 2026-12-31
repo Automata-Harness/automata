@@ -109,6 +109,15 @@ pub fn tests_for_diff(workspace: &Path, diff: &Diff) -> Result<Answer, CoordErro
     Ok(Answer { changed, selection })
 }
 
+/// The row cap a one-symbol test query applies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RowLimit {
+    /// Keep the graph's default row cap.
+    Default,
+    /// Raise the row cap; the answer warns when the selection is most of the suite.
+    Unlimited,
+}
+
 /// Which tests can see one symbol, from the command line.
 ///
 /// `head` is the commit the caller's tree is at; when it names none, the
@@ -124,7 +133,7 @@ pub fn tests_of_symbol(
     workspace: &Path,
     symbol: &SymbolRef,
     depth: Option<u32>,
-    no_limit: bool,
+    limit: RowLimit,
     head: Option<&str>,
 ) -> Result<TestSelection, CoordError> {
     let graph = path_in(workspace);
@@ -135,7 +144,7 @@ pub fn tests_of_symbol(
     if let Some(depth) = depth {
         query = query.at_depth(depth);
     }
-    if no_limit {
+    if limit == RowLimit::Unlimited {
         query = query.unlimited();
     }
     // The flag overrides; the checkout's HEAD is the default, never a reason to
@@ -313,7 +322,11 @@ pub fn render(answer: &Answer) -> String {
         selection.age_ms,
     );
     field(&mut out, "depth", &selection.depth.to_string());
-    field(&mut out, "clamped", bool_tag(selection.clamped));
+    field(
+        &mut out,
+        "clamped",
+        if selection.clamped { "true" } else { "false" },
+    );
     field(&mut out, "suite", &selection.suite.to_string());
     out.push('\n');
     for path in &answer.changed {
@@ -339,7 +352,11 @@ pub fn render_reach(reach: &TestReach) -> String {
         reach.age_ms,
     );
     field(&mut out, "depth", &reach.depth.to_string());
-    field(&mut out, "unattributed", bool_tag(reach.unattributed));
+    field(
+        &mut out,
+        "unattributed",
+        if reach.unattributed { "true" } else { "false" },
+    );
     out.push('\n');
     out.push_str("test\t");
     out.push_str(&reach.test.file);
@@ -386,11 +403,6 @@ fn field(out: &mut String, name: &str, value: &str) {
     out.push_str(name);
     out.push('=');
     out.push_str(value);
-}
-
-/// A boolean as the wire spells it.
-fn bool_tag(value: bool) -> &'static str {
-    if value { "true" } else { "false" }
 }
 
 fn stamp(out: &mut String, name: &str, value: Option<u64>) {
@@ -763,7 +775,13 @@ mod tests {
     #[test]
     fn the_one_symbol_and_inverse_helpers_read_the_same_graph() -> Result<(), Box<dyn Error>> {
         let fixture = fixture()?;
-        let selection = tests_of_symbol(fixture.dir.path(), &fixture.a, None, false, None)?;
+        let selection = tests_of_symbol(
+            fixture.dir.path(),
+            &fixture.a,
+            None,
+            RowLimit::Default,
+            None,
+        )?;
         assert_eq!(selection.direct.len(), 1);
         assert_eq!(selection.direct[0].test.symbol, fixture.test_a);
         let reach = symbols_reached(fixture.dir.path(), &fixture.test_b, None)?;
@@ -843,7 +861,13 @@ mod tests {
         git_repo(&fixture)?;
         // The graph was stamped INDEXED_AT; the checkout is at the fixture
         // commit. Naming no head must not skip the check.
-        let refused = tests_of_symbol(fixture.dir.path(), &fixture.a, None, false, None);
+        let refused = tests_of_symbol(
+            fixture.dir.path(),
+            &fixture.a,
+            None,
+            RowLimit::Default,
+            None,
+        );
         let Err(error) = refused else {
             return Err(format!("a stale graph must refuse, got {refused:?}").into());
         };
@@ -864,7 +888,7 @@ mod tests {
             fixture.dir.path(),
             &fixture.a,
             None,
-            false,
+            RowLimit::Default,
             Some(INDEXED_AT),
         )?;
         assert_eq!(selection.direct.len(), 1);
@@ -982,7 +1006,13 @@ mod tests {
         graph.write(&batch)?;
         drop(graph);
 
-        let shallow = tests_of_symbol(fixture.dir.path(), &fixture.a, Some(1), false, None)?;
+        let shallow = tests_of_symbol(
+            fixture.dir.path(),
+            &fixture.a,
+            Some(1),
+            RowLimit::Default,
+            None,
+        )?;
         assert_eq!(shallow.depth, 1);
         assert_eq!(shallow.direct.len(), 1);
         assert!(
@@ -991,7 +1021,13 @@ mod tests {
             shallow.transitive
         );
 
-        let deeper = tests_of_symbol(fixture.dir.path(), &fixture.a, Some(2), false, None)?;
+        let deeper = tests_of_symbol(
+            fixture.dir.path(),
+            &fixture.a,
+            Some(2),
+            RowLimit::Default,
+            None,
+        )?;
         assert_eq!(deeper.depth, 2);
         let names: Vec<&str> = deeper
             .transitive
@@ -1010,7 +1046,13 @@ mod tests {
     #[test]
     fn no_limit_at_half_the_suite_names_its_cut() -> Result<(), Box<dyn Error>> {
         let fixture = fixture()?;
-        let selection = tests_of_symbol(fixture.dir.path(), &fixture.a, None, true, None)?;
+        let selection = tests_of_symbol(
+            fixture.dir.path(),
+            &fixture.a,
+            None,
+            RowLimit::Unlimited,
+            None,
+        )?;
         let cut = selection
             .cut
             .ok_or("a half-suite selection is a named cut")?;

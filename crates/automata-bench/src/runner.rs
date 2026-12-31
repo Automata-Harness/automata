@@ -32,7 +32,7 @@ use crate::corpus::Task;
 use crate::error::BenchError;
 use crate::executor::{Attempt, Executor};
 use crate::files::copy_tree;
-use crate::report::{Measurement, Report, Source, TaskReport};
+use crate::report::{Acceptance, Measurement, Report, Source, TaskReport};
 
 /// One task the run attempted and did not accept, with the check's sentence.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -129,9 +129,14 @@ pub fn run(
                 detail: verdict.detail().to_owned(),
             });
         }
+        let acceptance = if verdict.accepted() {
+            Acceptance::Accepted
+        } else {
+            Acceptance::Rejected
+        };
         rows.push(TaskReport::new(
             task.id(),
-            verdict.accepted(),
+            acceptance,
             measurement(attempt, tokens_per_credit)?,
         ));
     }

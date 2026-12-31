@@ -186,19 +186,19 @@ impl GraphState {
     /// index to ask. A false here is what tells `plan` to keep the wave and
     /// report the reason instead of serializing every pair.
     #[must_use]
-    pub fn indexed(&self) -> bool {
+    pub const fn indexed(&self) -> bool {
         matches!(self, Self::Complete | Self::Cut(_))
     }
 
     /// Whether every item's closure covered the whole graph it needed.
     #[must_use]
-    pub fn complete(&self) -> bool {
+    pub const fn complete(&self) -> bool {
         matches!(self, Self::Complete)
     }
 
     /// The wire word.
     #[must_use]
-    pub fn as_str(&self) -> &'static str {
+    pub const fn as_str(&self) -> &'static str {
         match self {
             Self::Absent => "absent",
             Self::Empty => "empty",
@@ -547,7 +547,7 @@ pub enum CoordError {
 impl CoordError {
     /// The stable code a caller matches on.
     #[must_use]
-    pub fn code(&self) -> &'static str {
+    pub const fn code(&self) -> &'static str {
         match self {
             Self::Input { .. } => "COORD_BAD_LINE",
             Self::Glob { .. } => "COORD_BAD_GLOB",
@@ -561,7 +561,7 @@ impl CoordError {
     /// The process exit code: 1 for input the caller can fix, 2 when the graph
     /// could not be read at all.
     #[must_use]
-    pub fn exit_code(&self) -> u8 {
+    pub const fn exit_code(&self) -> u8 {
         match self {
             Self::Input { .. } | Self::Glob { .. } | Self::Usage { .. } => 1,
             Self::Graph(_) | Self::NoIndex { .. } | Self::Git { .. } => 2,
@@ -570,7 +570,7 @@ impl CoordError {
 
     /// The one line a caller needs to fix it.
     #[must_use]
-    pub fn hint(&self) -> &'static str {
+    pub const fn hint(&self) -> &'static str {
         match self {
             Self::Input { .. } => {
                 "each line is `id<TAB>glob`; repeat the id for an item with several globs"
@@ -793,7 +793,7 @@ mod tests {
     #[test]
     fn intersecting_scopes_name_the_shared_node() {
         let report = conflicts_in(
-            &fixture(false),
+            &fixture(),
             &scopes(&[("C", "crates/c/**"), ("A", "crates/a/**")]),
         );
         assert_eq!(report.graph, GraphState::Complete);
@@ -811,7 +811,7 @@ mod tests {
     #[test]
     fn disjoint_scopes_have_no_pair() {
         let report = conflicts_in(
-            &fixture(false),
+            &fixture(),
             &scopes(&[("A", "crates/a/**"), ("Z", "crates/z/**")]),
         );
         assert_eq!(report.graph, GraphState::Complete);
@@ -821,7 +821,7 @@ mod tests {
     #[test]
     fn a_truncated_graph_cannot_prove_two_sets_disjoint() {
         let report = conflicts_in(
-            &fixture(true),
+            &truncated_fixture(),
             &scopes(&[("A", "crates/a/**"), ("Z", "crates/z/**")]),
         );
         assert_eq!(report.graph, GraphState::Cut(Cut::Page));
@@ -876,7 +876,7 @@ mod tests {
     #[test]
     fn the_wire_format_is_sorted_and_names_the_graph() {
         let report = conflicts_in(
-            &fixture(true),
+            &truncated_fixture(),
             &scopes(&[("Z", "crates/z/**"), ("A", "crates/a/**")]),
         );
         assert_eq!(render(&report), "graph\tcut\nA\tZ\tunknown\n");
@@ -893,7 +893,7 @@ mod tests {
         }
     }
 
-    fn fixture(truncated: bool) -> Subgraph {
+    fn fixture() -> Subgraph {
         let a = node("crates/a/src/lib.rs");
         let c = node("crates/c/src/lib.rs");
         let registry = node("crates/core/src/registry.rs");
@@ -911,10 +911,16 @@ mod tests {
                 returned: 3,
                 edges: 2,
                 edges_total: 2,
-                truncated,
+                truncated: false,
                 ..Summary::default()
             },
         }
+    }
+
+    fn truncated_fixture() -> Subgraph {
+        let mut subgraph = fixture();
+        subgraph.summary.truncated = true;
+        subgraph
     }
 
     fn node(path: &str) -> NodeId {

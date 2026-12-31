@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 
 use automata_bench::executor::{Attempt, Executor, Usage, read_usage};
 use automata_bench::runner;
+use automata_bench::{Acceptance, Report, Source, TaskReport};
 use automata_bench::{
     BenchError, CommandExecutor, Corpus, Measurement, Reference, ReferenceExecutor, Task,
 };
-use automata_bench::{Report, Source, TaskReport};
 use automata_budget::PoolConfig;
 use automata_core::{RunId, SessionId};
 use automata_events::{Actor, EventDraft, Payload, Timestamp};
@@ -285,14 +285,18 @@ fn a_baseline_is_not_overwritten_without_force() -> Result<(), Box<dyn Error>> {
         Source::Reference,
         "p",
         "m",
-        vec![TaskReport::new("a", true, Measurement::new(1, 2, 3, 4))],
+        vec![TaskReport::new(
+            "a",
+            Acceptance::Accepted,
+            Measurement::new(1, 2, 3, 4),
+        )],
     )?;
-    report.write(&path, false)?;
-    match report.write(&path, false) {
+    report.write(&path)?;
+    match report.write(&path) {
         Err(BenchError::BaselineExists { path: named }) => assert_eq!(named, path),
         other => panic!("a second write without --force was not refused: {other:?}"),
     }
-    report.write(&path, true)?;
+    report.overwrite(&path)?;
     assert_eq!(std::fs::read_to_string(&path)?, report.render());
     Ok(())
 }
