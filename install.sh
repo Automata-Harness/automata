@@ -98,8 +98,6 @@ script_dir() {
 
 REPO=$(script_dir)
 [ -f "$REPO/Cargo.toml" ] || die 2 "$REPO is not the automata checkout: no Cargo.toml"
-[ -d "$REPO/components/base/python/automata_runtime" ] || die 2 "$REPO/components/base/python/automata_runtime is missing (initialize submodules)"
-[ -d "$REPO/components/base/python/automata" ] || die 2 "$REPO/components/base/python/automata is missing (initialize submodules)"
 
 MODE=install
 MODE_SET=0
@@ -242,6 +240,11 @@ find_python() {
         esac
     done
     return 1
+}
+
+require_checkout() {
+    [ -d "$REPO/components/base/python/automata_runtime" ] || die 2 "$REPO/components/base/python/automata_runtime is missing (initialize submodules)"
+    [ -d "$REPO/components/base/python/automata" ] || die 2 "$REPO/components/base/python/automata is missing (initialize submodules)"
 }
 
 require_tools() {
@@ -481,6 +484,7 @@ uninstall() {
 
 case $MODE in
 dry-run)
+    require_checkout
     require_tools
     print_plan
     print_config_entry
@@ -495,6 +499,7 @@ uninstall)
     exit 0
     ;;
 install)
+    require_checkout
     require_tools
     build_binaries
     mkdir -p -- "$BIN" "$LIB"
