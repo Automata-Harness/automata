@@ -8,14 +8,14 @@ license = "MIT OR Apache-2.0"
 description = "The coordinator's own deterministic helpers."
 
 [dependencies]
-automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "b2d431cdc689743b08dce16a8e7aa489168de678" }
-automata-plan = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "b2d431cdc689743b08dce16a8e7aa489168de678" }
-automata-scheduler = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "b2d431cdc689743b08dce16a8e7aa489168de678" }
-automata-graph = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "b2d431cdc689743b08dce16a8e7aa489168de678" }
-automata-errors = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "b2d431cdc689743b08dce16a8e7aa489168de678" }
+automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "74087efe28e0fddb1def6cda0260513657ab96f8" }
+automata-plan = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "74087efe28e0fddb1def6cda0260513657ab96f8" }
+automata-scheduler = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "74087efe28e0fddb1def6cda0260513657ab96f8" }
+automata-graph = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "74087efe28e0fddb1def6cda0260513657ab96f8" }
+automata-errors = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "74087efe28e0fddb1def6cda0260513657ab96f8" }
 
 [dev-dependencies]
-automata-testkit = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "b2d431cdc689743b08dce16a8e7aa489168de678" }
+automata-testkit = { git = "https://github.com/Automata-Harness/automata-base.git", rev = "74087efe28e0fddb1def6cda0260513657ab96f8" }
 
 [lints]
 workspace = true
