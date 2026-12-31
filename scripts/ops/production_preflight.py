@@ -147,7 +147,9 @@ def live(org: str) -> dict[str, object]:
     status, workflow, error = gh_api(f"orgs/{org}/actions/permissions/workflow")
     if status != 200 or not isinstance(workflow, dict):
         raise RuntimeError(error or "workflow permissions request failed")
-    ruleset_status, ruleset_data, ruleset_error = gh_api(f"repos/{org}/automata/rulesets")
+    ruleset_status, ruleset_data, ruleset_error = gh_api(
+        f"repos/{org}/automata/rulesets"
+    )
     if ruleset_status == 200 and isinstance(ruleset_data, list):
         rulesets = (200, f"{len(ruleset_data)} ruleset(s)")
     else:
