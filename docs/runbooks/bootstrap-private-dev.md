@@ -1,4 +1,8 @@
-# Runbook: bootstrap private development
+# Runbook: bootstrap private development (historical)
+
+> Historical private bootstrap. ADR-0001 makes the 13 component/umbrella
+> repositories public; use `docs/runbooks/production-activation.md`. Do not run
+> `visibility_audit.py`; the public policy is `visibility_policy.py`.
 
 1. Confirm the private organization `Automata-Harness` and teams (`owners` =
    owner only, `maintainers` write, `triage` read); verify every repository reports

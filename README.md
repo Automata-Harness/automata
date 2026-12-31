@@ -6,10 +6,14 @@ Web and GUI clients share that same session and event log. It is designed for
 inspectable local work: explicit trust and permission boundaries, replayable
 logs, redacted support bundles and opt-in telemetry.
 
-Pre-production status: repositories stay private, workflows are committed but
-disabled, and no public package, mirror or Pages publication occurs without an
-owner decision. See [GOVERNANCE.md](GOVERNANCE.md) and
-[docs/migration/visibility-decision.md](docs/migration/visibility-decision.md).
+Public pre-1.0 target: the 13 component/umbrella repositories become public
+in the coordinated ADR-0001 wave; `dev` is the default integration branch and
+`main` is release-only. CI,
+security workflows, rulesets, Renovate and release-plz are active. The 65
+`automata-base` crates, `automata-cli`, `automata-tui` and `automata-tui-mcp`
+are published to crates.io; GUI/Web/daemon crates are experimental and
+unpublished. See [GOVERNANCE.md](GOVERNANCE.md) and
+[ADR-0001](docs/adr/0001-public-visibility-and-publishing.md).
 
 ## Five-minute quickstart
 
@@ -45,7 +49,7 @@ scripts). See docs/repl-terminals.md, docs/hot-reload.md and docs/tui.md.
 
 ## Repository map
 
-| Mount                                       | Private repository     | Contents                                                                                                                 |
+| Mount                                       | Repository             | Contents                                                                                                                 |
 | ------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `components/base`                           | `automata-base`        | Headless engine and `automata-base` facade, protocol/client, config, permissions, plugin/REPL-Tool hosts, Python runtime |
 | `components/daemon`                         | `automata-daemon`      | `automata` CLI, `automatad`, `automata-web` WASM and web client/tests                                                    |
@@ -55,19 +59,23 @@ scripts). See docs/repl-terminals.md, docs/hot-reload.md and docs/tui.md.
 | `plugins/{goal,todo,ui-panels}`             | `automata-plugin-*`    | Automata UI plugins                                                                                                      |
 | `repl-tools/{git,knowledge,todo,workspace}` | `automata-repl-tool-*` | Python REPL-Tools                                                                                                        |
 
-All repositories stay **private**. No crates.io, PyPI, npm, GitHub Pages or
-public release uploads are enabled; package checks are dry-run only.
+The 13 repositories are public. The 65 `automata-base` crates plus
+`automata-cli`, `automata-tui` and `automata-tui-mcp` are published to
+crates.io; GUI, Web, daemon and umbrella-tooling crates remain unpublished.
+No PyPI, npm, GitHub Pages or public mirror is enabled.
 
 ## Branches, commits and gates
 
-- Pre-production: `main` is the active/default branch with direct pushes and
-  one squashed root commit `chore: init v0.1` per repository; production
-  branch protection and release gating activate later.
+- `dev` is the default and integration branch; `main` is release-only. Feature
+  and fix PRs target `dev` and are squash-merged; release PRs target `main`
+  from `dev` and use a merge commit. Direct pushes, force pushes and deletions
+  are disabled; `v*` tags are protected.
 - Commits and PR titles use Angular format (`type(scope): lowercase imperative
 description`, no `type!:`), with a `Signed-off-by:` DCO trailer; breaking
   changes use `BREAKING CHANGE:`.
-- Production readiness activates the fail-closed aggregate required check
-  `ci-required` and branch rulesets; local gates remain available now.
+- `ci-required` is the fail-closed required check. `main` additionally requires
+  `source-is-release`; review count is zero and conversation resolution and
+  up-to-date branches are required.
 - Local gates: `bash scripts/ci/gates.sh`; metadata/config: `bash
 scripts/gates/config.sh`; integration: `bash scripts/ci/integration_gate.sh`;
   install smoke: `bash packaging/install_smoke_test.sh`.
@@ -77,9 +85,9 @@ scripts/gates/config.sh`; integration: `bash scripts/ci/integration_gate.sh`;
 ## Development bootstrap
 
 ```sh
-git clone git@github.com:Automata-Harness/automata.git
+git clone https://github.com/Automata-Harness/automata.git
 cd automata
-AUTOMATA_SUBMODULE_TOKEN=<read-only-token> bash scripts/ci/checkout-submodules.sh
+bash scripts/ci/checkout-submodules.sh
 bash scripts/bootstrap-dev.sh
 ```
 
@@ -90,15 +98,14 @@ in `versions.toml`. Never run `git submodule update --remote` in CI.
 ## Standalone Cargo builds and local overrides
 
 Component Cargo manifests resolve sibling Automata crates through pinned
-private GitHub git dependencies; relative sibling path dependencies are not
-committed. A fresh clone of automata-tui, automata-daemon or automata-gui
-builds with cargo check --locked without checking out sibling repositories:
-Cargo fetches https://github.com/Automata-Harness/automata-base.git and
-https://github.com/Automata-Harness/automata-daemon.git at the revision pinned
-in the manifest and Cargo.lock. Git authentication uses the developer's SSH
-key or credential helper; never embed tokens in manifests or lockfiles.
-Release bumps update the git rev in manifests and commit the regenerated
-Cargo.lock in the same change.
+GitHub git dependencies until the crates.io publication lands; after that they
+use versioned crates.io dependencies. Relative sibling path dependencies are
+not committed. A fresh clone of automata-tui, automata-daemon or automata-gui
+builds with cargo check --locked without checking out sibling repositories.
+Git authentication uses the developer's SSH key or credential helper; never
+embed tokens in manifests or lockfiles. Release bumps update the dependency
+version or git rev in the manifest and commit the regenerated Cargo.lock in
+the same change.
 
 For cross-repository local development, component repositories provide
 scripts/cargo-local-override.sh. It writes an untracked .cargo/config.toml

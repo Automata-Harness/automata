@@ -64,7 +64,7 @@ closed capability catalog.
 Bundled <code>ui-panels</code>, <code>goal</code> and <code>todo</code> plugins,
 plus reviewed examples, are the intended starter set. Local signed fixtures
 verify the lifecycle, but a production starter index with owner-held publisher
-keys, published artifacts and published vetting approvals is not created while
-the repositories remain private; no public registry or publication endpoint is
-enabled. Owner action: generate/retain publisher keys, sign the starter index
-outside the repo, and record approvals under the restricted launch evidence.
+keys, published artifacts and published vetting approvals is not created yet;
+the public repositories do not ship a public registry or publication endpoint.
+Owner action: generate/retain publisher keys, sign the starter index outside
+the repo, and record approvals under the restricted launch evidence.

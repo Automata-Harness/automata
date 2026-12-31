@@ -18,3 +18,6 @@
   `Signed-off-by:` trailer and Angular format.
 - TUI/GUI generated test artifacts are not tracked; they live under ignored
   `tests/*/artifacts/` directories and are produced by their test runners.
+- Public visibility and crates.io publication (2026-12-31) supersede the
+  all-private decision; see `docs/adr/0001-public-visibility-and-publishing.md`.
+  The 13 component/umbrella repositories are public; 68 crates are published.

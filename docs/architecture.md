@@ -1,7 +1,7 @@
 # Architecture
 
-Automata is a local-first, event-sourced harness split into private repositories
-pinned by the umbrella. The model works in daemon-owned persistent Python and
+Automata is a local-first, event-sourced harness split across public
+repositories pinned by the umbrella. The model works in daemon-owned persistent Python and
 program terminals; Python calls use the pre-bound `automata` package and the
 canonical `automata.<module>.<tool>(...)` capability surface, with native
 capabilities implemented in Rust behind Python proxies. A Chat Session owns its

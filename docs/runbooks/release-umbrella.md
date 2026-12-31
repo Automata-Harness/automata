@@ -1,7 +1,7 @@
 # Runbook: release the umbrella bundle
 
-1. Ensure every component pin in `versions.toml` matches its expected private
-   release tag/commit and the full component matrix is green.
+1. Ensure every component pin in `versions.toml` matches its expected release
+tag/commit and the full component matrix is green.
 2. Run `bash scripts/ci/gates.sh` (includes integration gate) and
    `bash packaging/install_smoke_test.sh` cold-cache, plus
    `python3 packaging/release_test.py`.
@@ -13,9 +13,10 @@
    `SHA256SUMS` with `AUTOMATA_RELEASE_SIGNING_KEY`, verifies the directory
    with `packaging/verify_release.py` and attaches GitHub build provenance.
    Tag pushes and `workflow_dispatch` default to `dry_run: true` (no GitHub
-   Release). Creating a private GitHub Release requires an explicit owner
-   `workflow_dispatch` with `dry_run: false` in the protected environment;
-   no public release, registry upload or mirror is enabled while private.
+   Release). Creating a GitHub Release requires an explicit owner
+   `workflow_dispatch` with `dry_run: false` in the protected environment. The
+   release publishes the eligible crates to crates.io; GUI/Web/daemon crates
+   remain unpublished.
 5. Local dry-run evidence:
    `python3 packaging/release.py build --tag v0.1.0 --target linux-x86_64
 --out-dir dist --ephemeral-key --dry-run` then
@@ -24,4 +25,4 @@
 6. Post-release: verify with the pinned public key, install into a scratch prefix
    with `packaging/install-release.sh`, run `automata --version` and
    `automata doctor`, exercise `automata-update check` / `rollback`, uninstall,
-   and run `scripts/ops/visibility_audit.py`.
+   and run `scripts/ops/visibility_policy.py`.

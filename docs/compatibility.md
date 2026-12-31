@@ -1,7 +1,7 @@
 # Compatibility and replay policy
 
 The compatibility gate (`scripts/gates/compat.sh`) pins the public wire and
-storage contracts while the repositories remain private.
+storage contracts across the public release line.
 
 - **JSON-RPC protocol** — `crates/automata-proto/tests/compat.rs` owns a v1
   golden frame snapshot (`tests/fixtures/protocol-v1.jsonl`). Every frame must
