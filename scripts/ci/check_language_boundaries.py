@@ -55,8 +55,8 @@ def check_root(root: pathlib.Path) -> list[str]:
     paths = re.findall(r"^\s*path = (.+)$", text, re.MULTILINE)
     if paths != SUBMODULE_PATHS:
         problems.append(f".gitmodules paths differ: {paths}")
-    if "branch = main" not in text:
-        problems.append(".gitmodules must set branch = main")
+    if "branch = dev" not in text:
+        problems.append(".gitmodules must set branch = dev")
     if re.search(r"url = (?:https?://|git@)", text):
         problems.append(".gitmodules must use relative URLs")
     if list(root.rglob(".gitmodules")) != [modules]:
