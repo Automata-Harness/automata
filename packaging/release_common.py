@@ -342,7 +342,7 @@ def generate_provenance(
         subjects.append({"name": file.name, "digest": {"sha256": sha256_file(file)}})
     dependencies = [
         {
-            "uri": "git+https://github.com/Automata-Harness/replen.git",
+            "uri": "git+https://github.com/replen-harness/replen.git",
             "digest": {"gitCommit": commit},
         }
     ]
@@ -364,7 +364,7 @@ def generate_provenance(
         if sub_commit:
             dependencies.append(
                 {
-                    "uri": f"git+https://github.com/Automata-Harness/replen.git/{sub}",
+                    "uri": f"git+https://github.com/replen-harness/replen.git/{sub}",
                     "digest": {"gitCommit": sub_commit},
                 }
             )

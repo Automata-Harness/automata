@@ -2,15 +2,15 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "replen-base", kind = "base", url = "../automata-base.git", commit = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be", branch = "dev" }
-"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../automata-daemon.git", commit = "5ef2bb1c99357157f0f9e80b271532051e39128c", branch = "dev" }
-"components/tui" = { repo = "replen-tui", kind = "rust", url = "../automata-tui.git", commit = "a295c23709176b1fde00edcd873fddd47e927883", branch = "dev" }
-"components/gui" = { repo = "replen-gui", kind = "rust", url = "../automata-gui.git", commit = "55b57301f693ca103bc777b0dbe01ac8249466c8", branch = "dev" }
-"plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "9bf4e6258127a54da69ed88d6788a090ba8cadfa", branch = "dev" }
-"plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "c5e016b22df6c80a330b5e3d023a1aeb8f954801", branch = "dev" }
-"plugins/todo" = { repo = "replen-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "0dc5717ef90122b883698413219790787c416212", branch = "dev" }
-"plugins/ui-panels" = { repo = "replen-plugin-ui-panels", kind = "go", url = "../automata-plugin-ui-panels.git", commit = "e6db2cc84bcb46351b498223b6e8d4aaf1bf0bc9", branch = "dev" }
-"repl-tools/git" = { repo = "replen-tool-git", kind = "python", url = "../automata-repl-tool-git.git", commit = "ec4d0f15564be97642060fd4dc08be4bfdef4849", branch = "dev" }
-"repl-tools/knowledge" = { repo = "replen-tool-knowledge", kind = "python", url = "../automata-repl-tool-knowledge.git", commit = "d80e7fb893b7c7b4e6b3b67ac13e0d188773a654", branch = "dev" }
-"repl-tools/todo" = { repo = "replen-tool-todo", kind = "python", url = "../automata-repl-tool-todo.git", commit = "025790e71304abf9aea484261a26496302905620", branch = "dev" }
-"repl-tools/workspace" = { repo = "replen-tool-workspace", kind = "python", url = "../automata-repl-tool-workspace.git", commit = "6f03a764a1dd2fffeb2e24e7337d2f22a3a06dd6", branch = "dev" }
+"components/base" = { repo = "replen-base", kind = "base", url = "../replen-base.git", commit = "a00eb073ac18a50478f04bf7c4f853b721a13119", branch = "dev" }
+"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../replen-daemon.git", commit = "23dfe900d928d015317263b37bc7cde0c3d23a83", branch = "dev" }
+"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "5239795cd1358bcf92adb01398f2cbcfc1d5182a", branch = "dev" }
+"components/gui" = { repo = "replen-gui", kind = "rust", url = "../replen-gui.git", commit = "49737b7e53170649e41a873caec509f1c327d5b4", branch = "dev" }
+"plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../replen-plugin-sdk.git", commit = "4f3051ca92aaf9d49f6c4820124a5b2967cd2b35", branch = "dev" }
+"plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../replen-plugin-goal.git", commit = "1999ef1c1a3fc6e17f6a9f871b033d190d2ba0ec", branch = "dev" }
+"plugins/todo" = { repo = "replen-plugin-todo", kind = "go", url = "../replen-plugin-todo.git", commit = "a85963732d38799145451dabe288ab1fab662a87", branch = "dev" }
+"plugins/ui-panels" = { repo = "replen-plugin-ui-panels", kind = "go", url = "../replen-plugin-ui-panels.git", commit = "b48697de56fe51c9173c74ab2a690898e1e41bdc", branch = "dev" }
+"repl-tools/git" = { repo = "replen-tool-git", kind = "python", url = "../replen-tool-git.git", commit = "1357692107a232ae0a2fb9d6dd7d33774638340b", branch = "dev" }
+"repl-tools/knowledge" = { repo = "replen-tool-knowledge", kind = "python", url = "../replen-tool-knowledge.git", commit = "107c89778533525fd92a2c8f2ef6ae7861003749", branch = "dev" }
+"repl-tools/todo" = { repo = "replen-tool-todo", kind = "python", url = "../replen-tool-todo.git", commit = "b827521180ebc5f0fe172a28969b7a842fb0e72b", branch = "dev" }
+"repl-tools/workspace" = { repo = "replen-tool-workspace", kind = "python", url = "../replen-tool-workspace.git", commit = "c7b32804dd8619a886553d7fb43b769f24c5cfef", branch = "dev" }

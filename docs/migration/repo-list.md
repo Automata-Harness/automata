@@ -1,10 +1,10 @@
 # Repository list
 
-GitHub organization: **Automata-Harness** (Free plan, owner `flouffy0`).
+GitHub organization: **replen-harness** (Free plan, owner `flouffy0`).
 The 13 component/umbrella repositories are public after the coordinated
 ADR-0001 flip; `replen-staging` remains private. Module paths, repository
 links and CODEOWNERS use
-`github.com/Automata-Harness/...` and `@Automata-Harness/owners`.
+`github.com/replen-harness/...` and `@replen-harness/owners`.
 
 Target branch model: `dev` is the default integration branch; `main` is
 release-only. The table records the target state; `dev` is created and set as
@@ -28,7 +28,7 @@ default in C2.1.
 | `replen-staging`          | `replen-staging`          | private    | `dev`          | Private policy and release-flow validation repository                                                                | `main-policy` checks |
 
 Each repository carries MIT OR Apache-2.0 licence files, governance/community
-docs, CODEOWNERS (`@Automata-Harness/owners @Automata-Harness/maintainers`), issue/PR templates,
+docs, CODEOWNERS (`@replen-harness/owners @replen-harness/maintainers`), issue/PR templates,
 labels/labeler, Renovate, release-plz, security scan workflow and repo-local
 hooks. `main` additionally requires `source-is-release`; every PR requires one
 `owners`/`maintainers` approval through CODEOWNERS plus `ci-required`,

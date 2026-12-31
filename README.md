@@ -24,7 +24,7 @@ Prerequisites are Rust 1.100, Python 3.14 and `uv`; Go 1.22 is optional for the 
 From a checkout:
 
 ```sh
-git clone https://github.com/Automata-Harness/replen.git
+git clone https://github.com/replen-harness/replen.git
 cd replen
 bash scripts/ci/checkout-submodules.sh
 bash scripts/bootstrap-dev.sh

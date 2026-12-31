@@ -38,7 +38,7 @@ def main() -> int:
         for name in check_examples.GITHUB_TEMPLATES:
             (root / "examples/integrations" / name).write_text(
                 "permissions:\n  contents: read\njobs:\n  x:\n    steps:\n"
-                "      - uses: Automata-Harness/replen@v0.1.0\n"
+                "      - uses: replen-harness/replen@v0.1.0\n"
             )
         (root / "examples/integrations/gitlab-ci.yml").write_text(
             "REPLEN_EVENT_FILE scripts/integrations/replen_ci.py\n"

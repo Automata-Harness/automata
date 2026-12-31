@@ -21,13 +21,13 @@ is green and the owner decision is recorded in
    and secrets, confirm every submodule is public, then make the 13 repositories
    public in one coordinated wave. `replen-staging` stays private.
 4. **Rulesets and required checks**: review `ops/rulesets.toml`; dry-run
-   `python3 scripts/ops/rulesets.py --dry-run`; apply with `--org Automata-Harness
+   `python3 scripts/ops/rulesets.py --dry-run`; apply with `--org replen-harness
 --apply` after the public flip. `dev` requires one owner/maintainer approval via CODEOWNERS plus
    `ci-required`, `secret-scan` and `dependency-review`, with linear history
    and linear PR branches; `main` requires the same plus `source-is-release`,
    accepts only `dev`, and allows the release merge commit. Tags `v*` are
-   protected; no bypass. Verify with `python3 scripts/ops/org_audit.py --org Automata-Harness`
-   and `python3 scripts/ops/visibility_policy.py --org Automata-Harness`.
+   protected; no bypass. Verify with `python3 scripts/ops/org_audit.py --org replen-harness`
+   and `python3 scripts/ops/visibility_policy.py --org replen-harness`.
 5. **Workflows and security**: enable CI, labels, main-policy, release and
    security workflows; enable secret scanning/push protection, Dependabot
    alerts, CodeQL, dependency review and Scorecard where the public plan
@@ -54,7 +54,7 @@ python3 scripts/ops/rulesets_test.py
 python3 scripts/ops/source_is_release_test.py
 python3 scripts/ops/production_preflight_test.py
 python3 scripts/ops/org_audit.py --self-test
-python3 scripts/ops/production_preflight.py --org Automata-Harness > /tmp/opencode/evidence/EX-01/production-preflight.json
+python3 scripts/ops/production_preflight.py --org replen-harness > /tmp/opencode/evidence/EX-01/production-preflight.json
 python3 scripts/ops/visibility_policy.py --fixture <public-repo-fixture.json>
 ```
 

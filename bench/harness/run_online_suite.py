@@ -916,7 +916,7 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
         "source": "Replen Go plugin runtime (goal/todo/ui-panels) with real provider session",
         "provenance": {
             "plugins": [
-                f"https://github.com/Automata-Harness/replen-plugin-{name}"
+                f"https://github.com/replen-harness/replen-plugin-{name}"
                 for name in PLUGIN_NAMES
             ],
             "runtime": "replend serve + replen-web /api/action",
@@ -1070,7 +1070,7 @@ def main() -> int:
                     "source": "Replen Go plugin runtime",
                     "provenance": {
                         "plugins": [
-                            f"https://github.com/Automata-Harness/replen-plugin-{name}"
+                            f"https://github.com/replen-harness/replen-plugin-{name}"
                             for name in PLUGIN_NAMES
                         ]
                     },

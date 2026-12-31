@@ -112,7 +112,7 @@ def check_root(root: pathlib.Path) -> list[str]:
                         )
                     elif (
                         spec.get("git")
-                        != "https://github.com/Automata-Harness/replen-base.git"
+                        != "https://github.com/replen-harness/replen-base.git"
                     ):
                         problems.append(
                             f"{manifest.relative_to(root)} {name} must resolve base crates from the GitHub base repository"

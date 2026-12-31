@@ -3,7 +3,7 @@
 This guide covers Go plugins using manifest version 2: typed registration,
 declarative UI documents, commands, events, typed host effects, interceptors and
 durable automations. The SDK repository is
-`github.com/Automata-Harness/replen-plugin-sdk` (private during
+`github.com/replen-harness/replen-plugin-sdk` (private during
 pre-production).
 
 ## Quickstart
@@ -14,7 +14,7 @@ package main
 import (
     "fmt"
 
-    sdk "github.com/Automata-Harness/replen-plugin-sdk"
+    sdk "github.com/replen-harness/replen-plugin-sdk"
 )
 
 func main() {

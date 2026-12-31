@@ -430,7 +430,7 @@ said     ```
 
 - source: Replen Go plugin runtime (goal/todo/ui-panels) with real provider session
 - category: plugin
-- provenance: `{"model": "deepseek-v4.1-flash", "plugins": ["https://github.com/Automata-Harness/replen-plugin-goal", "https://github.com/Automata-Harness/replen-plugin-todo", "https://github.com/Automata-Harness/replen-plugin-ui-panels"], "provider": "opencode", "runtime": "replend serve + replen-web /api/action"}`
+- provenance: `{"model": "deepseek-v4.1-flash", "plugins": ["https://github.com/replen-harness/replen-plugin-goal", "https://github.com/replen-harness/replen-plugin-todo", "https://github.com/replen-harness/replen-plugin-ui-panels"], "provider": "opencode", "runtime": "replend serve + replen-web /api/action"}`
 - verification: `{"error": "", "plugin_checks": {"health": true, "model_completed": true, "model_file": true, "new_session": true, "plugin_action_goal_complete": true, "plugin_action_goal_set": true, "plugin_action_theme": true, "plugin_action_todo": true, "plugin_command_status": true, "plugin_control_loaded": true, "session_finished": true, "state_plugin_controls_after": true, "submit": true, "ui_panels_command_listed": true}}`
 
 ```text

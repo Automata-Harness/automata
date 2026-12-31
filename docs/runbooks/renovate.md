@@ -2,7 +2,7 @@
 
 ## Install (owner)
 
-1. Install the Mend Renovate app on the `Automata-Harness` organization and
+1. Install the Mend Renovate app on the `replen-harness` organization and
    grant it all 13 repositories.
 2. Merge the onboarding PR into `dev`.
 3. Keep the dependency dashboard issue; it is the queue for blocked updates.
@@ -34,7 +34,7 @@ pushes branch `bump-component-pins` and opens or updates a pull request into
 `dev`; it never pushes directly to `dev` or `main` and the PR is never
 auto-merged.
 
-The workflow authenticates as the Automata-Harness GitHub App using
+The workflow authenticates as the replen-harness GitHub App using
 `AUTOMATA_APP_ID` and `AUTOMATA_APP_PRIVATE_KEY`. This is owner-gated: the
 App needs `contents: read` on the component repositories and
 `contents: write` plus `pull_requests: write` on `replen` to push the
