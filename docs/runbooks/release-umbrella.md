@@ -1,7 +1,7 @@
 # Runbook: release the umbrella bundle
 
 1. Ensure every component pin in `versions.toml` matches its expected release
-tag/commit and the full component matrix is green.
+   tag/commit and the full component matrix is green.
 2. Run `bash scripts/ci/gates.sh` (includes integration gate) and
    `bash packaging/install_smoke_test.sh` cold-cache, plus
    `python3 packaging/release_test.py`.

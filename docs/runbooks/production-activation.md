@@ -13,7 +13,7 @@ is green and the owner decision is recorded in
    automation, and remove the temporary `AUTOMATA_SUBMODULE_TOKEN` repository
    secrets. Verify expiry/rotation and confirm no secret values appear in logs.
 2. **Strict Rust gate**: make `cargo fmt --check`, `cargo clippy --workspace
-   --all-targets --all-features --locked -- -D warnings`, rustdoc and tests
+--all-targets --all-features --locked -- -D warnings`, rustdoc and tests
    green in all five workspaces with zero `#[allow]`/`#[expect]` suppressions
    and `max-fn-params-bools = 0`. `lint_policy` must fail on a new suppression.
    This gate blocks the public flip.
@@ -22,7 +22,7 @@ is green and the owner decision is recorded in
    public in one coordinated wave. `automata-staging` stays private.
 4. **Rulesets and required checks**: review `ops/rulesets.toml`; dry-run
    `python3 scripts/ops/rulesets.py --dry-run`; apply with `--org Automata-Harness
-   --apply` after the public flip. `dev` requires `ci-required` with linear
+--apply` after the public flip. `dev` requires `ci-required` with linear
    history; `main` requires `ci-required` and `source-is-release` and allows the
    release merge commit. Review count is zero; tags `v*` are protected; no
    bypass. Verify with `python3 scripts/ops/org_audit.py --org Automata-Harness`
