@@ -3,11 +3,11 @@
 """Deterministic fault injection, frame fuzzing and kill/restart chaos."""
 
 from __future__ import annotations
-import argparse, json, os, random, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import argparse, json, os, random, re, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 
-def wait_for(predicate, timeout=8.0):
+def wait_for(predicate, timeout=30.0):
     deadline = time.time() + timeout
     while time.time() < deadline:
         try:
@@ -268,21 +268,42 @@ def post_raw(base: str, body: bytes, markers: bool = True) -> int:
 
 def web_faults(web_bin: Path, out: Path) -> dict:
     temp = Path(tempfile.mkdtemp(prefix="chaos-web-", dir="/tmp/opencode"))
-    port = free_port()
-    base = f"http://127.0.0.1:{port}"
+    log_path = temp / "web.log"
+    log = open(log_path, "wb")
     proc = subprocess.Popen(
-        [str(web_bin), "--port", str(port), "--step-ms", "0"],
+        [str(web_bin), "--port", "0", "--step-ms", "0"],
         cwd=temp,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
     )
+    base = ""
     try:
 
         def healthy():
+            if not base:
+                return False
             with urllib.request.urlopen(base + "/api/health", timeout=2) as response:
                 return response.status == 200
 
-        wait_for(healthy)
+        for _ in range(600):
+            if proc.poll() is not None:
+                log.flush()
+                raise RuntimeError(
+                    "web exited: " + log_path.read_text(errors="replace")[-2000:]
+                )
+            text = log_path.read_text(errors="replace")
+            match = re.search(r"listening on (http://127\.0\.0\.1:\d+)", text)
+            if match:
+                base = match.group(1)
+            if healthy():
+                break
+            time.sleep(0.05)
+        else:
+            log.flush()
+            raise RuntimeError(
+                "web did not become healthy: "
+                + log_path.read_text(errors="replace")[-2000:]
+            )
         malformed = [
             b"",
             b"{",
@@ -324,6 +345,7 @@ def web_faults(web_bin: Path, out: Path) -> dict:
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=5)
+        log.close()
         shutil.rmtree(temp, ignore_errors=True)
 
 
