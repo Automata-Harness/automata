@@ -34,6 +34,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Check PR title, Angular commits and DCO sign-off
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -59,6 +61,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
@@ -73,6 +77,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Free hosted runner disk space
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost
@@ -148,6 +154,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
@@ -184,6 +192,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
@@ -208,6 +218,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
@@ -238,6 +250,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
@@ -277,6 +291,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
@@ -307,6 +323,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
@@ -342,6 +360,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         id: app
         with:
