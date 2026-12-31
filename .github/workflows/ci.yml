@@ -89,9 +89,15 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
         with:
           key: ${{ runner.os }}-${{ env.CACHE_VERSION }}-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
@@ -137,9 +143,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -167,9 +179,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -185,9 +203,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -209,9 +233,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -242,9 +272,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -266,9 +302,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - name: Build and validate docs site and references
         run: |
@@ -295,9 +337,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:

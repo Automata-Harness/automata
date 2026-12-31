@@ -57,9 +57,15 @@ jobs:
         run: |
           cargo install --locked wasm-bindgen-cli --version 0.2.130
           npm install -g prettier@3.8.1 @taplo/cli@0.7.0
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app
+        with:
+          app-id: ${{ secrets.AUTOMATA_APP_ID }}
+          private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
+          owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
+          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - name: Verify tag and build reproducible target fragment
         env:
