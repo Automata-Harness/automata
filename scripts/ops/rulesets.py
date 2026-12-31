@@ -76,8 +76,7 @@ def build_ruleset(policy: dict, name: str) -> dict:
                     "strict_required_status_checks_policy": True,
                     "do_not_enforce_on_create": False,
                     "required_status_checks": [
-                        {"context": context, "integration_id": None}
-                        for context in checks
+                        {"context": context} for context in checks
                     ],
                 },
             }
@@ -119,9 +118,32 @@ def main() -> int:
         return 2
     repos = args.repo or REPOS
     for repo in repos:
+        listed = subprocess.run(
+            [gh, "api", f"repos/{args.org}/{repo}/rulesets"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if listed.returncode != 0:
+            print(f"rulesets: failed to list {repo}: {listed.stderr}", file=sys.stderr)
+            return 1
+        existing = {
+            item["name"]: item["id"] for item in json.loads(listed.stdout or "[]")
+        }
         for payload in payloads.values():
-            result = subprocess.run(
-                [
+            name = payload["name"]
+            if name in existing:
+                arguments = [
+                    gh,
+                    "api",
+                    f"repos/{args.org}/{repo}/rulesets/{existing[name]}",
+                    "--method",
+                    "PUT",
+                    "--input",
+                    "-",
+                ]
+            else:
+                arguments = [
                     gh,
                     "api",
                     f"repos/{args.org}/{repo}/rulesets",
@@ -129,7 +151,9 @@ def main() -> int:
                     "POST",
                     "--input",
                     "-",
-                ],
+                ]
+            result = subprocess.run(
+                arguments,
                 input=json.dumps(payload),
                 capture_output=True,
                 text=True,
