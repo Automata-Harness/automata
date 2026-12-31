@@ -17,6 +17,7 @@ import visibility_policy  # noqa: E402
 
 POLICY = visibility_policy.load_policy()
 REPOS = list(POLICY)
+PUBLIC_REPOS = [name for name, visibility in POLICY.items() if visibility == "public"]
 TEAM_PERMS = {"owners": "admin", "maintainers": "push", "triage": "pull"}
 
 
@@ -77,7 +78,7 @@ def team_problems(
     expected_flag = {"owners": "admin", "maintainers": "push", "triage": "pull"}
     for slug in TEAM_PERMS:
         entries = {str(item.get("name")): item for item in team_repos.get(slug, [])}
-        for repo in REPOS:
+        for repo in PUBLIC_REPOS:
             entry = entries.get(repo)
             if entry is None:
                 problems.append(f"team {slug} missing access to {repo}")
@@ -139,14 +140,14 @@ def audit(org: str, owner: str) -> list[str]:
         for name, item in by_name.items()
     }
     problems.extend(visibility_policy.evaluate(POLICY, actual_visibility))
-    for repo in REPOS:
+    for repo in PUBLIC_REPOS:
         item = by_name.get(repo)
         if item is None:
             problems.append(f"repository missing: {repo}")
         else:
             problems.extend(settings_problems(repo, item, POLICY[repo]))
     expected = expected_labels()
-    for repo in REPOS:
+    for repo in PUBLIC_REPOS:
         if repo not in by_name:
             continue
         labels = gh([f"repos/{org}/{repo}/labels?per_page=100", "--paginate"])
