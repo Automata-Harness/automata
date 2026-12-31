@@ -34,7 +34,7 @@ def load_base_runtime() -> pathlib.Path:
         [
             root / "components" / "base" / "python",
             root.parent / "automata-base" / "python",
-            pathlib.Path("/home/fluffy/workspace/automata/wt-pr/automata-base/python"),
+            pathlib.Path("/workspace/automata-base/python"),
         ]
     )
     for path in candidates:

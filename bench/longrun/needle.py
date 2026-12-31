@@ -26,7 +26,7 @@ from run import export_events, tail_json
 MODEL = "deepseek-v4.1-flash-1214"
 PROVIDER = "refuseless"
 BASE_URL = "https://api.refuseless.com:443/v1"
-RUNTIME = "/home/fluffy/.local/state/automata/runtime/python"
+RUNTIME = "/workspace/.state/automata/runtime/python"
 EXEMPTION = "ZX-4471"
 
 TASK = (

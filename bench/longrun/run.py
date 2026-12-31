@@ -22,7 +22,7 @@ from pathlib import Path
 MODEL = "deepseek-v4.1-flash-1214"
 PROVIDER = "refuseless"
 BASE_URL = "https://api.refuseless.com:443/v1"
-RUNTIME = "/home/fluffy/.local/state/automata/runtime/python"
+RUNTIME = "/workspace/.state/automata/runtime/python"
 
 AUDIT = (
     "Audit every Python module under modules/. Read each module file, then "

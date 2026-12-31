@@ -71,17 +71,17 @@ Top ranking (run1 p50/p95 ms, evidence):
 1. `terminal_notify`: p50 251.164 ms, p95 276.913 ms. Evidence: full registry persist/redaction per notification queue. Proposed T-19 target: append-only notification persistence.
 2. `tool_todo_list_items`: p50 17.032 ms, p95 243.813 ms. Evidence: REPL-Tool package worker fork/pipe call. Proposed T-19 target: cache warm worker results and reduce worker startup overhead.
 3. `terminal_run`: p50 73.253 ms, p95 114.516 ms. Evidence: journal append + Python worker thread + full registry persist/redaction. Proposed T-19 target: incremental journal/state persistence and lazy redaction.
-4. `journal_append`: p50 49.154 ms, p95 90.092 ms. Evidence: journal append + persist_cpu_top: [{"function": "_persist", "file": "/home/fluffy/workspace/automata/wt-pr/automata-base/python/automata_runtime/terminal_host.py", "line": 898, "calls": 7, "cumtime_ms": 21.1258}, {"function": "redact", "file": "/home/fluffy/workspace/automata/wt-pr/automata-base/python/automata_runtime/redaction.py", "line": 73, "calls": 7, "cumtime_ms": 13.3715}]. Proposed T-19 target: avoid full-history journal/state re-encode on each append.
+4. `journal_append`: p50 49.154 ms, p95 90.092 ms. Evidence: journal append + persist_cpu_top: [{"function": "_persist", "file": "/workspace/automata-base/python/automata_runtime/terminal_host.py", "line": 898, "calls": 7, "cumtime_ms": 21.1258}, {"function": "redact", "file": "/workspace/automata-base/python/automata_runtime/redaction.py", "line": 73, "calls": 7, "cumtime_ms": 13.3715}]. Proposed T-19 target: avoid full-history journal/state re-encode on each append.
 5. `compaction_hook`: p50 59.913 ms, p95 63.415 ms. Evidence: begin_compaction snapshot + compaction_restore + end_compaction. Proposed T-19 target: reuse bounded snapshot cache within compaction window.
 6. `restart_reload`: p50 45.366 ms, p95 50.333 ms. Evidence: registry JSON decode/validation + interrupted terminal events. Proposed T-19 target: streaming registry decode and lazy journal validation.
-7. `snapshot_16_terminals`: p50 0.849 ms, p95 0.987 ms. Evidence: snapshot_cpu_top: [{"function": "<lambda>", "file": "/home/fluffy/workspace/automata/wt-pr/automata-base/python/automata_runtime/terminal_profile.py", "line": 653, "calls": 7, "cumtime_ms": 14.1732}, {"function": "snapshot", "file": "/home/fluffy/workspace/automata/wt-pr/automata-base/python/automata_runtime/terminal_host.py", "line": 5081, "calls": 7, "cumtime_ms": 14.1422}]. Proposed T-19 target: incremental/bounded snapshot serialization and transcript trimming.
+7. `snapshot_16_terminals`: p50 0.849 ms, p95 0.987 ms. Evidence: snapshot_cpu_top: [{"function": "<lambda>", "file": "/workspace/automata-base/python/automata_runtime/terminal_profile.py", "line": 653, "calls": 7, "cumtime_ms": 14.1732}, {"function": "snapshot", "file": "/workspace/automata-base/python/automata_runtime/terminal_host.py", "line": 5081, "calls": 7, "cumtime_ms": 14.1422}]. Proposed T-19 target: incremental/bounded snapshot serialization and transcript trimming.
 8. `rpc_overhead`: p50 0.721 ms, p95 None ms. Evidence: SocketTransport roundtrip minus direct dispatch p50. Proposed T-19 target: keep persistent RPC connection and avoid repeated frame overhead.
 
 cProfile snapshot top (run1): <lambda> 14.1732ms/7 calls; snapshot 14.1422ms/7 calls; \_bounded_snapshot 13.7243ms/7 calls; redact 11.4864ms/7 calls; redact_text 4.7522ms/924 calls.
 
 cProfile persist top (run1): \_persist 21.1258ms/7 calls; redact 13.3715ms/7 calls; redact_text 5.1234ms/903 calls; \_session_to_dict 4.1235ms/7 calls; deepcopy 4.0667ms/21 calls.
 
-tracemalloc snapshot top (run1): /usr/lib/python3.14/tracemalloc.py:551 128B/1 blocks; /home/fluffy/workspace/automata/wt-pr/automata-base/python/automata_runtime/terminal_profile.py:656 128B/1 blocks.
+tracemalloc snapshot top (run1): /usr/lib/python3.14/tracemalloc.py:551 128B/1 blocks; /workspace/automata-base/python/automata_runtime/terminal_profile.py:656 128B/1 blocks.
 
 ## Repeatability and variance
 
