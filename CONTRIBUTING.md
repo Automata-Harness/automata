@@ -1,16 +1,16 @@
 # Contributing
 
-All repositories in this project are **private**. Do not publish source,
-packages, release assets, mirrors or documentation publicly without owner
-approval. Follow [GOVERNANCE.md](GOVERNANCE.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-and [SECURITY.md](SECURITY.md).
+All repositories in this project are public. Follow
+[GOVERNANCE.md](GOVERNANCE.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and
+[SECURITY.md](SECURITY.md); publish releases only through the documented
+release PR on `main`.
 
 ## Dev bootstrap and architecture map
 
 From a checkout with the pinned toolchains (Rust 1.100, Python 3.14, optional
 Go 1.22, Node 22 for web tests):
 
-    AUTOMATA_SUBMODULE_TOKEN=<read-only-token> bash scripts/ci/checkout-submodules.sh
+    bash scripts/ci/checkout-submodules.sh
     bash scripts/bootstrap-dev.sh
 
 The umbrella owns docs, examples, release pins and integration tests. Component
