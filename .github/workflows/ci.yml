@@ -170,6 +170,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
       - name: Build sandbox launcher next to the smoke binaries
         run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build automata CLI for live eval runner
@@ -239,6 +247,14 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-bindgen CLI
         run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
       - name: Build sandbox launcher next to the smoke binaries
         run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build web backend for performance smoke
@@ -273,6 +289,14 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-bindgen CLI
         run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
       - name: Build sandbox launcher next to the smoke binaries
         run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build daemon and web binaries for chaos harness
@@ -313,6 +337,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
       - name: Build sandbox launcher next to the smoke binaries
         run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build CLI and run telemetry audit test
@@ -384,6 +416,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
       - name: Build sandbox launcher next to the smoke binaries
         run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build CLI and run quickstart smoke
