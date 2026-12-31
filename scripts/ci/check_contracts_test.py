@@ -32,9 +32,9 @@ def main() -> int:
         plugin_dir.mkdir()
         manifest = plugin_dir / "plugin.toml"
         manifest.write_text(
-            'name = "automata-goal"\n'
+            'name = "replen-goal"\n'
             'version = "0.1.0"\n'
-            'entry = "automata-plugin-goal"\n'
+            'entry = "replen-plugin-goal"\n'
             "capabilities = []\n"
         )
         if gate.check_plugin(manifest, "goal") != []:
@@ -43,7 +43,7 @@ def main() -> int:
         manifest.write_text(
             'name = "goal"\n'
             'version = "0.1.0"\n'
-            'entry = "automata-plugin-goal"\n'
+            'entry = "replen-plugin-goal"\n'
             "capabilities = []\n"
         )
         if not gate.check_plugin(manifest, "goal"):

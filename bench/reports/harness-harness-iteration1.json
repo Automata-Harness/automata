@@ -2576,7 +2576,7 @@
           {
             "binding": "repl",
             "class": "capability",
-            "detail": "cell-7 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.automata/sessions/27426fd23fc0/out/5 is refused: it is a directory; use fs.list to enumerate it",
+            "detail": "cell-7 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.replen/sessions/27426fd23fc0/out/5 is refused: it is a directory; use fs.list to enumerate it",
             "layer": "repl_cell"
           },
           {
@@ -3152,7 +3152,7 @@
           {
             "binding": "repl",
             "class": "capability",
-            "detail": "cell-9 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/knowledge/.automata/index/graph.db; it is derived and `automata-index` builds it",
+            "detail": "cell-9 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/knowledge/.replen/index/graph.db; it is derived and `replen-index` builds it",
             "layer": "repl_cell"
           },
           {
@@ -3260,7 +3260,7 @@
           {
             "binding": "repl",
             "class": "capability",
-            "detail": "cell-6 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/naive_db/.automata/index/graph.db; it is derived and `automata-index` builds it",
+            "detail": "cell-6 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/naive_db/.replen/index/graph.db; it is derived and `replen-index` builds it",
             "layer": "repl_cell"
           },
           {
@@ -4501,7 +4501,7 @@
           {
             "binding": "repl",
             "class": "capability",
-            "detail": "cell-8 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.automata/sessions/ddf1295728ca/out/7 is refused: it is a directory; use fs.list to enumerate it",
+            "detail": "cell-8 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.replen/sessions/ddf1295728ca/out/7 is refused: it is a directory; use fs.list to enumerate it",
             "layer": "repl_cell"
           }
         ],
@@ -4528,8 +4528,8 @@
   },
   "turns": 24,
   "workspace": {
-    "knowledge_index": "/tmp/opencode/linux-kernel-bench/.automata/knowledge/index.sqlite",
-    "naive_db": "/tmp/opencode/linux-kernel-bench/.automata/bench/naive.sqlite",
+    "knowledge_index": "/tmp/opencode/linux-kernel-bench/.replen/knowledge/index.sqlite",
+    "naive_db": "/tmp/opencode/linux-kernel-bench/.replen/bench/naive.sqlite",
     "workspace": "/tmp/opencode/linux-kernel-bench"
   }
 }

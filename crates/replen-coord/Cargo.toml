@@ -1,0 +1,21 @@
+[package]
+name = "replen-coord"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license = "MIT OR Apache-2.0"
+description = "The coordinator's own deterministic helpers."
+
+[dependencies]
+replen-core = { git = "https://github.com/Automata-Harness/replen-base.git", rev = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be" }
+replen-plan = { git = "https://github.com/Automata-Harness/replen-base.git", rev = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be" }
+replen-scheduler = { git = "https://github.com/Automata-Harness/replen-base.git", rev = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be" }
+replen-graph = { git = "https://github.com/Automata-Harness/replen-base.git", rev = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be" }
+replen-errors = { git = "https://github.com/Automata-Harness/replen-base.git", rev = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be" }
+
+[dev-dependencies]
+replen-testkit = { git = "https://github.com/Automata-Harness/replen-base.git", rev = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be" }
+
+[lints]
+workspace = true

@@ -54,7 +54,7 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
-        tools["tools"][0]["python_tool"] = "automata.terminal.create"
+        tools["tools"][0]["python_tool"] = "replen.terminal.create"
         tools_path.write_text(json.dumps(tools), encoding="utf-8")
 
         example_path = root / gate.FIXTURES / "examples" / "run-ok.json"

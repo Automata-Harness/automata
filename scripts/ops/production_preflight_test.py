@@ -64,7 +64,7 @@ def main() -> int:
         )
         return 1
     retired = fixture(True, True, True)
-    retired["secrets"] = [{"name": "AUTOMATA_SUBMODULE_TOKEN"}]
+    retired["secrets"] = [{"name": "REPLEN_SUBMODULE_TOKEN"}]
     retired_report = preflight.evaluate(**retired)
     if retired_report["ok"]:
         print(

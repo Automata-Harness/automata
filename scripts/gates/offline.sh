@@ -67,7 +67,7 @@ require rustdoc
 # Disk headroom is the same kind of prerequisite. A single offline gate on
 # this tree changed `target` from 687,267,370 bytes to 14,133,730,065 bytes:
 # a 12.52 GiB delta. Its largest file is the 335,392,280-byte daemon binary
-# at `target/debug/build/automata-daemon`, and the rustdoc tree is 146 MiB. The
+# at `target/debug/build/replen-daemon`, and the rustdoc tree is 146 MiB. The
 # 100k-node graph fixture writes a 26 MiB database under the test temp
 # directory. The root bound is that measured delta plus a 2.48 GiB margin:
 # 15 GiB.
@@ -80,11 +80,11 @@ require rustdoc
 # The temp bound is 4 GiB. The failure it exists to prevent was a
 # `SqliteFailure(SystemIoFailure, "disk I/O error")` at 3.2 GiB free on the
 # 16 GiB `/tmp` tmpfs, with `TMPDIR` unset. `TMPDIR` is not the test root:
-# `fixed_test_env` removes it for every test step, and `automata_testkit::root()`
-# reads `AUTOMATA_TEST_TMPDIR` first and otherwise joins `opencode` under the
+# `fixed_test_env` removes it for every test step, and `replen_testkit::root()`
+# reads `REPLEN_TEST_TMPDIR` first and otherwise joins `opencode` under the
 # process temporary directory, which is `/tmp` once `TMPDIR` is gone. Lanes
 # and reviewers do set `TMPDIR`, so the probe must read the environment the
-# tests do - `AUTOMATA_TEST_TMPDIR` if it is set, `/tmp` otherwise, never
+# tests do - `REPLEN_TEST_TMPDIR` if it is set, `/tmp` otherwise, never
 # `TMPDIR`. That is the filesystem the tests actually write, and 4 GiB is
 # the 3.2 GiB floor rounded up; the 100k fixture's own 26 MiB is far below
 # it. The temp `df` cross-check read 10,393,628 KiB before and 10,166,572
@@ -96,7 +96,7 @@ require rustdoc
 #
 # Every filesystem the gate writes is measured. `target/gates` is on the
 # checkout's filesystem, and the test step's fixtures land under the test
-# root - `AUTOMATA_TEST_TMPDIR` when the harness declares one, `/tmp` otherwise.
+# root - `REPLEN_TEST_TMPDIR` when the harness declares one, `/tmp` otherwise.
 # A host with a separate `/tmp` tmpfs can be full while the checkout is not.
 #
 # The build's filesystem is not always the checkout's. Every lane in this
@@ -179,13 +179,13 @@ if [ ! -d "$build_dir" ]; then
 fi
 require_disk_headroom "$build_dir" "$build_what" "$MIN_FREE_KIB_TARGET"
 # The test root, not TMPDIR: `fixed_test_env` removes TMPDIR, and the testkit
-# reads AUTOMATA_TEST_TMPDIR first, then joins `opencode` under `/tmp`. Create the
+# reads REPLEN_TEST_TMPDIR first, then joins `opencode` under `/tmp`. Create the
 # declared root because `root()` does create_dir_all; a root that cannot be
 # created is the gate's cannot-run (2).
-test_root=${AUTOMATA_TEST_TMPDIR:-/tmp}
-if [ -n "${AUTOMATA_TEST_TMPDIR:-}" ]; then
+test_root=${REPLEN_TEST_TMPDIR:-/tmp}
+if [ -n "${REPLEN_TEST_TMPDIR:-}" ]; then
     mkdir -p "$test_root" ||
-        cannot_run "cannot create the test root AUTOMATA_TEST_TMPDIR names: $test_root"
+        cannot_run "cannot create the test root REPLEN_TEST_TMPDIR names: $test_root"
 fi
 require_disk_headroom "$test_root" \
     "the filesystem holding the test temp root" "$MIN_FREE_KIB_TEMP"
@@ -204,11 +204,11 @@ require grep
 
 # The no-network posture is a property of the *test step*, not of this file's
 # prose. A test that reaches the internet used to pass and the gate printed OK:
-# `automata-testkit`'s guards are a guardrail *inside* the suite, and a test that
+# `replen-testkit`'s guards are a guardrail *inside* the suite, and a test that
 # never calls them reaches a socket freely. The step therefore runs inside a
 # network namespace with no route out.
 #
-# Loopback is up, and that is deliberate. `crates/automata-cli/src/run.rs` documents
+# Loopback is up, and that is deliberate. `crates/replen-cli/src/run.rs` documents
 # the offline wire test as a listener on `127.0.0.1` - a real socket, no
 # internet - and two of its tests do exactly that. A namespace with loopback
 # down fails them, and a gate that reds its own suite is not a guard. So the
@@ -222,7 +222,7 @@ require grep
 # so `ip` cannot bring loopback up. The capabilities are then removed again
 # before the suite runs - `setpriv --bounding-set=-all ...` - because the
 # user-namespace root's extra privilege is CAP_DAC_OVERRIDE, and two
-# `automata-addons` tests assert that a write into a read-only directory fails.
+# `replen-addons` tests assert that a write into a read-only directory fails.
 # Measured on this host: with the capabilities left in place those two tests
 # pass a write they should have refused, so the drop is what keeps the suite
 # honest.
@@ -308,7 +308,7 @@ printf '  %-24s%s\n' "network" "$network_how"
 # would need every one of those scripts to know about this gate.
 #
 # The steps that stay bare, each for a reason and not by omission:
-#   - `skills` is `cargo run -p automata-cli`, `format`/`lint`/`rustdoc` are cargo
+#   - `skills` is `cargo run -p replen-cli`, `format`/`lint`/`rustdoc` are cargo
 #     subcommands, `evals` is `cargo test` over a crate whose suites spawn no
 #     interpreter, and `doctor` is `cargo run -- doctor`, which reads the
 #     sandbox launcher and no Python at all. None of them starts an interpreter,
@@ -322,7 +322,7 @@ printf '  %-24s%s\n' "network" "$network_how"
 #   - `test` already carries `fixed_test_env` at its own site.
 #
 # `lsp` is a cargo test and is wrapped anyway, because its fixture suite spawns
-# a `python3` server (`crates/automata-lsp/tests/support/mod.rs`) that imports the
+# a `python3` server (`crates/replen-lsp/tests/support/mod.rs`) that imports the
 # stdlib. Measured: under a shadowing `json.py` the bare step exits 101 with 11
 # of 15 fixture tests failing, and the wrapped step exits 0. A cargo step is not
 # bare by being cargo; it is bare when nothing under it starts an interpreter.
@@ -343,7 +343,7 @@ run_step "census self-test" fixed_test_env python3 scripts/scaffold.py --self-te
 # The board, the records and the vault are exempt: a row, an ADR and a vault
 # note name the old tree as history, and history is not a reader. The needle is
 # path-aware, so a hostname URL is green (the character before the slash is not
-# a path boundary) and an identifier such as `automata_runtime.ai` has no slash to
+# a path boundary) and an identifier such as `replen_runtime.ai` has no slash to
 # match. The check and its controls are one step because a guard nobody has
 # watched refuse may be refusing nothing.
 run_step "workspace census" fixed_test_env sh -c \
@@ -359,19 +359,19 @@ run_step "ownership" fixed_test_env python3 scripts/gates/ownership.py
 run_step "skills named" fixed_test_env python3 scripts/gates/skills.py
 # Existence is not validity. A `SKILL.toml` that the parser refuses is
 # installed for nobody, and the existence check above would still pass because
-# the directory is there. `automata skills validate` is the parser's own answer, so
+# the directory is there. `replen skills validate` is the parser's own answer, so
 # a malformed shipped skill reddens the gate instead of disappearing from the
 # catalog quietly.
 #
 # The verb reads the user's global layer as well as the workspace, so the
-# operator's `~/.config/automata/skills` could make the gate green or red for a
+# operator's `~/.config/replen/skills` could make the gate green or red for a
 # reason this tree did not cause. Point `XDG_CONFIG_HOME` at a scratch
 # directory: an absolute value wins over `HOME` in `global_skills_dir`, so the
 # global layer is absent and `HOME` is left alone for `cargo`'s own cache.
 skills_home="${ROOT}/target/gates/skills-home"
 mkdir -p "$skills_home" ||
     cannot_run "cannot create the skills scratch directory: $skills_home"
-run_step "skills" env XDG_CONFIG_HOME="$skills_home" cargo run -q -p automata-cli --locked -- skills validate
+run_step "skills" env XDG_CONFIG_HOME="$skills_home" cargo run -q -p replen-cli --locked -- skills validate
 # And the controls for that step, because a refusal nobody has watched fire may
 # be refusing nothing. Twenty-seven small trees under the fixture root, each one
 # a case the check must get right, run against the real script. The last three
@@ -405,7 +405,7 @@ run_step "brief" fixed_test_env sh -c "python3 scripts/coord/brief.py F0.12 >/de
 run_step "commit format" fixed_test_env python3 scripts/check_commit_msg_test.py
 
 # The prompt gate: the six defects S5.12 derives from the research, plus the
-# `automata-prompt` header and the pinned FNV-1a fingerprint. A prompt is read on
+# `replen-prompt` header and the pinned FNV-1a fingerprint. A prompt is read on
 # every turn and the agent prompts and capability descriptions were written by
 # hand, so this is the step that stops the rewrite decaying. It is a plain
 # Python step with no cargo dependency, and it sat in S5.12's evidence list
@@ -421,7 +421,7 @@ run_step "prompts controls" fixed_test_env python3 scripts/gates/prompts_test.py
 # A test fixture under `/tmp` is a leak with a delay on it: `/tmp` here is a
 # 16 GiB quota'd tmpfs, and a suite that made one directory per test and never
 # removed it filled it once, taking a session down with `EDQUOT` on an unrelated
-# write. `automata_testkit::tempdir` is the one place that names the process
+# write. `replen_testkit::tempdir` is the one place that names the process
 # temporary directory, and this step asserts the count is exactly one so a new
 # site cannot reintroduce the leak. The rule was written down before the leak
 # happened; a rule nothing reads is a rule that decays.
@@ -448,7 +448,7 @@ run_step "deps tests" fixed_test_env python3 scripts/gates/deps_test.py
 # The workspace forbids `unsafe`. Exactly one crate opts out, because applying
 # a landlock ruleset is syscalls, and it declares `deny` itself. Both claims -
 # exactly one manifest declares the exemption and that manifest is
-# `automata-sandbox-exec`, and no other crate's source uses the keyword - belong to
+# `replen-sandbox-exec`, and no other crate's source uses the keyword - belong to
 # `scripts/gates/unsafe.py`. The step is a plain `run_step`, so there is one
 # owner and one exit mapping: the script's 1 is the gate's violation and its 2
 # is the gate's cannot-run, which `run_step` carries rather than folding into 1.
@@ -511,15 +511,15 @@ run_step "compile_fail controls" fixed_test_env python3 scripts/gates/compile_fa
 # is updated in the same change. Both read the committed tree, so neither needs
 # a built binary: `--score` reads the committed frames and `--inventory` reads
 # the crate's sources.
-run_step "design frames" fixed_test_env python3 scripts/design/frames.py --score crates/automata-tui/tests/snapshots
+run_step "design frames" fixed_test_env python3 scripts/design/frames.py --score crates/replen-tui/tests/snapshots
 run_step "design drift" fixed_test_env python3 scripts/design/drift.py --inventory
-# `U9`'s claim - every `automata` verb is reachable from the TUI - is a census, not a
-# paragraph. `crates/automata-tui/tests/reachability.rs` parses the verb list from
+# `U9`'s claim - every `replen` verb is reachable from the TUI - is a census, not a
+# paragraph. `crates/replen-tui/tests/reachability.rs` parses the verb list from
 # the CLI's own `--help` text and refuses a verb with no surface and no
 # exemption; `scripts/gates/reachability.sh` is what runs it here, so the next
 # verb the CLI gains fails the gate that lands it instead of a review three
 # waves later. The script captures the help once and names it in
-# `AUTOMATA_HELP_FILE`, so the gate and the test parse the same bytes, and it exits 2
+# `REPLEN_HELP_FILE`, so the gate and the test parse the same bytes, and it exits 2
 # - this gate's cannot-run - when the CLI cannot be asked or prints no verb. An
 # empty verb list is the failure the step exists to refuse: it would pass every
 # verb without a surface being checked.
@@ -572,7 +572,7 @@ run_step "fixtures checked" fixed_test_env python3 scripts/gates/fixtures_test.p
 # `TMPDIR`, `PYTHONPATH`, `PYTHONHOME` and `PYTHONSTARTUP` removed, `TZ=UTC`,
 # `LANG=C`, `LC_ALL=C`. A6.20d merged red because
 # one test required `TMPDIR`, which the lane's shell set and the merger's did
-# not, so this gate gave two answers for one tree. `AUTOMATA_TEST_TMPDIR` is kept:
+# not, so this gate gave two answers for one tree. `REPLEN_TEST_TMPDIR` is kept:
 # it is the fixture root the harness declares, not state to hide. The helper's
 # comment says why the first is removed and the other three are fixed.
 # The isolated namespace from the top of this file is the step's environment,

@@ -19,7 +19,7 @@
 # (a bad corpus, a subset of zero, a live run naming no provider or model, a
 # baseline that would be replaced without --force, an executor that produced no
 # log). The refusals are the library's own - `BenchError`. Three of them are
-# driven through this binary by `crates/automata-bench/tests/cli.rs` - a subset of
+# driven through this binary by `crates/replen-bench/tests/cli.rs` - a subset of
 # zero, a live run naming no provider, and a baseline replaced without --force -
 # and the rest are tested at the library: a bad corpus and an unknown check in
 # `tests/checks.rs`, a missing log and a log with no settlement in
@@ -126,7 +126,7 @@ if [ "$dry_run" = yes ]; then
     fi
 fi
 
-set -- run -q -p automata-bench --locked --bin automata-bench --
+set -- run -q -p replen-bench --locked --bin replen-bench --
 if [ -n "$subset" ]; then
     set -- "$@" --subset "$subset"
 fi

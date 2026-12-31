@@ -21,4 +21,4 @@ require cargo
 
 # One test target, not the whole crate: the fixture suite is the claim this step
 # exists for, and the workspace test step runs the unit tests beside it.
-cargo test -p automata-lsp --test fixture --locked --quiet
+cargo test -p replen-lsp --test fixture --locked --quiet

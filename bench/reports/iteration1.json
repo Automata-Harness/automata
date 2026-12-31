@@ -198,10 +198,10 @@
       "category": "symbol",
       "expected": {
         "name": "parse_file",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["read a tool package manifest file into its validated package representation"],
-      "selected": "crates/automata-questions/src/report.rs:88-106:from_validated",
+      "selected": "crates/replen-questions/src/report.rs:88-106:from_validated",
       "success": false,
       "task": "sym-parse-file",
       "tokens": 1658,
@@ -212,10 +212,10 @@
       "category": "symbol",
       "expected": {
         "name": "parse_file",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["read a tool package manifest file into its validated package representation"],
-      "selected": "crates/automata-repl-tools/src/lib.rs:1082",
+      "selected": "crates/replen-repl-tools/src/lib.rs:1082",
       "success": true,
       "task": "sym-parse-file",
       "tokens": 1966,
@@ -226,10 +226,10 @@
       "category": "symbol",
       "expected": {
         "name": "parse_file",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["read a tool package manifest file into its validated package representation"],
-      "selected": "crates/automata-provider/src/completion.rs:140",
+      "selected": "crates/replen-provider/src/completion.rs:140",
       "success": false,
       "task": "sym-parse-file",
       "tokens": 3500,
@@ -240,10 +240,10 @@
       "category": "symbol",
       "expected": {
         "name": "retrieve",
-        "path": "crates/automata-knowledge/src/absorb_retrieve.rs"
+        "path": "crates/replen-knowledge/src/absorb_retrieve.rs"
       },
       "query": ["answer a corpus query using the recorded revision and token budget"],
-      "selected": "crates/automata-graph/tests/fts.rs:67-75:a_query_with_no_token_matches_nothing",
+      "selected": "crates/replen-graph/tests/fts.rs:67-75:a_query_with_no_token_matches_nothing",
       "success": false,
       "task": "sym-retrieve",
       "tokens": 1311,
@@ -254,10 +254,10 @@
       "category": "symbol",
       "expected": {
         "name": "retrieve",
-        "path": "crates/automata-knowledge/src/absorb_retrieve.rs"
+        "path": "crates/replen-knowledge/src/absorb_retrieve.rs"
       },
       "query": ["answer a corpus query using the recorded revision and token budget"],
-      "selected": "crates/automata-knowledge/src/absorb_retrieve.rs:363",
+      "selected": "crates/replen-knowledge/src/absorb_retrieve.rs:363",
       "success": true,
       "task": "sym-retrieve",
       "tokens": 1159,
@@ -268,10 +268,10 @@
       "category": "symbol",
       "expected": {
         "name": "retrieve",
-        "path": "crates/automata-knowledge/src/absorb_retrieve.rs"
+        "path": "crates/replen-knowledge/src/absorb_retrieve.rs"
       },
       "query": ["answer a corpus query using the recorded revision and token budget"],
-      "selected": "crates/automata-knowledge/src/absorb_retrieve.rs:348",
+      "selected": "crates/replen-knowledge/src/absorb_retrieve.rs:348",
       "success": true,
       "task": "sym-retrieve",
       "tokens": 1860,
@@ -282,10 +282,10 @@
       "category": "symbol",
       "expected": {
         "name": "call",
-        "path": "python/automata_runtime/ai/_bridge.py"
+        "path": "python/replen_runtime/ai/_bridge.py"
       },
       "query": ["send one capability call frame and return the host answer"],
-      "selected": "crates/automata-kernel/src/protocol.rs:433-446:ReturnRequest",
+      "selected": "crates/replen-kernel/src/protocol.rs:433-446:ReturnRequest",
       "success": false,
       "task": "sym-bridge-call",
       "tokens": 2631,
@@ -296,7 +296,7 @@
       "category": "symbol",
       "expected": {
         "name": "call",
-        "path": "python/automata_runtime/ai/_bridge.py"
+        "path": "python/replen_runtime/ai/_bridge.py"
       },
       "query": ["send one capability call frame and return the host answer"],
       "selected": "python/tests/test_ai_bridge.py:281",
@@ -310,10 +310,10 @@
       "category": "symbol",
       "expected": {
         "name": "call",
-        "path": "python/automata_runtime/ai/_bridge.py"
+        "path": "python/replen_runtime/ai/_bridge.py"
       },
       "query": ["send one capability call frame and return the host answer"],
-      "selected": "crates/automata-kernel/tests/protocol_conformance.rs:1544",
+      "selected": "crates/replen-kernel/tests/protocol_conformance.rs:1544",
       "success": false,
       "task": "sym-bridge-call",
       "tokens": 3719,
@@ -324,10 +324,10 @@
       "category": "symbol",
       "expected": {
         "name": "wrap",
-        "path": "python/automata_runtime/ai/repl_mcp.py"
+        "path": "python/replen_runtime/ai/repl_mcp.py"
       },
       "query": ["wrap MCP list and call verbs into per server namespaces"],
-      "selected": "python/automata_runtime/ai/repl_mcp.py:101-109:wrap",
+      "selected": "python/replen_runtime/ai/repl_mcp.py:101-109:wrap",
       "success": true,
       "task": "sym-repl-mcp-wrap",
       "tokens": 1605,
@@ -338,10 +338,10 @@
       "category": "symbol",
       "expected": {
         "name": "wrap",
-        "path": "python/automata_runtime/ai/repl_mcp.py"
+        "path": "python/replen_runtime/ai/repl_mcp.py"
       },
       "query": ["wrap MCP list and call verbs into per server namespaces"],
-      "selected": "python/automata_runtime/ai/repl_mcp.py:81",
+      "selected": "python/replen_runtime/ai/repl_mcp.py:81",
       "success": true,
       "task": "sym-repl-mcp-wrap",
       "tokens": 1209,
@@ -352,10 +352,10 @@
       "category": "symbol",
       "expected": {
         "name": "wrap",
-        "path": "python/automata_runtime/ai/repl_mcp.py"
+        "path": "python/replen_runtime/ai/repl_mcp.py"
       },
       "query": ["wrap MCP list and call verbs into per server namespaces"],
-      "selected": "python/automata_runtime/ai/repl_mcp.py:61",
+      "selected": "python/replen_runtime/ai/repl_mcp.py:61",
       "success": true,
       "task": "sym-repl-mcp-wrap",
       "tokens": 1938,
@@ -366,10 +366,10 @@
       "category": "symbol",
       "expected": {
         "name": "parse_grant",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["parse a filesystem access grant declaration from a manifest"],
-      "selected": "crates/automata-repl-tools/src/lib.rs:162-165:FilesystemGrant",
+      "selected": "crates/replen-repl-tools/src/lib.rs:162-165:FilesystemGrant",
       "success": false,
       "task": "sym-parse-grant",
       "tokens": 1153,
@@ -380,10 +380,10 @@
       "category": "symbol",
       "expected": {
         "name": "parse_grant",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["parse a filesystem access grant declaration from a manifest"],
-      "selected": "crates/automata-repl-tools/src/lib.rs:641",
+      "selected": "crates/replen-repl-tools/src/lib.rs:641",
       "success": true,
       "task": "sym-parse-grant",
       "tokens": 2236,
@@ -394,10 +394,10 @@
       "category": "symbol",
       "expected": {
         "name": "parse_grant",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["parse a filesystem access grant declaration from a manifest"],
-      "selected": "crates/automata-repl-tools/src/lib.rs:631",
+      "selected": "crates/replen-repl-tools/src/lib.rs:631",
       "success": true,
       "task": "sym-parse-grant",
       "tokens": 1712,
@@ -408,10 +408,10 @@
       "category": "symbol",
       "expected": {
         "name": "reader",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "query": ["open a graph reader over a workspace root"],
-      "selected": "crates/automata-graph/src/queries.rs:582-592:reader",
+      "selected": "crates/replen-graph/src/queries.rs:582-592:reader",
       "success": true,
       "task": "sym-reader",
       "tokens": 1251,
@@ -422,10 +422,10 @@
       "category": "symbol",
       "expected": {
         "name": "reader",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "query": ["open a graph reader over a workspace root"],
-      "selected": "crates/automata-knowledge/src/tools.rs:681",
+      "selected": "crates/replen-knowledge/src/tools.rs:681",
       "success": false,
       "task": "sym-reader",
       "tokens": 2807,
@@ -436,10 +436,10 @@
       "category": "symbol",
       "expected": {
         "name": "reader",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "query": ["open a graph reader over a workspace root"],
-      "selected": "crates/automata-cli/src/run.rs:4903",
+      "selected": "crates/replen-cli/src/run.rs:4903",
       "success": false,
       "task": "sym-reader",
       "tokens": 3274,
@@ -450,10 +450,10 @@
       "category": "symbol",
       "expected": {
         "name": "impact",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "query": ["compute the reverse closure of a node with a depth bound"],
-      "selected": "crates/automata-coverage/src/metrics.rs:429-446:compute",
+      "selected": "crates/replen-coverage/src/metrics.rs:429-446:compute",
       "success": false,
       "task": "sym-impact",
       "tokens": 1495,
@@ -464,10 +464,10 @@
       "category": "symbol",
       "expected": {
         "name": "impact",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "query": ["compute the reverse closure of a node with a depth bound"],
-      "selected": "crates/automata-graph/src/api.rs:1002",
+      "selected": "crates/replen-graph/src/api.rs:1002",
       "success": false,
       "task": "sym-impact",
       "tokens": 4128,
@@ -478,10 +478,10 @@
       "category": "symbol",
       "expected": {
         "name": "impact",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "query": ["compute the reverse closure of a node with a depth bound"],
-      "selected": "crates/automata-proto/src/method.rs:2572",
+      "selected": "crates/replen-proto/src/method.rs:2572",
       "success": false,
       "task": "sym-impact",
       "tokens": 3657,
@@ -492,10 +492,10 @@
       "category": "symbol",
       "expected": {
         "name": "validate_slug",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["validate a package slug is lowercase kebab case"],
-      "selected": "crates/automata-evals/src/suite.rs:139-146:is_kebab",
+      "selected": "crates/replen-evals/src/suite.rs:139-146:is_kebab",
       "success": false,
       "task": "sym-validate-slug",
       "tokens": 1554,
@@ -506,10 +506,10 @@
       "category": "symbol",
       "expected": {
         "name": "validate_slug",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["validate a package slug is lowercase kebab case"],
-      "selected": "crates/automata-repl-tools/src/lib.rs:690",
+      "selected": "crates/replen-repl-tools/src/lib.rs:690",
       "success": true,
       "task": "sym-validate-slug",
       "tokens": 1196,
@@ -520,10 +520,10 @@
       "category": "symbol",
       "expected": {
         "name": "validate_slug",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["validate a package slug is lowercase kebab case"],
-      "selected": "crates/automata-addons/src/render.rs:56",
+      "selected": "crates/replen-addons/src/render.rs:56",
       "success": false,
       "task": "sym-validate-slug",
       "tokens": 3448,
@@ -533,12 +533,12 @@
       "arm": "knowledge",
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "query": [
         "corpus index keyed by content hash rendered canonically refusal of another revision"
       ],
-      "selected": "crates/automata-knowledge/src/absorb_index.rs:251-285:build",
+      "selected": "crates/replen-knowledge/src/absorb_index.rs:251-285:build",
       "success": true,
       "task": "doc-absorb-index",
       "tokens": 1669,
@@ -548,12 +548,12 @@
       "arm": "naive_db",
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "query": [
         "corpus index keyed by content hash rendered canonically refusal of another revision"
       ],
-      "selected": "crates/automata-knowledge/src/absorb_index.rs:202",
+      "selected": "crates/replen-knowledge/src/absorb_index.rs:202",
       "success": true,
       "task": "doc-absorb-index",
       "tokens": 1325,
@@ -563,12 +563,12 @@
       "arm": "naive_grep",
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "query": [
         "corpus index keyed by content hash rendered canonically refusal of another revision"
       ],
-      "selected": "crates/automata-knowledge/src/absorb_index.rs:10",
+      "selected": "crates/replen-knowledge/src/absorb_index.rs:10",
       "success": true,
       "task": "doc-absorb-index",
       "tokens": 2036,
@@ -578,10 +578,10 @@
       "arm": "knowledge",
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "query": ["reciprocal rank fusion of notes decisions labels symbols graph and code signals"],
-      "selected": "crates/automata-knowledge/src/context.rs:126-126:RANK_CONSTANT",
+      "selected": "crates/replen-knowledge/src/context.rs:126-126:RANK_CONSTANT",
       "success": false,
       "task": "doc-context-fusion",
       "tokens": 1594,
@@ -591,10 +591,10 @@
       "arm": "naive_db",
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "query": ["reciprocal rank fusion of notes decisions labels symbols graph and code signals"],
-      "selected": "crates/automata-knowledge/src/fusion.rs:1",
+      "selected": "crates/replen-knowledge/src/fusion.rs:1",
       "success": true,
       "task": "doc-context-fusion",
       "tokens": 1836,
@@ -604,10 +604,10 @@
       "arm": "naive_grep",
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "query": ["reciprocal rank fusion of notes decisions labels symbols graph and code signals"],
-      "selected": "crates/automata-knowledge/src/fusion.rs:3",
+      "selected": "crates/replen-knowledge/src/fusion.rs:3",
       "success": true,
       "task": "doc-context-fusion",
       "tokens": 2767,
@@ -667,7 +667,7 @@
       "query": [
         "containment boundary Landlock permission broker sandbox extensions untrusted until reviewed"
       ],
-      "selected": "crates/automata-kernel/PROTOCOL.md:857-873:What this document does not decide",
+      "selected": "crates/replen-kernel/PROTOCOL.md:857-873:What this document does not decide",
       "success": false,
       "task": "doc-security-claims",
       "tokens": 2350,
@@ -707,10 +707,10 @@
       "arm": "knowledge",
       "category": "codename",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "query": ["Kestrel"],
-      "selected": "crates/automata-knowledge/src/fusion.rs:1-2732:fusion.rs",
+      "selected": "crates/replen-knowledge/src/fusion.rs:1-2732:fusion.rs",
       "success": true,
       "task": "code-kestrel",
       "tokens": 26002,
@@ -720,7 +720,7 @@
       "arm": "naive_db",
       "category": "codename",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "query": ["Kestrel"],
       "selected": null,
@@ -733,7 +733,7 @@
       "arm": "naive_grep",
       "category": "codename",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "query": ["Kestrel"],
       "selected": null,
@@ -746,10 +746,10 @@
       "arm": "knowledge",
       "category": "codename",
       "expected": {
-        "path": "crates/automata-cli/src/extensions.rs"
+        "path": "crates/replen-cli/src/extensions.rs"
       },
       "query": ["Marlin"],
-      "selected": "crates/automata-cli/src/extensions.rs:1-1382:extensions.rs",
+      "selected": "crates/replen-cli/src/extensions.rs:1-1382:extensions.rs",
       "success": true,
       "task": "code-marlin",
       "tokens": 12436,
@@ -759,7 +759,7 @@
       "arm": "naive_db",
       "category": "codename",
       "expected": {
-        "path": "crates/automata-cli/src/extensions.rs"
+        "path": "crates/replen-cli/src/extensions.rs"
       },
       "query": ["Marlin"],
       "selected": null,
@@ -772,7 +772,7 @@
       "arm": "naive_grep",
       "category": "codename",
       "expected": {
-        "path": "crates/automata-cli/src/extensions.rs"
+        "path": "crates/replen-cli/src/extensions.rs"
       },
       "query": ["Marlin"],
       "selected": null,
@@ -785,7 +785,7 @@
       "arm": "knowledge",
       "category": "codename",
       "expected": {
-        "path": "python/automata_runtime/policy/imports.py"
+        "path": "python/replen_runtime/policy/imports.py"
       },
       "query": ["Orchid"],
       "selected": "tests/tui/artifacts/mcp/styles/narrow-orchid-blueprint-80x24.txt:1-24:narrow-orchid-blueprint-80x24.txt",
@@ -798,10 +798,10 @@
       "arm": "naive_db",
       "category": "codename",
       "expected": {
-        "path": "python/automata_runtime/policy/imports.py"
+        "path": "python/replen_runtime/policy/imports.py"
       },
       "query": ["Orchid"],
-      "selected": "crates/automata-tui/src/style.rs:707",
+      "selected": "crates/replen-tui/src/style.rs:707",
       "success": false,
       "task": "code-orchid",
       "tokens": 2324,
@@ -811,7 +811,7 @@
       "arm": "naive_grep",
       "category": "codename",
       "expected": {
-        "path": "python/automata_runtime/policy/imports.py"
+        "path": "python/replen_runtime/policy/imports.py"
       },
       "query": ["Orchid"],
       "selected": "TUI_AST_COLOUR_TODO.md:9",
@@ -863,7 +863,7 @@
       "arm": "knowledge",
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-repl-tools"
+        "path_prefix": "crates/replen-repl-tools"
       },
       "query": ["which crate owns extension tool manifest validation"],
       "selected": "python/tests/test_session_workspace.py",
@@ -876,10 +876,10 @@
       "arm": "naive_db",
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-repl-tools"
+        "path_prefix": "crates/replen-repl-tools"
       },
       "query": ["which crate owns extension tool manifest validation"],
-      "selected": "crates/automata-repl-tools/src/lib.rs",
+      "selected": "crates/replen-repl-tools/src/lib.rs",
       "success": true,
       "task": "ori-repl-tools",
       "tokens": 539,
@@ -889,10 +889,10 @@
       "arm": "naive_grep",
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-repl-tools"
+        "path_prefix": "crates/replen-repl-tools"
       },
       "query": ["which crate owns extension tool manifest validation"],
-      "selected": "crates/automata-cli/src/capability.rs",
+      "selected": "crates/replen-cli/src/capability.rs",
       "success": true,
       "task": "ori-repl-tools",
       "tokens": 1139,
@@ -902,10 +902,10 @@
       "arm": "knowledge",
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-graph"
+        "path_prefix": "crates/replen-graph"
       },
       "query": ["where is the graph query crate"],
-      "selected": "crates/automata-graph/src/queries.rs",
+      "selected": "crates/replen-graph/src/queries.rs",
       "success": true,
       "task": "ori-graph",
       "tokens": 1125,
@@ -915,10 +915,10 @@
       "arm": "naive_db",
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-graph"
+        "path_prefix": "crates/replen-graph"
       },
       "query": ["where is the graph query crate"],
-      "selected": "crates/automata-knowledge/src/absorb_tools.rs",
+      "selected": "crates/replen-knowledge/src/absorb_tools.rs",
       "success": true,
       "task": "ori-graph",
       "tokens": 490,
@@ -928,10 +928,10 @@
       "arm": "naive_grep",
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-graph"
+        "path_prefix": "crates/replen-graph"
       },
       "query": ["where is the graph query crate"],
-      "selected": "crates/automata-graph/src/map.rs",
+      "selected": "crates/replen-graph/src/map.rs",
       "success": true,
       "task": "ori-graph",
       "tokens": 1178,
@@ -941,10 +941,10 @@
       "arm": "knowledge",
       "category": "orientation",
       "expected": {
-        "path_prefix": "python/automata_runtime/policy"
+        "path_prefix": "python/replen_runtime/policy"
       },
       "query": ["where are Python runtime policy checks"],
-      "selected": "python/automata_runtime/policy/imports.py",
+      "selected": "python/replen_runtime/policy/imports.py",
       "success": true,
       "task": "ori-policy",
       "tokens": 1257,
@@ -954,7 +954,7 @@
       "arm": "naive_db",
       "category": "orientation",
       "expected": {
-        "path_prefix": "python/automata_runtime/policy"
+        "path_prefix": "python/replen_runtime/policy"
       },
       "query": ["where are Python runtime policy checks"],
       "selected": "python/tests/conftest.py",
@@ -967,7 +967,7 @@
       "arm": "naive_grep",
       "category": "orientation",
       "expected": {
-        "path_prefix": "python/automata_runtime/policy"
+        "path_prefix": "python/replen_runtime/policy"
       },
       "query": ["where are Python runtime policy checks"],
       "selected": "HARNESS_INSTRUCTIONS_TODO.md",
@@ -981,10 +981,10 @@
       "category": "identifier",
       "expected": {
         "name": "load_manifest",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["load_manifest"],
-      "selected": "crates/automata-repl-tools/src/lib.rs:1006-1019:load_manifest",
+      "selected": "crates/replen-repl-tools/src/lib.rs:1006-1019:load_manifest",
       "success": true,
       "task": "id-load-manifest",
       "tokens": 1277,
@@ -995,10 +995,10 @@
       "category": "identifier",
       "expected": {
         "name": "load_manifest",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["load_manifest"],
-      "selected": "crates/automata-addons/src/registry.rs:1202",
+      "selected": "crates/replen-addons/src/registry.rs:1202",
       "success": false,
       "task": "id-load-manifest",
       "tokens": 2607,
@@ -1009,10 +1009,10 @@
       "category": "identifier",
       "expected": {
         "name": "load_manifest",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "query": ["load_manifest"],
-      "selected": "crates/automata-addons/src/registry.rs:251",
+      "selected": "crates/replen-addons/src/registry.rs:251",
       "success": false,
       "task": "id-load-manifest",
       "tokens": 3193,
@@ -1023,10 +1023,10 @@
       "category": "identifier",
       "expected": {
         "name": "CorpusIndex",
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "query": ["CorpusIndex"],
-      "selected": "crates/automata-knowledge/src/absorb_index.rs:237-596:CorpusIndex",
+      "selected": "crates/replen-knowledge/src/absorb_index.rs:237-596:CorpusIndex",
       "success": true,
       "task": "id-corpus-index",
       "tokens": 4849,
@@ -1037,10 +1037,10 @@
       "category": "identifier",
       "expected": {
         "name": "CorpusIndex",
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "query": ["CorpusIndex"],
-      "selected": "crates/automata-knowledge/src/absorb_retrieve.rs:363",
+      "selected": "crates/replen-knowledge/src/absorb_retrieve.rs:363",
       "success": false,
       "task": "id-corpus-index",
       "tokens": 2657,
@@ -1051,10 +1051,10 @@
       "category": "identifier",
       "expected": {
         "name": "CorpusIndex",
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "query": ["CorpusIndex"],
-      "selected": "crates/automata-knowledge/src/absorb_graph.rs:64",
+      "selected": "crates/replen-knowledge/src/absorb_graph.rs:64",
       "success": false,
       "task": "id-corpus-index",
       "tokens": 3861,
@@ -1144,7 +1144,7 @@
       "category": "symbol",
       "expected": {
         "name": "parse_file",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "id": "sym-parse-file",
       "query": ["read a tool package manifest file into its validated package representation"]
@@ -1153,7 +1153,7 @@
       "category": "symbol",
       "expected": {
         "name": "retrieve",
-        "path": "crates/automata-knowledge/src/absorb_retrieve.rs"
+        "path": "crates/replen-knowledge/src/absorb_retrieve.rs"
       },
       "id": "sym-retrieve",
       "query": ["answer a corpus query using the recorded revision and token budget"]
@@ -1162,7 +1162,7 @@
       "category": "symbol",
       "expected": {
         "name": "call",
-        "path": "python/automata_runtime/ai/_bridge.py"
+        "path": "python/replen_runtime/ai/_bridge.py"
       },
       "id": "sym-bridge-call",
       "query": ["send one capability call frame and return the host answer"]
@@ -1171,7 +1171,7 @@
       "category": "symbol",
       "expected": {
         "name": "wrap",
-        "path": "python/automata_runtime/ai/repl_mcp.py"
+        "path": "python/replen_runtime/ai/repl_mcp.py"
       },
       "id": "sym-repl-mcp-wrap",
       "query": ["wrap MCP list and call verbs into per server namespaces"]
@@ -1180,7 +1180,7 @@
       "category": "symbol",
       "expected": {
         "name": "parse_grant",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "id": "sym-parse-grant",
       "query": ["parse a filesystem access grant declaration from a manifest"]
@@ -1189,7 +1189,7 @@
       "category": "symbol",
       "expected": {
         "name": "reader",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "id": "sym-reader",
       "query": ["open a graph reader over a workspace root"]
@@ -1198,7 +1198,7 @@
       "category": "symbol",
       "expected": {
         "name": "impact",
-        "path": "crates/automata-graph/src/queries.rs"
+        "path": "crates/replen-graph/src/queries.rs"
       },
       "id": "sym-impact",
       "query": ["compute the reverse closure of a node with a depth bound"]
@@ -1207,7 +1207,7 @@
       "category": "symbol",
       "expected": {
         "name": "validate_slug",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "id": "sym-validate-slug",
       "query": ["validate a package slug is lowercase kebab case"]
@@ -1215,7 +1215,7 @@
     {
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "id": "doc-absorb-index",
       "query": [
@@ -1225,7 +1225,7 @@
     {
       "category": "doc",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "id": "doc-context-fusion",
       "query": ["reciprocal rank fusion of notes decisions labels symbols graph and code signals"]
@@ -1253,7 +1253,7 @@
     {
       "category": "codename",
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "id": "code-kestrel",
       "query": ["Kestrel"]
@@ -1261,7 +1261,7 @@
     {
       "category": "codename",
       "expected": {
-        "path": "crates/automata-cli/src/extensions.rs"
+        "path": "crates/replen-cli/src/extensions.rs"
       },
       "id": "code-marlin",
       "query": ["Marlin"]
@@ -1269,7 +1269,7 @@
     {
       "category": "codename",
       "expected": {
-        "path": "python/automata_runtime/policy/imports.py"
+        "path": "python/replen_runtime/policy/imports.py"
       },
       "id": "code-orchid",
       "query": ["Orchid"]
@@ -1285,7 +1285,7 @@
     {
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-repl-tools"
+        "path_prefix": "crates/replen-repl-tools"
       },
       "id": "ori-repl-tools",
       "query": ["which crate owns extension tool manifest validation"]
@@ -1293,7 +1293,7 @@
     {
       "category": "orientation",
       "expected": {
-        "path_prefix": "crates/automata-graph"
+        "path_prefix": "crates/replen-graph"
       },
       "id": "ori-graph",
       "query": ["where is the graph query crate"]
@@ -1301,7 +1301,7 @@
     {
       "category": "orientation",
       "expected": {
-        "path_prefix": "python/automata_runtime/policy"
+        "path_prefix": "python/replen_runtime/policy"
       },
       "id": "ori-policy",
       "query": ["where are Python runtime policy checks"]
@@ -1310,7 +1310,7 @@
       "category": "identifier",
       "expected": {
         "name": "load_manifest",
-        "path": "crates/automata-repl-tools/src/lib.rs"
+        "path": "crates/replen-repl-tools/src/lib.rs"
       },
       "id": "id-load-manifest",
       "query": ["load_manifest"]
@@ -1319,7 +1319,7 @@
       "category": "identifier",
       "expected": {
         "name": "CorpusIndex",
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "id": "id-corpus-index",
       "query": ["CorpusIndex"]

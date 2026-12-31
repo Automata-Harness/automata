@@ -26,11 +26,11 @@ assert manifest["permissions"]["subprocess"] is False
 
 sys.path.insert(0, str(manifest_path.parent))
 rust_echo = importlib.import_module("rust_echo")
-assert rust_echo.echo("automata") == "echo:automata"
+assert rust_echo.echo("replen") == "echo:replen"
 assert rust_echo.add(20, 22) == 42
 sig = inspect.signature(rust_echo.echo)
 assert list(sig.parameters) == ["text"]
 assert sig.parameters["text"].annotation in (str, "str")
 assert sig.return_annotation in (str, "str")
-assert hasattr(importlib.import_module("automata_native"), "echo")
+assert hasattr(importlib.import_module("replen_native"), "echo")
 print("python-repl-module: Rust extension behind typed Python API verified")

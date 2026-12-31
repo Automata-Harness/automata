@@ -40,7 +40,7 @@ snippet that compiles cleanly is a violation, and so is one that fails without
 any diagnostic code at all: neither can satisfy a claim.
 
 Membership rather than "the first error" is deliberate. A snippet may emit more
-than one diagnostic - `crates/automata-errors/src/report.rs` emits `E0277` and `E0308`
+than one diagnostic - `crates/replen-errors/src/report.rs` emits `E0277` and `E0308`
 together - and the fence's claim is about the property it demonstrates, not about
 the order rustc happens to print in.
 
@@ -58,7 +58,7 @@ no test ever runs.
 0 clean, 1 a violation, 2 could not run (no `crates/` directory, no `rustc`,
 `cargo` absent or the workspace does not check, a toolchain mismatch).
 
-`--self-test` builds fixtures under `AUTOMATA_TEST_TMPDIR` (or `/tmp/opencode`) and
+`--self-test` builds fixtures under `REPLEN_TEST_TMPDIR` (or `/tmp/opencode`) and
 drives the checker against them. Each case is a guard: the right code passes and
 the wrong one reds; an unannotated fence, a malformed claim, a claim with a tail,
 a snippet that compiles and one that fails without a code each red; a claim found
@@ -235,7 +235,7 @@ def named_crates(source: str, toolchain: Toolchain) -> dict[str, str]:
     Since edition 2018 a crate found through `-L dependency` resolves as a
     *transitive* dependency but is not in the snippet's extern prelude, so a
     snippet that names a registry crate directly - `serde_json::json!` in
-    `crates/automata-roles/src/schema.rs` - needs that crate passed as `--extern`.
+    `crates/replen-roles/src/schema.rs` - needs that crate passed as `--extern`.
     Every crate of the build cannot be passed: `--extern hashbrown=...` collides
     with the sysroot copy std was compiled against and fails with E0460.
 
@@ -431,10 +431,9 @@ def library_artifacts(
 
 
 def scratch_root() -> Path:
-    """Return the approved scratch parent: `AUTOMATA_TEST_TMPDIR`, else the temp dir."""
+    """Return the approved scratch parent: `REPLEN_TEST_TMPDIR`, else the temp dir."""
     parent = Path(
-        os.environ.get("AUTOMATA_TEST_TMPDIR")
-        or Path(tempfile.gettempdir()) / "opencode"
+        os.environ.get("REPLEN_TEST_TMPDIR") or Path(tempfile.gettempdir()) / "opencode"
     )
     parent.mkdir(parents=True, exist_ok=True)
     return parent
@@ -485,7 +484,7 @@ def write_fixture(root: Path, info: str, body: list[str], indent: int = 0) -> No
     """Write a one-fence fixture crate under `root`.
 
     `indent` puts the fence and its body inside a markdown list item, which is
-    the shape `crates/automata-roles/src/schema.rs` uses and the one where a reader's
+    the shape `crates/replen-roles/src/schema.rs` uses and the one where a reader's
     indentation and the compiler's differ if the fence's indent is not stripped.
     """
     path = root / "crates" / "fixture" / "src" / "lib.rs"

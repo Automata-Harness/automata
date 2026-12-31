@@ -47,7 +47,7 @@ closed capability catalog.
 
 ## Consent and lifecycle audit
 
-1. Run <code>automata plugins preview</code> (or the Web/TUI/GUI preview
+1. Run <code>replen plugins preview</code> (or the Web/TUI/GUI preview
    action) and review the package identity, from/to version, signed digest,
    manifest name and declared capabilities before consenting.
 2. Install/update/disable/enable/rollback apply atomically and preserve operator

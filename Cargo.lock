@@ -9,165 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
-name = "automata-bench"
-version = "0.1.0"
-dependencies = [
- "automata-budget",
- "automata-core",
- "automata-events",
- "automata-store",
- "automata-telemetry",
- "automata-testkit",
- "serde",
- "serde_json",
- "thiserror",
- "toml",
-]
-
-[[package]]
-name = "automata-budget"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-errors",
- "serde",
-]
-
-[[package]]
-name = "automata-config"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-errors",
- "automata-permissions",
- "blake3",
- "notify",
- "notify-debouncer-full",
- "serde",
- "serde_json",
- "toml",
- "toml_edit",
-]
-
-[[package]]
-name = "automata-coord"
-version = "0.1.0"
-dependencies = [
- "automata-core",
- "automata-errors",
- "automata-graph",
- "automata-plan",
- "automata-scheduler",
- "automata-testkit",
-]
-
-[[package]]
-name = "automata-core"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "automata-errors"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "automata-events"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "serde",
-]
-
-[[package]]
-name = "automata-graph"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-errors",
- "automata-plan",
- "rusqlite",
- "serde",
-]
-
-[[package]]
-name = "automata-permissions"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-errors",
- "serde",
-]
-
-[[package]]
-name = "automata-plan"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-errors",
- "serde",
- "toml",
-]
-
-[[package]]
-name = "automata-scheduler"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-budget",
- "automata-core",
- "automata-graph",
- "automata-plan",
-]
-
-[[package]]
-name = "automata-store"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-errors",
- "automata-events",
- "rusqlite",
- "serde",
-]
-
-[[package]]
-name = "automata-telemetry"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-core",
- "automata-events",
-]
-
-[[package]]
-name = "automata-testkit"
-version = "0.1.0"
-source = "git+https://github.com/Automata-Harness/automata-base.git?rev=060ea82f1ae390e6e37e0f284416deec69cff6cb#060ea82f1ae390e6e37e0f284416deec69cff6cb"
-dependencies = [
- "automata-config",
- "automata-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -459,6 +300,165 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
+]
+
+[[package]]
+name = "replen-bench"
+version = "0.1.0"
+dependencies = [
+ "replen-budget",
+ "replen-core",
+ "replen-events",
+ "replen-store",
+ "replen-telemetry",
+ "replen-testkit",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "toml",
+]
+
+[[package]]
+name = "replen-budget"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "replen-errors",
+ "serde",
+]
+
+[[package]]
+name = "replen-config"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "blake3",
+ "notify",
+ "notify-debouncer-full",
+ "replen-core",
+ "replen-errors",
+ "replen-permissions",
+ "serde",
+ "serde_json",
+ "toml",
+ "toml_edit",
+]
+
+[[package]]
+name = "replen-coord"
+version = "0.1.0"
+dependencies = [
+ "replen-core",
+ "replen-errors",
+ "replen-graph",
+ "replen-plan",
+ "replen-scheduler",
+ "replen-testkit",
+]
+
+[[package]]
+name = "replen-core"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "replen-errors"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "replen-events"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "serde",
+]
+
+[[package]]
+name = "replen-graph"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "replen-errors",
+ "replen-plan",
+ "rusqlite",
+ "serde",
+]
+
+[[package]]
+name = "replen-permissions"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "replen-errors",
+ "serde",
+]
+
+[[package]]
+name = "replen-plan"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "replen-errors",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "replen-scheduler"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-budget",
+ "replen-core",
+ "replen-graph",
+ "replen-plan",
+]
+
+[[package]]
+name = "replen-store"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "replen-errors",
+ "replen-events",
+ "rusqlite",
+ "serde",
+]
+
+[[package]]
+name = "replen-telemetry"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-core",
+ "replen-events",
+]
+
+[[package]]
+name = "replen-testkit"
+version = "0.1.0"
+source = "git+https://github.com/Automata-Harness/replen-base.git?rev=82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be#82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be"
+dependencies = [
+ "replen-config",
+ "replen-core",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

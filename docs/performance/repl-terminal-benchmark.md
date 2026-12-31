@@ -4,7 +4,7 @@ Date: 2026-12-25. Status: implemented and verified by T-20.
 
 ## Preregistered protocol and rubric
 
-Frozen protocol: benchmarks/repl-terminals/protocol.json (schema automata.repl-terminals-benchmark.protocol/1, status frozen, frozen_baseline_revision 063597a6e84252713fdad50df6888a319eb92dd0).
+Frozen protocol: benchmarks/repl-terminals/protocol.json (schema replen.repl-terminals-benchmark.protocol/1, status frozen, frozen_baseline_revision 063597a6e84252713fdad50df6888a319eb92dd0).
 Task fixtures: benchmarks/repl-terminals/tasks.json (7 tasks: bug fix with tests, knowledge query, direct fs edit+diff, multi-terminal parallel analysis, long run with notification, compaction/resume continuity, shell-forbidden recovery).
 Mode: offline deterministic reference executor (provider/model reference-script, temperature 0, max_tokens 4096, no network/model call). Live provider runs require operator credentials and explicit provider/model naming; no credentials are available in pre-production.
 Rubric: task acceptance check, model turns/actions, tool/cell calls, failed/refused calls, reference estimated tokens (ceil(chars/4) over system prompt, assistant action text and bounded observations), reference cost micro-credits (input 500000 / output 1500000 per million), wall time, plus notification delivery, semantic diff events, compaction retention and journal records. Repetitions: 3 per task/arm (63 runs).
@@ -12,7 +12,7 @@ Rubric: task acceptance check, model turns/actions, tool/cell calls, failed/refu
 Reproduce:
 
 ```sh
-PYTHONPATH=python uv run --frozen python -m automata_runtime.terminal_benchmark \
+PYTHONPATH=python uv run --frozen python -m replen_runtime.terminal_benchmark \
   --output report.json --check-baseline benchmarks/repl-terminals/baseline.json
 ```
 

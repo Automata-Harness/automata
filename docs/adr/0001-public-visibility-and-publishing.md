@@ -8,7 +8,7 @@
 
 ## Context
 
-Automata is a 13-repository workspace: one umbrella, one Rust engine/facade
+Replen is a 13-repository workspace: one umbrella, one Rust engine/facade
 repository, four client/daemon repositories, a Go plugin SDK with three
 plugins, and four Python REPL-Tools. Until this decision every repository was
 private, every workflow was disabled, commits landed directly on `main`, and
@@ -31,12 +31,12 @@ target state.
 
 1. All 13 component and umbrella repositories become public in one coordinated
    wave. The GUI, Web and daemon source becomes public; their crates are not
-   published. `automata-staging` stays private (or is removed) and is not part
+   published. `replen-staging` stays private (or is removed) and is not part
    of the public set.
-2. Publish 68 crates to crates.io: the 65 `automata-base` crates plus
-   `automata-cli`, `automata-tui` and `automata-tui-mcp`. Do not publish
-   `automata-daemon`, `automata-web`, `automata-ui-web`, `automata-gui`,
-   `automata-bench`, `automata-coord`, examples or test guests.
+2. Publish 68 crates to crates.io: the 65 `replen-base` crates plus
+   `replen-cli`, `replen-tui` and `replen-tui-mcp`. Do not publish
+   `replen-daemon`, `replen-web`, `replen-ui-web`, `replen-gui`,
+   `replen-bench`, `replen-coord`, examples or test guests.
 3. The public flip is gated by the strict Rust/Clippy work. No repository
    becomes public before the strict gate is green. The owner may revise the
    scope after the baseline measurement, but the default is zero suppressions.
@@ -80,7 +80,7 @@ Negative:
 
 Neutral:
 
-- `automata-staging` remains private and is excluded from public rulesets.
+- `replen-staging` remains private and is excluded from public rulesets.
 - The umbrella keeps pinned gitlinks and `versions.toml`; crates.io versions
   are an additional distribution channel, not a replacement for the pinned
   cross-repository build.
@@ -102,8 +102,8 @@ Neutral:
 
 - Whether the zero-suppression Rust policy also removes the `clippy.toml` test
   allowances; see the Rust-strict ADR and the baseline measurement.
-- Whether `automata-staging` is deleted or kept private.
-- Whether `automata-bench` and `automata-coord` should be published later;
+- Whether `replen-staging` is deleted or kept private.
+- Whether `replen-bench` and `replen-coord` should be published later;
   this ADR excludes them.
 
 ## References

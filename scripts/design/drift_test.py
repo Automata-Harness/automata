@@ -37,7 +37,7 @@ sort, and removing that branch puts 10 before 3. Two more pin the disclosure:
 capacity used as a width - counts nothing, so the docstring's stated miss is a
 case and not a claim.
 
-The fixture root follows the harness's scratch helper: `AUTOMATA_TEST_TMPDIR` when it
+The fixture root follows the harness's scratch helper: `REPLEN_TEST_TMPDIR` when it
 is set (and it must exist), `/tmp/opencode` otherwise, never the checkout and
 never the process temporary directory. Each case gets its own `mkdtemp` under
 that root, and every fixture is removed; a cleanup that cannot remove its
@@ -63,7 +63,7 @@ if TYPE_CHECKING:
 
 HERE = Path(__file__).resolve().parent
 DRIFT = HERE / "drift.py"
-SCRATCH_NAME = "automata-drift-test"
+SCRATCH_NAME = "replen-drift-test"
 
 CASES: list[tuple[str, Callable[[Path], None]]] = []
 
@@ -166,9 +166,9 @@ pub fn gaps(width: u16) {
 GROWN = '    let extra = "#123456";\n'
 
 ADDED_DIFF = (
-    "diff --git a/crates/automata-tui/src/pane.rs b/crates/automata-tui/src/pane.rs\n"
-    "--- a/crates/automata-tui/src/pane.rs\n"
-    "+++ b/crates/automata-tui/src/pane.rs\n"
+    "diff --git a/crates/replen-tui/src/pane.rs b/crates/replen-tui/src/pane.rs\n"
+    "--- a/crates/replen-tui/src/pane.rs\n"
+    "+++ b/crates/replen-tui/src/pane.rs\n"
     "@@ -0,0 +10,4 @@\n"
     "+    let accent = Color::Rgb(1, 2, 3);\n"
     "+    const GAP: usize = 9;\n"
@@ -213,13 +213,13 @@ def case(name: str) -> Callable[[Callable[[Path], None]], Callable[[Path], None]
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -537,8 +537,8 @@ def _(root: Path) -> None:
 def _(root: Path) -> None:
     diff = root / "change.diff"
     diff.write_text(
-        "--- a/crates/automata-tui/src/pane.rs\n"
-        "+++ b/crates/automata-tui/src/pane.rs\n"
+        "--- a/crates/replen-tui/src/pane.rs\n"
+        "+++ b/crates/replen-tui/src/pane.rs\n"
         "@@ -0,0 +4,3 @@\n"
         "+    let top = area.height.saturating_add(9);\n"
         "+    let inset = area.y + 13;\n"

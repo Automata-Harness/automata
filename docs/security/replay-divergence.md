@@ -4,7 +4,7 @@ Date: 2026-12-25. Status: implemented and verified by T-17.
 
 ## Diagnostic tooling
 
-`automata_runtime.replay_diagnostics` compares recorded journal outcomes with
+`replen_runtime.replay_diagnostics` compares recorded journal outcomes with
 a live re-execution or fork report:
 
 - `diff_values` produces deterministic recursive JSON differences.
@@ -13,9 +13,9 @@ a live re-execution or fork report:
   result diff, transcript diff and artifact comparison.
 - `diagnose_report` maps report actions back to recorded journal outcomes and
   reports missing actions, tool/sequence/run-id mismatches and hash/value
-  differences under `automata.terminal-replay-diagnostics.v1`.
+  differences under `replen.terminal-replay-diagnostics.v1`.
 - CLI:
-  `python -m automata_runtime.replay_diagnostics --journal <journal.json>
+  `python -m replen_runtime.replay_diagnostics --journal <journal.json>
 --replay <report.json> [--fail-on-divergence]`.
 
 Live re-execution divergence entries include the same structured diagnostics
@@ -38,7 +38,7 @@ host even after a daemon reload.
 Every intent, outcome and artifact records a `generations` map with five
 components: `config`, `provider`, `plugin`, `tool` and `environment`,
 each with an `id` and SHA-256 `hash`. Config/provider hashes come from the
-workspace `.automata` files, plugin/tool hashes from package descriptors and
+workspace `.replen` files, plugin/tool hashes from package descriptors and
 canonical tool names, and the environment hash from the process environment.
 
 - Live re-execution restores the recorded workspace snapshot first, so

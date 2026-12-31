@@ -26,7 +26,7 @@ class ChaosFuzzUnitTests(unittest.TestCase):
                 [
                     sys.executable,
                     str(ROOT / "scripts/faults/chaos_fuzz.py"),
-                    "--automata",
+                    "--replen",
                     str(Path(temp) / "missing"),
                     "--daemon",
                     str(Path(temp) / "missing-daemon"),

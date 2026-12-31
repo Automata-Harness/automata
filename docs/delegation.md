@@ -1,9 +1,9 @@
 # Subagent delegation, cross-session messaging and workflows
 
-Delegation management is available through `automata delegate ...`, the web
+Delegation management is available through `replen delegate ...`, the web
 actions listed below and the shared `subagents`/`delegation` snapshot fields
 consumed by the TUI, Web and GUI subagent panels. State lives under
-`<workspace>/.automata/state/delegation/` (mode `0700`/`0600`) with isolated
+`<workspace>/.replen/state/delegation/` (mode `0700`/`0600`) with isolated
 per-run scratch/context directories.
 
 ## Orchestration contract
@@ -25,14 +25,14 @@ A child run is an isolated worker with:
   `PASSWORD`, `CREDENTIAL`, `AUTH`, `COOKIE`) are refused. Parent context and
   secrets are never copied into the child.
 - **Bounded summaries and traces.** The worker writes its result to
-  `$AUTOMATA_SUBAGENT_SUMMARY`; the daemon bounds and redacts it (4000 chars,
+  `$REPLEN_SUBAGENT_SUMMARY`; the daemon bounds and redacts it (4000 chars,
   pattern-redacted) before exposing `finding`/`summary`. A deterministic JSONL
   trace records `spawned`, `started`, `completed`/`failed`/`cancelled` with
   monotonically increasing sequence numbers.
 - **Budget/time/depth/child caps.** Persisted limits bound concurrent workers,
   max depth, max children per parent, total active token reservations,
   per-run tokens and wall time. A worker writes usage to
-  `$AUTOMATA_SUBAGENT_TOKENS`; exceeding the token cap or time cap kills the
+  `$REPLEN_SUBAGENT_TOKENS`; exceeding the token cap or time cap kills the
   process group and fails the run (`budget_exceeded`/`time_cap_exceeded`).
   Exceeding total active reservation is refused with `budget_exceeded`.
 - **Cancellation and failure propagation.** `cancel` signals the process
@@ -95,20 +95,20 @@ artifact = "artifact.txt"
 ## CLI, web actions and UI
 
 ```sh
-automata delegate limits --max-concurrent 2 --max-depth 2 --budget-total 20000
-automata delegate start --task "review parser" --role reviewer \
-  --parent-session sess_demo -- /bin/sh -c 'printf "ok" > "$AUTOMATA_SUBAGENT_SUMMARY"'
-automata delegate list
-automata delegate status --id <run-id>
-automata delegate trace --id <run-id>
-automata delegate cancel --id <run-id>
-automata delegate message-policy --allow-cross-session true \
+replen delegate limits --max-concurrent 2 --max-depth 2 --budget-total 20000
+replen delegate start --task "review parser" --role reviewer \
+  --parent-session sess_demo -- /bin/sh -c 'printf "ok" > "$REPLEN_SUBAGENT_SUMMARY"'
+replen delegate list
+replen delegate status --id <run-id>
+replen delegate trace --id <run-id>
+replen delegate cancel --id <run-id>
+replen delegate message-policy --allow-cross-session true \
   --allowed-sessions sess_a,sess_b --max-messages 5 --max-body 200
-automata delegate message-send --from sess_a --to sess_b --body "review this"
-automata delegate message-inbox --session sess_b
-automata delegate message-audit --limit 20
-automata delegate workflow-run --file workflow.toml
-automata delegate workflow-status --id <workflow-run-id>
+replen delegate message-send --from sess_a --to sess_b --body "review this"
+replen delegate message-inbox --session sess_b
+replen delegate message-audit --limit 20
+replen delegate workflow-run --file workflow.toml
+replen delegate workflow-status --id <workflow-run-id>
 ```
 
 Web actions: `delegation_limits`, `delegation_start`, `delegation_list`,
@@ -126,7 +126,7 @@ parent session tabs.
 
 Cells can also delegate inside a session through the `ai.agents` capability
 namespace. `agents.spawn(task, role='implementer', model=None)` starts a headless
-`automata run` child with its own child session id, defaults to the parent
+`replen run` child with its own child session id, defaults to the parent
 provider/model, grants the implementer workspace-write execution and the
 reviewer, researcher and plan roles read-only execution, and returns
 `{id, session, role, model, state}` immediately. `agents.wait(id, timeout_ms)`

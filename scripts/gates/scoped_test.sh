@@ -12,8 +12,8 @@
 #     the gate, and the consumer's own test must be the thing that reds. The
 #     pre-change selection - `cargo test -p <changed crate>` - is run on the
 #     same fixture and must stay green, so the case cannot pass for the wrong
-#     reason. That is the F0.11 shape: `automata-secrets` changed
-#     `SecretError::Empty`, `automata-cli` never mapped it, and the merge landed a
+#     reason. That is the F0.11 shape: `replen-secrets` changed
+#     `SecretError::Empty`, `replen-cli` never mapped it, and the merge landed a
 #     red workspace because only the changed crate was tested.
 #   * the digest prints the set the step chose and states the bound, so a
 #     reader knows the closure is transitive and that a change the graph
@@ -81,7 +81,7 @@ done
 # The gate now refuses a host without cargo before its first step; this suite
 # needs the same answer for the same reason, and `require` above gives it.
 
-SCRATCH=${AUTOMATA_TEST_TMPDIR:-/tmp/opencode}/automata-scoped-test
+SCRATCH=${REPLEN_TEST_TMPDIR:-/tmp/opencode}/replen-scoped-test
 mkdir -p "$SCRATCH" || cannot_run "the fixture root $SCRATCH could not be created"
 
 CASE_ROOT=""
@@ -123,7 +123,7 @@ stub_python() {
 # under test - the selection, the cannot-run arms - are the real scripts.
 make_tree() {
     root=$1
-    mkdir -p "$root/scripts/gates" "$root/scripts/coord" "$root/.automata/todo"
+    mkdir -p "$root/scripts/gates" "$root/scripts/coord" "$root/.replen/todo"
     cp "$ROOT/scripts/gates/lib.sh" "$root/scripts/gates/"
     cp "$ROOT/scripts/gates/scoped.sh" "$root/scripts/gates/scoped.sh"
     cp "$ROOT/scripts/gates/tests.sh" "$root/scripts/gates/"
@@ -205,7 +205,7 @@ init_repo() {
     fi
     git -C "$root" add -A
     git -C "$root" commit -qm "chore: fixture"
-    git -C "$root" branch automata/dev
+    git -C "$root" branch replen/dev
 }
 
 commit_change() {

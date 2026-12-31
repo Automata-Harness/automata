@@ -6,10 +6,10 @@ GUI/web views over every registered workspace.
 
 ## Invariants
 
-- One `automatad` process owns every workspace runtime. There is one discovery
+- One `replend` process owns every workspace runtime. There is one discovery
   record, one HTTP/web surface and one socket namespace for clients.
 - A session belongs to exactly one workspace. Its durable event log stays at
-  `<workspace>/.automata/sessions/<session>/events.sqlite`.
+  `<workspace>/.replen/sessions/<session>/events.sqlite`.
 - A workspace runtime keeps its own config layers, trust gate, permission
   policy, provider/generation manager, plugin runtime, event-log root, protocol
   hub and private socket. Nothing from one workspace is evaluated under
@@ -23,10 +23,10 @@ GUI/web views over every registered workspace.
 
 ## Daemon
 
-New `WorkspaceSupervisor` in `automata-daemon`:
+New `WorkspaceSupervisor` in `replen-daemon`:
 
 - Owns `BTreeMap<PathBuf, WorkspaceHandle>` and `BTreeMap<SessionId, PathBuf>`.
-- `ensure(root)` canonicalizes the path, bootstraps `.automata`, resolves the
+- `ensure(root)` canonicalizes the path, bootstraps `.replen`, resolves the
   workspace's layers, builds its runtime, binds its private socket, loads its
   persisted sessions and indexes their ids.
 - `list(filter)` returns the union, or one workspace's sessions.
@@ -36,14 +36,14 @@ New `WorkspaceSupervisor` in `automata-daemon`:
 - On startup, loads the registry, ensures each entry, then the initial
   `--root`.
 - Refuses a session id already owned by a different workspace.
-- Marks a workspace missing when its root or `.automata` disappears; it is not
+- Marks a workspace missing when its root or `.replen` disappears; it is not
   deleted implicitly.
 
 Each workspace runtime reuses the existing single-workspace construction:
 `ensure_workspace_ready`, `Layers::discover`, `resolve`,
 `GenerationManager`, `PluginRuntime`, `SessionEventLogs`, `TurnHost`, `Hub`.
 The initial workspace keeps the `--socket` path. Additional sockets use
-`<machine state>/workspaces/<key>/run/automata.sock`.
+`<machine state>/workspaces/<key>/run/replen.sock`.
 
 The daemon starts one web server. Workspace workers run with the embedded web
 server disabled. The web server receives a `WorkspaceControl` implementation
@@ -56,7 +56,7 @@ aggregate:
 
 - `POST /api/action {"type":"workspace_ensure","workspace":"<path>"}`
   starts a workspace runtime at runtime and returns the merged snapshot.
-- `/api/tui/state` reads `X-Automata-Focus-Workspace` and filters the TUI
+- `/api/tui/state` reads `X-Replen-Focus-Workspace` and filters the TUI
   session list to that workspace.
 - `/api/state` and the web frontend read the unfiltered state and see every
   workspace.
@@ -65,7 +65,7 @@ aggregate:
 
 ## Web and UI state
 
-`automata-daemon/crates/automata-web`:
+`replen-daemon/crates/replen-web`:
 
 - `DaemonRuntime` holds one protocol client per workspace and one global
   `DaemonUi`.
@@ -75,7 +75,7 @@ aggregate:
 - Actions route by session id to the owning workspace client.
 - `new_session` uses its `workspace` field; absent means the selected
   session's workspace, else the initial workspace.
-- HTTP header `X-Automata-Focus-Workspace` filters the TUI snapshot.
+- HTTP header `X-Replen-Focus-Workspace` filters the TUI snapshot.
 - GUI/web requests omit the header and receive every session.
 - The active session remains daemon-global, so TUIs focused on the same
   workspace share the selected session; each TUI still stores its own
@@ -86,8 +86,8 @@ aggregate:
 - `:cd <path>` and a fuzzy folder picker switch the focused workspace.
 - Focus switches update the two headers, refetch state, and restore this TUI's
   last session for that workspace.
-- Per-TUI store: `<workspace>/.automata/state/tui-sessions.json`, keyed by
-  `--instance` / `AUTOMATA_TUI_INSTANCE`, else TTY, then
+- Per-TUI store: `<workspace>/.replen/state/tui-sessions.json`, keyed by
+  `--instance` / `REPLEN_TUI_INSTANCE`, else TTY, then
   `TMUX_PANE`/`WT_SESSION`/`TERM_SESSION_ID`/`KITTY_WINDOW_ID`, else
   `default`. Locked read-modify-write, atomic rename, `0600`.
 - `Ctrl+N` creates a session in the focused workspace.
@@ -113,12 +113,12 @@ aggregate:
 - A workspace is registered by the TUI, GUI/web add-folder, `--workspace`, or
   daemon startup.
 - Optional `workspace.scan_roots` walks configured roots for
-  `.automata/sessions` on startup/refresh. The daemon never scans the whole
+  `.replen/sessions` on startup/refresh. The daemon never scans the whole
   filesystem implicitly.
 
 ## Compatibility
 
-- Single-workspace `automatad serve --root` keeps working; it is a one-entry
+- Single-workspace `replend serve --root` keeps working; it is a one-entry
   supervisor.
 - Existing sessions are discovered from their workspace event logs.
 - Sessions mislabeled by the old cosmetic "new session in another workspace"

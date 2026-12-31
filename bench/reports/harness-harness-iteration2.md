@@ -97,11 +97,11 @@ Failure layers are separate: repl_cell is a failed cell from tool_call.finished 
 - **fl-101521 / naive_db**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
 - **fl-101521 / naive_grep**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
 - **fl-195869 / knowledge**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=1
-  - runner/timeout (automata run): exceeded 420s timeout
+  - runner/timeout (replen run): exceeded 420s timeout
 - **fl-195869 / naive_db**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=1
   - repl_cell/policy (repl): cell-6 error cell_error: PolicyError: permission.denied: `print` is refused in a cell: a cell's output is a typed display fact the client renders, not bytes on stdout; use `show(text)` or `show(Diff(path, hunks))`; raw `ui.` methods remain
 - **fl-195869 / naive_grep**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=1
-  - runner/timeout (automata run): exceeded 420s timeout
+  - runner/timeout (replen run): exceeded 420s timeout
 - **fl-4249 / knowledge**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
 - **fl-4249 / naive_db**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
 - **fl-4249 / naive_grep**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
@@ -118,5 +118,5 @@ Failure layers are separate: repl_cell is a failed cell from tool_call.finished 
 - **syz-nft-tunnel-get-init / naive_grep**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
 - **syz-udf-find-entry-oob / knowledge**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0
 - **syz-udf-find-entry-oob / naive_db**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=1
-  - runner/timeout (automata run): exceeded 420s timeout
+  - runner/timeout (replen run): exceeded 420s timeout
 - **syz-udf-find-entry-oob / naive_grep**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=0

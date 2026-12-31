@@ -5,41 +5,41 @@
 # still resolves without corruption.
 set -euo pipefail
 
-BIN="${AUTOMATA_BIN:-automata}"
+BIN="${REPLEN_BIN:-replen}"
 command -v "$BIN" >/dev/null 2>&1 || [ -x "$BIN" ] || {
-    echo "rollback-drill: automata binary not found: $BIN" >&2
+    echo "rollback-drill: replen binary not found: $BIN" >&2
     exit 2
 }
 
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/automata-rollback.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/replen-rollback.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 export HOME="$TMP/home"
-export AUTOMATA_HOME="$HOME/.automata"
+export REPLEN_HOME="$HOME/.replen"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.state"
 mkdir -p "$HOME"
 WS="$TMP/workspace"
-mkdir -p "$WS/.automata"
-cat >"$WS/.automata/git.toml" <<'EOF'
+mkdir -p "$WS/.replen"
+cat >"$WS/.replen/git.toml" <<'EOF'
 # legacy operator comment
 [git]
 history = "rebase"
 EOF
-cp -a "$WS/.automata" "$TMP/previous-automata"
+cp -a "$WS/.replen" "$TMP/previous-replen"
 
 "$BIN" init --root "$WS" >"$TMP/init.log"
-test -n "$(find "$WS/.automata/state/backups" -type f -print -quit)" || {
+test -n "$(find "$WS/.replen/state/backups" -type f -print -quit)" || {
     echo "rollback-drill: migration wrote no backup" >&2
     exit 1
 }
-grep -q 'history = "rebase"' "$WS/.automata/config.toml" || {
+grep -q 'history = "rebase"' "$WS/.replen/config.toml" || {
     echo "rollback-drill: migrated config lost the legacy value" >&2
     exit 1
 }
 "$BIN" config explain git.history --root "$WS" >"$TMP/explain.log"
 grep -q 'rebase' "$TMP/explain.log"
 
-printf 'schema_version = 99\n' >"$WS/.automata/config.toml"
+printf 'schema_version = 99\n' >"$WS/.replen/config.toml"
 if "$BIN" config check --root "$WS" >"$TMP/newer.log" 2>&1; then
     echo "rollback-drill: newer schema was accepted" >&2
     exit 1
@@ -50,8 +50,8 @@ grep -q 'newer than supported' "$TMP/newer.log" || {
     exit 1
 }
 
-rm -rf "$WS/.automata"
-cp -a "$TMP/previous-automata" "$WS/.automata"
+rm -rf "$WS/.replen"
+cp -a "$TMP/previous-replen" "$WS/.replen"
 "$BIN" config check --root "$WS" >"$TMP/restored.log" 2>&1
-grep -q 'history' "$WS/.automata/git.toml"
+grep -q 'history' "$WS/.replen/git.toml"
 echo "rollback-drill: migration backups, newer-schema refusal and snapshot restore verified"

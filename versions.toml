@@ -2,15 +2,15 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "automata-base", kind = "base", url = "../automata-base.git", commit = "060ea82f1ae390e6e37e0f284416deec69cff6cb", branch = "dev" }
-"components/daemon" = { repo = "automata-daemon", kind = "rust", url = "../automata-daemon.git", commit = "c3dd344106c0fdfda6c04b3811ea91847da217f2", branch = "dev" }
-"components/tui" = { repo = "automata-tui", kind = "rust", url = "../automata-tui.git", commit = "353b78280a452441980e6861bca4e88e246192ae", branch = "dev" }
-"components/gui" = { repo = "automata-gui", kind = "rust", url = "../automata-gui.git", commit = "1348c4e83392812b10aa1ae52a2efc149e4efcc3", branch = "dev" }
-"plugins/sdk" = { repo = "automata-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "2fd9b8f1dfcce92765806f43512e2ba9c1d35cd4", branch = "dev" }
-"plugins/goal" = { repo = "automata-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "ae9d48c3ddf4a917a3029efbc409b9894a495cc5", branch = "dev" }
-"plugins/todo" = { repo = "automata-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "36081f9e6dacb9c703dca420b4569301f8f0d262", branch = "dev" }
-"plugins/ui-panels" = { repo = "automata-plugin-ui-panels", kind = "go", url = "../automata-plugin-ui-panels.git", commit = "ae1c019247aaab2bdd1af970e51cc822d3bfa0fb", branch = "dev" }
-"repl-tools/git" = { repo = "automata-repl-tool-git", kind = "python", url = "../automata-repl-tool-git.git", commit = "791f723b8749c1cf80fca5d9c71c53539f2eb6b9", branch = "dev" }
-"repl-tools/knowledge" = { repo = "automata-repl-tool-knowledge", kind = "python", url = "../automata-repl-tool-knowledge.git", commit = "baa05680b4b0616a544ad893e2e85ab773aa4344", branch = "dev" }
-"repl-tools/todo" = { repo = "automata-repl-tool-todo", kind = "python", url = "../automata-repl-tool-todo.git", commit = "c3460e3314ffe2d169b60931fc5cd27ecbf6d137", branch = "dev" }
-"repl-tools/workspace" = { repo = "automata-repl-tool-workspace", kind = "python", url = "../automata-repl-tool-workspace.git", commit = "16a360d4e5e7602358d319a1fd4d4b633d218792", branch = "dev" }
+"components/base" = { repo = "replen-base", kind = "base", url = "../automata-base.git", commit = "82dbef0bde16a53d0f91a6a7f5fa8b98605fb4be", branch = "dev" }
+"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../automata-daemon.git", commit = "5ef2bb1c99357157f0f9e80b271532051e39128c", branch = "dev" }
+"components/tui" = { repo = "replen-tui", kind = "rust", url = "../automata-tui.git", commit = "a295c23709176b1fde00edcd873fddd47e927883", branch = "dev" }
+"components/gui" = { repo = "replen-gui", kind = "rust", url = "../automata-gui.git", commit = "55b57301f693ca103bc777b0dbe01ac8249466c8", branch = "dev" }
+"plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../automata-plugin-sdk.git", commit = "9bf4e6258127a54da69ed88d6788a090ba8cadfa", branch = "dev" }
+"plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../automata-plugin-goal.git", commit = "c5e016b22df6c80a330b5e3d023a1aeb8f954801", branch = "dev" }
+"plugins/todo" = { repo = "replen-plugin-todo", kind = "go", url = "../automata-plugin-todo.git", commit = "0dc5717ef90122b883698413219790787c416212", branch = "dev" }
+"plugins/ui-panels" = { repo = "replen-plugin-ui-panels", kind = "go", url = "../automata-plugin-ui-panels.git", commit = "e6db2cc84bcb46351b498223b6e8d4aaf1bf0bc9", branch = "dev" }
+"repl-tools/git" = { repo = "replen-tool-git", kind = "python", url = "../automata-repl-tool-git.git", commit = "ec4d0f15564be97642060fd4dc08be4bfdef4849", branch = "dev" }
+"repl-tools/knowledge" = { repo = "replen-tool-knowledge", kind = "python", url = "../automata-repl-tool-knowledge.git", commit = "d80e7fb893b7c7b4e6b3b67ac13e0d188773a654", branch = "dev" }
+"repl-tools/todo" = { repo = "replen-tool-todo", kind = "python", url = "../automata-repl-tool-todo.git", commit = "025790e71304abf9aea484261a26496302905620", branch = "dev" }
+"repl-tools/workspace" = { repo = "replen-tool-workspace", kind = "python", url = "../automata-repl-tool-workspace.git", commit = "6f03a764a1dd2fffeb2e24e7337d2f22a3a06dd6", branch = "dev" }

@@ -7,8 +7,8 @@ removed it left four and a half thousand directories behind, and the session
 died with `EDQUOT` on an unrelated write. Nothing reported it, because nothing
 was told.
 
-The rule that fixes it is `automata_testkit::tempdir`: one function resolves the
-fixture root - `AUTOMATA_TEST_TMPDIR`, or the host's temporary directory joined with
+The rule that fixes it is `replen_testkit::tempdir`: one function resolves the
+fixture root - `REPLEN_TEST_TMPDIR`, or the host's temporary directory joined with
 `opencode` - and every crate uses it. The rule was written down before the leak
 and it did not hold, because a document is not a checker. This is the checker.
 
@@ -22,7 +22,7 @@ Three assertions, and each can fail:
 2. that one use joins a subdirectory onto it. A helper that returned the
    temporary directory itself would satisfy the count and defeat the rule;
 3. a fixture this tree writes and then makes executable is either installed
-   through `automata_testkit::executable::install` or classified below, by site, as
+   through `replen_testkit::executable::install` or classified below, by site, as
    something nothing executes. That is the `ETXTBSY` shape: `std::fs::write`
    holds a write descriptor on the inode while a sibling test thread's `fork`
    duplicates it, and Linux refuses `execve` on a file any process holds open
@@ -49,7 +49,7 @@ Three assertions, and each can fail:
 
    Four shapes are not seen, and are stated rather than left to be found. A
    file that funnels the write and the chmod through helpers, so neither call
-   sits in the function that decides - `crates/automata-orchestrator/tests/policy/
+   sits in the function that decides - `crates/replen-orchestrator/tests/policy/
    golden.rs` is that shape today, and nothing executes what it writes. A mode
    that is neither an octal literal nor a `const` item in the same file. A
    helper that takes the path as a parameter - `write_exec` is one - which is
@@ -69,7 +69,7 @@ Three assertions, and each can fail:
 
 The match is on `env::temp_dir` without the parentheses, so the function
 reference form - `map_or_else(std::env::temp_dir, ..)`, which is how the
-`automata-index` fixture reached `/tmp` and how the first survey missed it - is
+`replen-index` fixture reached `/tmp` and how the first survey missed it - is
 caught too.
 
 The needle is the constructor, not the scratch name: a fixture that hardcodes
@@ -99,7 +99,7 @@ from typing import NamedTuple
 NEEDLE = re.compile(r"\benv::temp_dir\b")
 
 # The one file allowed to name it, and the one occurrence it may have.
-HELPER = Path("crates/automata-testkit/src/tempdir.rs")
+HELPER = Path("crates/replen-testkit/src/tempdir.rs")
 EXPECTED = 1
 
 CRATES = Path("crates")
@@ -129,7 +129,7 @@ class Exempt(NamedTuple):
 # names a path the function no longer chmods is red too, so the list cannot rot
 # into a blanket exemption.
 NOT_EXECUTED: dict[tuple[Path, str], Exempt] = {
-    (Path("crates/automata-daemon/src/turn.rs"), "write_exec"): Exempt(
+    (Path("crates/replen-daemon/src/turn.rs"), "write_exec"): Exempt(
         (("path", 1),),
         "the two files it still writes are passed as arguments - the message "
         "checker to `python3 <path>`, the gate to `bash <path>` - so neither "
@@ -137,7 +137,7 @@ NOT_EXECUTED: dict[tuple[Path, str], Exempt] = {
         "installed through the helper beside them",
     ),
     (
-        Path("crates/automata-kernel/tests/kernel_process.rs"),
+        Path("crates/replen-kernel/tests/kernel_process.rs"),
         "plant_workspace_interpreter",
     ): Exempt(
         (("planted", 1),),
@@ -145,7 +145,7 @@ NOT_EXECUTED: dict[tuple[Path, str], Exempt] = {
         "before it runs, so nothing executes it",
     ),
     (
-        Path("crates/automata-kernel/tests/kernel_process.rs"),
+        Path("crates/replen-kernel/tests/kernel_process.rs"),
         "an_empty_path_entry_is_resolved_in_the_child_s_directory",
     ): Exempt(
         (("planted", 1),),
@@ -153,36 +153,36 @@ NOT_EXECUTED: dict[tuple[Path, str], Exempt] = {
         "before it runs, so nothing executes it",
     ),
     (
-        Path("crates/automata-lsp/src/registry.rs"),
+        Path("crates/replen-lsp/src/registry.rs"),
         "the_probe_asks_whether_the_command_is_executable",
     ): Exempt(
         (('bin.join("server")', 1),),
         "the mode is the subject: command_on_path stats the file, and no test runs it",
     ),
-    (Path("crates/automata-lsp/tests/evidence.rs"), "report_probe"): Exempt(
+    (Path("crates/replen-lsp/tests/evidence.rs"), "report_probe"): Exempt(
         (("server", 1),),
         "the stub is probed and the request is refused before any spawn",
     ),
     (
-        Path("crates/automata-lsp/tests/fixture.rs"),
+        Path("crates/replen-lsp/tests/fixture.rs"),
         "with_no_configuration_the_probe_picks_the_installed_candidate",
     ): Exempt(
         (("server", 1),),
         "the stub is probed and the request is refused before any spawn",
     ),
     (
-        Path("crates/automata-lsp/tests/fixture.rs"),
+        Path("crates/replen-lsp/tests/fixture.rs"),
         "with_no_marker_and_no_command_the_refusal_names_every_candidate",
     ): Exempt(
         (("server", 1),),
         "the stub is probed and the request is refused before any spawn",
     ),
-    (Path("crates/automata-tools/src/diagnose.rs"), "table"): Exempt(
+    (Path("crates/replen-tools/src/diagnose.rs"), "table"): Exempt(
         (("script", 1),),
         "the formatter's program is /bin/sh and the script is its argument, so "
         "the script is opened for reading and never exec'd",
     ),
-    (Path("crates/automata-tools/src/format.rs"), "script"): Exempt(
+    (Path("crates/replen-tools/src/format.rs"), "script"): Exempt(
         (("path", 1),),
         "the formatter's program is /bin/sh and the script is its argument, so "
         "the script is opened for reading and never exec'd",
@@ -194,7 +194,7 @@ NOT_EXECUTED: dict[tuple[Path, str], Exempt] = {
 # path its mode belongs to; a `set_mode` mode belongs to the nearest following
 # `set_permissions` call.
 #
-# The argument is an octal literal or a name: `crates/automata-secrets/src/file.rs`
+# The argument is an octal literal or a name: `crates/replen-secrets/src/file.rs`
 # holds its mode in a `const`, and a check that read only literals would call
 # that function unclassified. The name is resolved against the `const` items of
 # the same file, and one it cannot resolve is a mode nothing here knows.
@@ -454,7 +454,7 @@ def main() -> int:
             0,
             f"expected exactly {EXPECTED} use of the process temporary directory "
             f"(in {HELPER}), found {len(found)}; fixtures belong under "
-            f"`automata_testkit::tempdir`, whose root is /tmp/opencode",
+            f"`replen_testkit::tempdir`, whose root is /tmp/opencode",
         )
     else:
         path, number, line = found[0]
@@ -462,7 +462,7 @@ def main() -> int:
             problems.append(
                 f"{path}:{number}: {line}\n"
                 f"    the one allowed use is in {HELPER}; every other crate calls "
-                f"`automata_testkit::tempdir::root()` or `automata_testkit::TempDir::new(..)`"
+                f"`replen_testkit::tempdir::root()` or `replen_testkit::TempDir::new(..)`"
             )
         elif ".join(" not in line:
             problems.append(
@@ -484,7 +484,7 @@ def main() -> int:
                 f"{path}:{number}: {name} writes and chmods {_phrase(sites)} "
                 "executable\n"
                 "    a fixture this tree writes and then executes belongs in "
-                "`automata_testkit::executable::install`: fs::write leaves a write "
+                "`replen_testkit::executable::install`: fs::write leaves a write "
                 "descriptor a sibling test thread's `fork` inherits, and the exec "
                 "then fails with ETXTBSY. A function nothing executes is "
                 "classified in NOT_EXECUTED with its reason, by file, by function, "
@@ -502,7 +502,7 @@ def main() -> int:
                     f"{_phrase(entry.sites)})\n"
                     "    a second launcher inside an already-classified function is "
                     "still a launcher: name the site and say why nothing executes "
-                    "it, or install it through `automata_testkit::executable::install`."
+                    "it, or install it through `replen_testkit::executable::install`."
                 )
         for site, count in sites:
             if site in named and named[site] != count:
@@ -512,7 +512,7 @@ def main() -> int:
                     f"{named[site]}\n"
                     "    a second write and chmod of a path the entry already names "
                     "is a second launcher: name the count the function has, or "
-                    "install the new one through `automata_testkit::executable::install`."
+                    "install the new one through `replen_testkit::executable::install`."
                 )
         for site, _ in entry.sites:
             if site not in actual:

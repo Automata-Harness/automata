@@ -4,7 +4,7 @@
 
 Runs representative online-benchmark-style tasks (Terminal-Bench 2.1, OpenMCP,
 mcp-vs-cli-bench, KBench/LinuxFLBench) against the real headless harness with a
-live OpenCode Go model. Every task uses only canonical `automata.*`/legacy
+live OpenCode Go model. Every task uses only canonical `replen.*`/legacy
 `ai.*` Python tools, direct-argv program execution and an MCP server; no shell
 scripts are available. Every task has an explicit pass/fail row so success rates
 are complete (no infrastructure row is silently dropped).
@@ -28,15 +28,14 @@ WORKSPACE = pathlib.Path("/tmp/opencode/capability-live")
 HOME = pathlib.Path("/tmp/opencode/capability-live-home")
 BINARY = pathlib.Path(
     os.environ.get(
-        "AUTOMATA_BIN",
-        pathlib.Path.home()
-        / "workspace/automata/automata-daemon/target/debug/automata",
+        "REPLEN_BIN",
+        pathlib.Path.home() / "workspace/replen/replen-daemon/target/debug/replen",
     )
 )
 BASE_PYTHON = pathlib.Path(
     os.environ.get(
-        "AUTOMATA_BASE_PYTHON_PATH",
-        pathlib.Path.home() / "workspace/automata/automata-base/python",
+        "REPLEN_BASE_PYTHON_PATH",
+        pathlib.Path.home() / "workspace/replen/replen-base/python",
     )
 )
 MODEL = "deepseek-v4.1-flash"
@@ -91,8 +90,8 @@ for line in sys.stdin:
 def reset_workspace() -> None:
     if WORKSPACE.exists():
         shutil.rmtree(WORKSPACE)
-    (WORKSPACE / ".automata").mkdir(parents=True)
-    (WORKSPACE / ".automata" / "projects.toml").write_text(
+    (WORKSPACE / ".replen").mkdir(parents=True)
+    (WORKSPACE / ".replen" / "projects.toml").write_text(
         'version = "1.0"\n\n[[project]]\nid = "demo"\nname = "demo"\n'
         'root = "."\nlanguages = ["python", "rust", "markdown"]\n',
         encoding="utf-8",
@@ -108,7 +107,7 @@ def reset_workspace() -> None:
         encoding="utf-8",
     )
     (WORKSPACE / "mcp_demo.py").write_text(MCP_SCRIPT, encoding="utf-8")
-    (WORKSPACE / ".automata" / "repl-mcp.toml").write_text(
+    (WORKSPACE / ".replen" / "repl-mcp.toml").write_text(
         '[servers.demo]\ntransport = "stdio"\n'
         f'command = "/usr/bin/python3"\nargs = ["{WORKSPACE}/mcp_demo.py"]\n'
         'tools = ["uppercase"]\n',
@@ -150,7 +149,7 @@ def reset_workspace() -> None:
 
 
 def configure(base_url: str) -> None:
-    (WORKSPACE / ".automata" / "workspace.toml").write_text(
+    (WORKSPACE / ".replen" / "workspace.toml").write_text(
         f'''version = "1.0"
 
 [workspace]
@@ -185,10 +184,10 @@ def accept_trust(base_url: str) -> list[str]:
     env.update(base_env())
     notes: list[str] = []
     artifacts = [
-        "provider:opencode@.automata/workspace.toml",
-        "route:routing@.automata/workspace.toml",
-        "mcp:demo@.automata/repl-mcp.toml",
-        "mcp-server:demo@.automata/repl-mcp.toml",
+        "provider:opencode@.replen/workspace.toml",
+        "route:routing@.replen/workspace.toml",
+        "mcp:demo@.replen/repl-mcp.toml",
+        "mcp-server:demo@.replen/repl-mcp.toml",
     ]
     for artifact in artifacts:
         proc = subprocess.run(
@@ -206,8 +205,8 @@ def accept_trust(base_url: str) -> list[str]:
 
 def base_env() -> dict[str, str]:
     env = os.environ.copy()
-    env["AUTOMATA_HOME"] = str(HOME)
-    env["AUTOMATA_PYTHON_PATH"] = str(BASE_PYTHON)
+    env["REPLEN_HOME"] = str(HOME)
+    env["REPLEN_PYTHON_PATH"] = str(BASE_PYTHON)
     env["PATH"] = (
         str(BINARY.parent)
         + os.pathsep
@@ -258,11 +257,11 @@ def prepare_git_commit() -> None:
 
 
 def prepare_knowledge_repl() -> None:
-    shutil.rmtree(WORKSPACE / ".automata" / "knowledge", ignore_errors=True)
+    shutil.rmtree(WORKSPACE / ".replen" / "knowledge", ignore_errors=True)
 
 
 def prepare_knowledge_ai() -> None:
-    graph = WORKSPACE / ".automata" / "index"
+    graph = WORKSPACE / ".replen" / "index"
     if graph.exists():
         shutil.rmtree(graph)
 
@@ -300,12 +299,12 @@ def verify_git_commit(workspace: pathlib.Path, _stdout: str) -> bool:
 
 
 def verify_knowledge_repl(workspace: pathlib.Path, stdout: str) -> bool:
-    index = workspace / ".automata" / "knowledge" / "index.sqlite"
+    index = workspace / ".replen" / "knowledge" / "index.sqlite"
     return index.is_file() and "src/sample.py" in stdout
 
 
 def verify_knowledge_ai(workspace: pathlib.Path, stdout: str) -> bool:
-    graph = workspace / ".automata" / "index" / "graph.db"
+    graph = workspace / ".replen" / "index" / "graph.db"
     return graph.is_file() and "needle_symbol" in stdout
 
 
@@ -318,7 +317,7 @@ TASKS: list[dict[str, object]] = [
         "id": "fs-read",
         "category": "fs",
         "source": "Terminal-Bench 2.1 task idiom (file inspection)",
-        "prompt": "Use automata.fs.read to read README.md and return only the text after 'TOKEN:'. Return the token as the cell's last expression.",
+        "prompt": "Use replen.fs.read to read README.md and return only the text after 'TOKEN:'. Return the token as the cell's last expression.",
         "prepare": prepare_fs_read,
         "verify": contains("FS_READ_7Q2"),
     },
@@ -326,7 +325,7 @@ TASKS: list[dict[str, object]] = [
         "id": "fs-edit",
         "category": "fs",
         "source": "Terminal-Bench 2.1 task idiom (text edit)",
-        "prompt": "Use automata.fs.edit(path='note.txt', old='old', new='new') once, then return the resulting file text. Do not use shell or Python file APIs.",
+        "prompt": "Use replen.fs.edit(path='note.txt', old='old', new='new') once, then return the resulting file text. Do not use shell or Python file APIs.",
         "prepare": prepare_fs_edit,
         "verify": verify_fs_edit,
     },
@@ -334,7 +333,7 @@ TASKS: list[dict[str, object]] = [
         "id": "fs-write",
         "category": "fs",
         "source": "mcp-bench tool-use idiom (file create)",
-        "prompt": "Use automata.fs.write to create written.txt with content WRITE_OK_55 (no trailing newline required). Return done when written.",
+        "prompt": "Use replen.fs.write to create written.txt with content WRITE_OK_55 (no trailing newline required). Return done when written.",
         "prepare": prepare_fs_write,
         "verify": verify_fs_write,
     },
@@ -342,7 +341,7 @@ TASKS: list[dict[str, object]] = [
         "id": "fs-move-delete",
         "category": "fs",
         "source": "Terminal-Bench 2.1 task idiom (file move/delete)",
-        "prompt": "Use automata.fs.move to move move_src.txt to moved.txt, and leave move_src.txt absent. Return moved.",
+        "prompt": "Use replen.fs.move to move move_src.txt to moved.txt, and leave move_src.txt absent. Return moved.",
         "prepare": prepare_fs_move_delete,
         "verify": verify_fs_move_delete,
     },
@@ -350,7 +349,7 @@ TASKS: list[dict[str, object]] = [
         "id": "git-inspect",
         "category": "git",
         "source": "mcp-vs-cli-bench repository operations",
-        "prompt": "Use automata.git.repo_info(path='.'), automata.git.status(path='.'), automata.git.log(path='.'), and automata.git.diff(path='.') to inspect the repository. Return the latest commit subject and the modified path.",
+        "prompt": "Use replen.git.repo_info(path='.'), replen.git.status(path='.'), replen.git.log(path='.'), and replen.git.diff(path='.') to inspect the repository. Return the latest commit subject and the modified path.",
         "prepare": prepare_git_inspect,
         "verify": lambda ws, out: "second token" in out and "README.md" in out,
     },
@@ -358,7 +357,7 @@ TASKS: list[dict[str, object]] = [
         "id": "git-commit",
         "category": "git",
         "source": "mcp-vs-cli-bench repository operations",
-        "prompt": "Call automata.git.stage(path='.', paths=['git_commit.txt']) then automata.git.commit(path='.', message='capability live commit') in one cell, and return the returned commit id string. Do not call show.",
+        "prompt": "Call replen.git.stage(path='.', paths=['git_commit.txt']) then replen.git.commit(path='.', message='capability live commit') in one cell, and return the returned commit id string. Do not call show.",
         "prepare": prepare_git_commit,
         "verify": verify_git_commit,
     },
@@ -366,7 +365,7 @@ TASKS: list[dict[str, object]] = [
         "id": "knowledge-repl-autobuild",
         "category": "knowledge",
         "source": "KBench retrieval task idiom",
-        "prompt": "Use automata.knowledge.search(aspects=['needle_symbol']) to locate the symbol and return its repository-relative path. The index does not exist yet; the first call builds it.",
+        "prompt": "Use replen.knowledge.search(aspects=['needle_symbol']) to locate the symbol and return its repository-relative path. The index does not exist yet; the first call builds it.",
         "prepare": prepare_knowledge_repl,
         "verify": verify_knowledge_repl,
     },
@@ -382,7 +381,7 @@ TASKS: list[dict[str, object]] = [
         "id": "workspace-info",
         "category": "workspace",
         "source": "KBench workspace orientation idiom",
-        "prompt": "Use automata.workspace.info() and automata.workspace.resolve_path(path='src/sample.py'). Return the project id and resolved workspace-relative path.",
+        "prompt": "Use replen.workspace.info() and replen.workspace.resolve_path(path='src/sample.py'). Return the project id and resolved workspace-relative path.",
         "prepare": prepare_anything,
         "verify": lambda ws, out: "demo" in out and "src/sample.py" in out,
     },
@@ -390,7 +389,7 @@ TASKS: list[dict[str, object]] = [
         "id": "todo-flow",
         "category": "todo",
         "source": "OpenMCP key-step progress idiom",
-        "prompt": "Use automata.todo.add_item(title='capability todo', kind='test'), then start_item(item_id) on its id, then complete_item(item_id, judgement='done'). Return the item id and final status.",
+        "prompt": "Use replen.todo.add_item(title='capability todo', kind='test'), then start_item(item_id) on its id, then complete_item(item_id, judgement='done'). Return the item id and final status.",
         "prepare": prepare_anything,
         "verify": verify_todo,
     },
@@ -398,7 +397,7 @@ TASKS: list[dict[str, object]] = [
         "id": "terminal-process",
         "category": "terminal",
         "source": "Terminal-Bench 2.1 task idiom (single process, argv only)",
-        "prompt": "Use automata.terminal.start(id='proc', argv=['/bin/echo', 'PROC_OK_42']) and return its captured stdout.",
+        "prompt": "Use replen.terminal.start(id='proc', argv=['/bin/echo', 'PROC_OK_42']) and return its captured stdout.",
         "prepare": prepare_anything,
         "verify": contains("PROC_OK_42"),
     },
@@ -406,7 +405,7 @@ TASKS: list[dict[str, object]] = [
         "id": "terminal-python",
         "category": "terminal",
         "source": "Terminal-Bench 2.1 task idiom (Python execution)",
-        "prompt": "Use automata.terminal.run(code='21 * 2', id='main') and return its last_expression.",
+        "prompt": "Use replen.terminal.run(code='21 * 2', id='main') and return its last_expression.",
         "prepare": prepare_anything,
         "verify": contains("42"),
     },

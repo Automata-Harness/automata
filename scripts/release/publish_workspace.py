@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Paced crates.io publisher for the 68 Automata crates.
+"""Paced crates.io publisher for the 68 Replen crates.
 
 Reads Cargo metadata from the base, daemon and tui workspaces, orders the
-publishable crates topologically (base crates first, then automata-cli,
-automata-tui and automata-tui-mcp), and publishes one crate at a time with
+publishable crates topologically (base crates first, then replen-cli,
+replen-tui and replen-tui-mcp), and publishes one crate at a time with
 `cargo publish -p <crate> --locked`. The JSON checkpoint is written atomically
 after each success, HTTP 429 responses are retried after the advertised
 Retry-After or a bounded exponential backoff, and an already-existing crate
@@ -30,25 +30,25 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "automata.publish-checkpoint.v1"
+SCHEMA = "replen.publish-checkpoint.v1"
 EXCLUDED = frozenset(
     {
-        "automata-daemon",
-        "automata-web",
-        "automata-ui-web",
-        "automata-gui",
-        "automata-bench",
-        "automata-coord",
-        "automata-embed-example",
-        "automata-wasm-guests",
+        "replen-daemon",
+        "replen-web",
+        "replen-ui-web",
+        "replen-gui",
+        "replen-bench",
+        "replen-coord",
+        "replen-embed-example",
+        "replen-wasm-guests",
     }
 )
-CLIENT_CRATES = frozenset({"automata-cli", "automata-tui", "automata-tui-mcp"})
-CANARY_CRATE = "automata-core"
+CLIENT_CRATES = frozenset({"replen-cli", "replen-tui", "replen-tui-mcp"})
+CANARY_CRATE = "replen-core"
 DEFAULT_WORKSPACES = (
-    ("components/base", "automata-base"),
-    ("components/daemon", "automata-daemon"),
-    ("components/tui", "automata-tui"),
+    ("components/base", "replen-base"),
+    ("components/daemon", "replen-daemon"),
+    ("components/tui", "replen-tui"),
 )
 DEFAULT_MAX_ATTEMPTS = 5
 DEFAULT_BACKOFF_SECONDS = 60.0
@@ -95,7 +95,7 @@ def default_checkpoint() -> Path:
     """Return the default checkpoint path under the user's cache directory."""
     cache = os.environ.get("XDG_CACHE_HOME")
     base = Path(cache) if cache else Path.home() / ".cache"
-    return base / "automata" / "publish-checkpoint.json"
+    return base / "replen" / "publish-checkpoint.json"
 
 
 def default_workspaces(repo_root: Path) -> list[Path]:
@@ -410,9 +410,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="publish-workspace.sh",
         description=(
-            "Publish the 68 Automata crates to crates.io one at a time in Cargo "
-            "dependency order: automata-core first, the 65 automata-base crates "
-            "topologically, then automata-cli, automata-tui and automata-tui-mcp. "
+            "Publish the 68 Replen crates to crates.io one at a time in Cargo "
+            "dependency order: replen-core first, the 65 replen-base crates "
+            "topologically, then replen-cli, replen-tui and replen-tui-mcp. "
             "HTTP 429 responses are retried after Retry-After or bounded "
             "exponential backoff; an existing crate version is recorded as an "
             "idempotent success; any other publish failure stops the run. No "
@@ -424,18 +424,18 @@ def build_parser() -> argparse.ArgumentParser:
             "  publish-workspace.sh --dry-run\n"
             "  CARGO_REGISTRY_TOKEN=... publish-workspace.sh --canary\n"
             "  CARGO_REGISTRY_TOKEN=... publish-workspace.sh\n"
-            "  CARGO_REGISTRY_TOKEN=... publish-workspace.sh --from automata-errors\n"
+            "  CARGO_REGISTRY_TOKEN=... publish-workspace.sh --from replen-errors\n"
             "\n"
             "The token is read from CARGO_REGISTRY_TOKEN and never accepted as an "
             "argument. The default checkpoint is "
-            "~/.cache/automata/publish-checkpoint.json (or XDG_CACHE_HOME)."
+            "~/.cache/replen/publish-checkpoint.json (or XDG_CACHE_HOME)."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--canary",
         action="store_true",
-        help="select only automata-core (the canary crate)",
+        help="select only replen-core (the canary crate)",
     )
     parser.add_argument(
         "--dry-run",
@@ -451,7 +451,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--checkpoint",
         metavar="PATH",
-        help="checkpoint JSON path (default: ~/.cache/automata/publish-checkpoint.json)",
+        help="checkpoint JSON path (default: ~/.cache/replen/publish-checkpoint.json)",
     )
     parser.add_argument(
         "--workspace",
@@ -460,7 +460,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "workspace checkout to read metadata from; repeatable "
             "(default: components/base, components/daemon, components/tui, "
-            "falling back to sibling automata-* checkouts)"
+            "falling back to sibling replen-* checkouts)"
         ),
     )
     parser.add_argument(

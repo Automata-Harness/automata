@@ -1,4 +1,4 @@
-# Automata security whitepaper (private pre-production)
+# Replen security whitepaper (private pre-production)
 
 Date: 2026-12-25. Status: internal readiness whitepaper. No SOC 2, ISO 27001
 or third-party penetration-test attestation is claimed; see
@@ -6,13 +6,13 @@ or third-party penetration-test attestation is claimed; see
 
 ## System overview and data flow
 
-Automata is a local-first agent harness. The daemon (`automatad`) owns the
+Replen is a local-first agent harness. The daemon (`replend`) owns the
 workspace event log, permission broker, sandboxed kernel/tools, plugin runtime,
 model providers, MCP servers, optional remote listener and loopback web
 surface. CLI, TUI, GUI and Web clients project daemon state and send typed
 actions. Sessions, configuration, permissions, trust records, session search
-index and opt-in memory live under the workspace `.automata/` directory and
-optional global `~/.automata` layer.
+index and opt-in memory live under the workspace `.replen/` directory and
+optional global `~/.replen` layer.
 
 Trust boundaries and assets are detailed in [../security/threat-model.md](../security/threat-model.md).
 Untrusted inputs include model output, tool/MCP/plugin responses, pasted
@@ -22,7 +22,7 @@ plugin hooks; unknown methods fail closed.
 
 ## Identity, RBAC and administration
 
-The pure identity policy model in `automata-proto` defines organizations,
+The pure identity policy model in `replen-proto` defines organizations,
 owner/admin/member/auditor roles, workspace membership, service accounts with
 expiry/revocation, SCIM groups/users, mock OIDC claim validation, one-time
 scoped break-glass recovery, owner protections and audit records. Daemon Web

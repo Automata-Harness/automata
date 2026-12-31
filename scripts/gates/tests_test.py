@@ -44,7 +44,7 @@ if TYPE_CHECKING:
 HERE = Path(__file__).resolve().parent
 TESTS = HERE / "tests.sh"
 LIB = HERE / "lib.sh"
-SCRATCH_NAME = "automata-tests-test"
+SCRATCH_NAME = "replen-tests-test"
 
 VERBOSE = False
 CASES: list[tuple[str, Callable[[], None]]] = []
@@ -65,13 +65,13 @@ class CannotRunError(Exception):
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             error = (
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
             raise CannotRunError(error)
     else:

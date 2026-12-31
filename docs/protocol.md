@@ -1,8 +1,8 @@
 # Client protocol
 
 Status: **implemented.** `F0.6` designed it, wrote it and owns it. The protocol
-lives in `crates/automata-proto`; the daemon serves it from
-`crates/automata-daemon/src/serve.rs` behind `automatad serve`. This document describes
+lives in `crates/replen-proto`; the daemon serves it from
+`crates/replen-daemon/src/serve.rs` behind `replend serve`. This document describes
 what the code does. If the two disagree, the code is the bug and this file is
 the contract - the tests in both crates are named after the rules below.
 
@@ -11,36 +11,36 @@ author can see the surface and so a change to it is a change to a document.
 
 What it is not: an implementation guide, a stability promise beyond the version
 number, or a second protocol. There is exactly one; a second one is forbidden by
-the repo profile. `automata_proto::client::Client` is the reference client.
+the repo profile. `replen_proto::client::Client` is the reference client.
 
 ## Which binary owns the socket
 
-**`automatad` does.** It is the only program that binds, modes and accepts on the
-workspace socket, and the rules below are its. `automata serve` is a front door, not a
+**`replend` does.** It is the only program that binds, modes and accepts on the
+workspace socket, and the rules below are its. `replen serve` is a front door, not a
 second daemon: the verb resolves the daemon program the way the terminal client
-does (`automata_client::launch::daemon_program`, which honours `AUTOMATA_DAEMON`) and
-**execs** `automatad serve` with its own `--root` and `--socket`, so there is one
-process, one socket and one exit code. A daemon started by `automata serve` keeps the
+does (`replen_client::launch::daemon_program`, which honours `REPLEN_DAEMON`) and
+**execs** `replend serve` with its own `--root` and `--socket`, so there is one
+process, one socket and one exit code. A daemon started by `replen serve` keeps the
 terminal's session: `Ctrl-C` is how the person who started it stops it. Only a
-daemon started by a client (`automata-tui`, through `automata_client::launch::spawn`)
-carries `AUTOMATA_DAEMON_DETACH` and calls `setsid`.
+daemon started by a client (`replen-tui`, through `replen_client::launch::spawn`)
+carries `REPLEN_DAEMON_DETACH` and calls `setsid`.
 
-`automata serve --protocol jsonrpc --socket <path>` is the entry point `SPEC.md`
+`replen serve --protocol jsonrpc --socket <path>` is the entry point `SPEC.md`
 section 9 documents for another harness, so the verb accepts `--protocol`. It
 checks the value against the one protocol this build speaks and forwards
-nothing about it: `automatad serve` has no `--protocol` option, and the daemon it
+nothing about it: `replend serve` has no `--protocol` option, and the daemon it
 execs speaks `jsonrpc` and only `jsonrpc`. Any other value is a usage error
 (exit 2) that names the value and `jsonrpc`, never a silent fallback.
 
-`automata-tui` is a client of the same socket, and it starts the daemon when nothing
+`replen-tui` is a client of the same socket, and it starts the daemon when nothing
 is listening. Nothing else may bind it.
 
 ## Transport and framing
 
 - A Unix domain socket per workspace, path from config, default
-  `<workspace.state_dir>/run/automata.sock`. `state_dir` is the key `SPEC.md` section
+  `<workspace.state_dir>/run/replen.sock`. `state_dir` is the key `SPEC.md` section
   3 puts derived state under, so the socket is a configured path rather than a
-  constant; `automatad serve --socket <path>` overrides it. The built-in default for
+  constant; `replend serve --socket <path>` overrides it. The built-in default for
   `state_dir` is installation-wide, so a machine hosting several workspaces sets
   it per workspace or passes `--socket`. Loopback Unix socket only by default; no
   TCP listener is opened unless remote access is explicitly configured.
@@ -50,11 +50,11 @@ is listening. Nothing else may bind it.
   attaching a local connection and refuses any peer whose UID differs from the
   daemon's effective UID. Local connections are trusted after that check and do
   not carry a bearer token.
-- **Opt-in authenticated TLS remote transport.** `automata remote configure`
+- **Opt-in authenticated TLS remote transport.** `replen remote configure`
   writes `<workspace.state_dir>/remote.toml` with `enabled = true`, a bind
   address, a certificate chain and private key. A non-loopback bind also needs
   `allow_remote = true`; without it start refuses before binding. TLS is required
-  for every remote listener. `automata remote disable` stops the listener on the
+  for every remote listener. `replen remote disable` stops the listener on the
   next daemon start. The same protocol, framing and event stream run over the
   TLS listener.
 - **The socket is `0600` inside a `0700` run directory.** `bind` gives a socket
@@ -95,7 +95,7 @@ refused with `protocol.handshake_required`.
   "method": "hello",
   "params": {
     "protocol": "1.1",
-    "client": { "name": "automata-tui", "version": "0.1.0" },
+    "client": { "name": "replen-tui", "version": "0.1.0" },
     "features": ["event.cursor", "event.filter", "session.multiplex"]
   }
 }
@@ -108,11 +108,11 @@ invalid, expired, revoked or replayed token is refused with
 `permission.denied` and the connection closes. Tokens are hashed at rest in
 mode-0600 `remote/tokens.toml`, are printed once on issue/rotate/pair, and may
 be read-only (`read`), mutating (`write`) or administrative
-(`admin`; implies read and write). `automata remote issue|rotate|revoke|pair|list` manages
+(`admin`; implies read and write). `replen remote issue|rotate|revoke|pair|list` manages
 them; rotation invalidates the previous secret immediately, revocation and expiry
 are re-checked on every request, and a pairing code exchanges at most once.
 
-Methods are classified by required scope in `automata_proto::auth` (unknown methods
+Methods are classified by required scope in `replen_proto::auth` (unknown methods
 fail closed as writes). An authenticated session created by a principal is owned
 by that principal: session-bearing requests and explicit subscription filters for
 another principal's session are refused, `session.list` returns only the
@@ -130,7 +130,7 @@ The answer is `welcome`:
   "id": 1,
   "result": {
     "protocol": "1.1",
-    "server": { "name": "automatad", "version": "0.1.0" },
+    "server": { "name": "replend", "version": "0.1.0" },
     "features": ["event.cursor", "event.filter", "session.multiplex"]
   }
 }
@@ -140,8 +140,8 @@ The answer is `welcome`:
   both directions**, and the connection is closed: a client that decodes these
   bytes under rules the daemon does not share will fail later, somewhere that
   says nothing about the version. The handshake is lockstep: the rule is
-  `automata_core::Version::check_peer`, which accepts the same major and the same
-  minor and refuses a minor on either side. `automata_core::Version::check` (which
+  `replen_core::Version::check_peer`, which accepts the same major and the same
+  minor and refuses a minor on either side. `replen_core::Version::check` (which
   accepts an older minor) is the rule for reading data, not for a peer that
   writes back. The check runs before `params` is decoded, so a hello from
   another minor is `protocol.version_mismatch` even when it also carries a
@@ -179,7 +179,7 @@ field and whether it was in the envelope or in `params`.
 | `session.pause`           | `session`, `paused?`                                                                  | `session`, `paused`                                                                                                                                                                                                                                                                                                 |
 | `session.list`            | none                                                                                  | `sessions[]`: `session`, `title?`, `last_seq`                                                                                                                                                                                                                                                                       |
 | `session.resume`          | `session`                                                                             | `session`, `title?`, `last_seq`                                                                                                                                                                                                                                                                                     |
-| `plan.get`                | `session`                                                                             | `session`, `plan?` (owned by `automata-plan`)                                                                                                                                                                                                                                                                       |
+| `plan.get`                | `session`                                                                             | `session`, `plan?` (owned by `replen-plan`)                                                                                                                                                                                                                                                                         |
 | `board.status`            | none                                                                                  | `running`, `ready`, `held_by_cap`, `weight`, `cap`, `available`, `reason?`, `cores`, `load`, `memory_gib`, `free_memory_gib`, `age_seconds`                                                                                                                                                                         |
 | `run.list`                | `session`                                                                             | `runs[]`: `run`, `session`, `state`                                                                                                                                                                                                                                                                                 |
 | `run.get`                 | `run`                                                                                 | `run`, `session`, `state`                                                                                                                                                                                                                                                                                           |
@@ -271,7 +271,7 @@ field and whether it was in the envelope or in `params`.
   snapshots carry refs, not base64 payloads. `put` accepts base64 transport,
   `get` returns bytes for the provider edge, and `list` returns metadata.
   Blobs are materialised read-only (0444) under
-  `.automata/sessions/<session>/attachments/<digest>.blob`, and non-image
+  `.replen/sessions/<session>/attachments/<digest>.blob`, and non-image
   prompt mentions name that read-only path with an explicit not-watched label.
 - **Streaming and reasoning events**: `turn.delta` carries coalesced answer
   batches, `reasoning.delta` carries displayable provider reasoning fragments
@@ -298,9 +298,9 @@ a value in it would compile. The daemon fills it from `SecretError`'s `Display`,
 which renders the provider, the path, the mode, the owner and the line number and
 never the value. The line is held by
 tests, not by the type: `a_locked_store_is_unknown_with_a_reason_not_absent` in
-`crates/automata-daemon/src/key_presence.rs` plants a canary in a refused credentials
+`crates/replen-daemon/src/key_presence.rs` plants a canary in a refused credentials
 file and asserts it reaches neither the answer's JSON nor its `Debug`, and
-`redaction_covers_all_paths` in `crates/automata-secrets/tests/canary.rs` proves the
+`redaction_covers_all_paths` in `crates/replen-secrets/tests/canary.rs` proves the
 `Display` half. The daemon resolves presence through the tree's one credential
 resolver and never exposes the value. A refusal is not absence: `unknown` is the
 honest answer when presence was not proved, and the client must not tell an
@@ -348,12 +348,12 @@ it cannot change which provider a model call uses.
 
 `credential.list`, `credential.set` and `credential.remove` are the one path to
 the credential store. The daemon answers all three through
-`automata_secrets::auth`, the same functions `automata auth list`, `automata auth set` and
-`automata auth remove` call, so the TUI and the CLI cannot drift into two stores.
+`replen_secrets::auth`, the same functions `replen auth list`, `replen auth set` and
+`replen auth remove` call, so the TUI and the CLI cannot drift into two stores.
 `credential.list` takes no parameters: a client cannot name a path or a store,
 because the store's path is the global layer's and a checkout must not be able
 to redirect it. Each row carries `provider`, `last_four` (the `****last4` tail
-`automata auth list` prints) and `source` (`keyring`, `credentials_file` or
+`replen auth list` prints) and `source` (`keyring`, `credentials_file` or
 `environment` with the variable's name), and the result names the `file` the
 list read so a client can show the store a removal would edit without resolving
 a second path. `credential.set` takes a `provider` and the `value`; the value is
@@ -370,14 +370,14 @@ directory.
 
 `skills.validate`, `skills.install` and `skills.remove` are the three catalog
 verbs the config sheet's SKILLS section cannot answer with a read. The daemon
-answers all three through `automata_cli::skills`, the functions `automata skills
-validate`, `automata skills install` and `automata skills remove` run, so the TUI and the
+answers all three through `replen_cli::skills`, the functions `replen skills
+validate`, `replen skills install` and `replen skills remove` run, so the TUI and the
 CLI cannot drift into two copy rules or two lifecycle journals. `skills.validate`
 takes no parameters: it reads the workspace's layers and returns the CLI's
 report plus one `refusals` row per sentence, each naming its file and key.
 `skills.install` takes a source `path` and returns the manifest's `name` and the
 `destination` the package landed in; the client names no destination, so an
-install always lands under the workspace's `.automata/skills/<name>`, and a copy whose
+install always lands under the workspace's `.replen/skills/<name>`, and a copy whose
 promotion refuses is removed before the refusal is returned. `skills.remove`
 takes a `name` and returns the `package` that left the layer and
 `history_kept: true`; the lifecycle journal keeps every earlier line. A
@@ -385,8 +385,8 @@ destructive verb asks in the client before it sends the request, and the client
 never copies or deletes a file itself.
 
 `addons.list`, `addons.install`, `addons.remove` and `addons.doctor` are the
-four registry verbs, answered through `automata_cli::addons`, the functions `automata
-addons list`, `automata addons install`, `automata addons remove` and `automata addons
+four registry verbs, answered through `replen_cli::addons`, the functions `replen
+addons list`, `replen addons install`, `replen addons remove` and `replen addons
 doctor` run, so the TUI and the CLI cannot drift into two copy rules or two
 pin journals. `addons.list` takes no parameters and returns one `addons` row
 per installed addon in id order: its `state`, its `digest` and the `order`
@@ -394,7 +394,7 @@ it loads in, plus the `version`, `kind`, `capabilities` and `requires` the
 surface shows in detail. `addons.install` takes a source `path` and returns
 the `id`, `version`, `state` and `digest` the pin recorded; the client names
 no destination, so an install always lands under the workspace's
-`.automata/addons/<id>`. `addons.remove` takes an `id` and returns the `id` and the
+`.replen/addons/<id>`. `addons.remove` takes an `id` and returns the `id` and the
 number of addons that `remaining`; when another active addon requires it, the
 refusal names the requiring addon. `addons.doctor` takes no parameters and
 returns one `findings` row per addon with the CLI's `status`, `detail`,
@@ -405,7 +405,7 @@ file itself.
 `config.set` writes one key in one layer, and the layer has one value:
 `workspace`. ADR-0012 decision 4 says a client writes the workspace layer and
 only the workspace layer; a type with no other variant cannot be made to write
-the global layer, a project layer or `~/.automata/credentials.toml` by a
+the global layer, a project layer or `~/.replen/credentials.toml` by a
 caller. `value` is a TOML-shaped scalar or a list of strings (`{"kind":"bool",
 "value":true}`, `{"kind":"text","value":"rebase"}`, `{"kind":"list",
 "value":["a"]}`); a constant and a table are not shapes the settings surface
@@ -413,7 +413,7 @@ writes. `hash` is the content hash `config.explain` reported for the file the
 write targets: a file that has changed since is refused with its path and both
 hashes, so two clients cannot clobber each other and the second learns why. A
 key path that names the credentials store is refused by name - a secret is not a
-setting, and adding one stays `automata auth set`. The **value** is not inspected: a
+setting, and adding one stays `replen auth set`. The **value** is not inspected: a
 `Text` or `List` may hold any string, including one shaped like a key, because
 the daemon cannot tell a secret from a policy string. The guarantee is about
 naming, not content: no member can name a destination, and a credential-shaped
@@ -421,8 +421,8 @@ naming, not content: no member can name a destination, and a credential-shaped
 ## Headless CLI contract: output, sessions, policy and guards
 
 The headless CLI shares the daemon protocol and session state rather than a
-second run path. `automata run` accepts an explicit provider/root/config/cwd,
-emits `automata.run.result.v1` and `automata.run.event.v1` with
+second run path. `replen run` accepts an explicit provider/root/config/cwd,
+emits `replen.run.result.v1` and `replen.run.event.v1` with
 `--output json`, supports session modes and resume rules, and enforces the same
 permission, trust, sandbox and budget guards as interactive clients. Exit codes
 are 0 (clean answer and successful calls), 1 (limit, cancel, budget stop, failed
@@ -435,10 +435,10 @@ and trust guards.
 ## Python terminal protocol projection
 
 The terminal-first clients consume daemon-owned versioned records rather than
-legacy REPL cells: `automata.terminal.v1` summaries, `automata.terminal-run.v1`
-runs, `automata.terminal-snapshot.v1` envelopes, `automata.terminal-delta.v1`
-events, `automata.terminal-event.v1` run/notification/semantic records and
-`automata.terminal-journal.v1` journal records. Snapshots carry chat/caller
+legacy REPL cells: `replen.terminal.v1` summaries, `replen.terminal-run.v1`
+runs, `replen.terminal-snapshot.v1` envelopes, `replen.terminal-delta.v1`
+events, `replen.terminal-event.v1` run/notification/semantic records and
+`replen.terminal-journal.v1` journal records. Snapshots carry chat/caller
 scope, generated time, ordered terminals with state/cursor/unread/purpose/owner
 read-only projection, tombstones, caller subscriptions, pending notifications and
 a bounded budget; deltas carry monotonic sequence, terminal id, cursor and event.
@@ -456,7 +456,7 @@ full output. Web notification deep links use `/?session=<chat_session_id>`.
 JSON terminal tools (`terminal_create`, `terminal_start`, `terminal_run`,
 `terminal_read`, `terminal_wait`, `terminal_notify`, `terminal_status`,
 `terminal_list`, `terminal_interrupt`, `terminal_terminate`, `terminal_update`)
-and Python `automata.terminal.<method>` calls share identity, ordering, journal
+and Python `replen.terminal.<method>` calls share identity, ordering, journal
 spans and authorization; client UI actions use the same canonical action names
 and are refused for observers with typed read-only errors. Host tool call ids are
 the only idempotency key. Observer snapshots mark the caller and every terminal/

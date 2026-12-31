@@ -36,7 +36,7 @@ class RpcError extends Error {
   }
 }
 
-class AutomataRpcConnection extends EventEmitter {
+class ReplenRpcConnection extends EventEmitter {
   constructor(options = {}) {
     super();
     this.socketPath = options.socketPath;
@@ -214,7 +214,7 @@ class AutomataRpcConnection extends EventEmitter {
     const result = await this.request('hello', {
       protocol: PROTOCOL_VERSION,
       client: {
-        name: clientInfo.name || 'automata-vscode',
+        name: clientInfo.name || 'replen-vscode',
         version: clientInfo.version || '0.1.0',
       },
       features: ['event.cursor', 'event.filter', 'session.multiplex'],
@@ -305,7 +305,7 @@ class AutomataRpcConnection extends EventEmitter {
 }
 
 module.exports = {
-  AutomataRpcConnection,
+  ReplenRpcConnection,
   MAX_FRAME_BYTES,
   PROTOCOL_VERSION,
   RpcError,

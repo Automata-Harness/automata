@@ -46,7 +46,7 @@ fi
 # document that stopped matching the code fails here instead of after five
 # minutes of measuring.
 if [ "$mode" = --check ]; then
-    if ! cargo test -p automata-perf --locked --quiet; then
+    if ! cargo test -p replen-perf --locked --quiet; then
         echo "bench: the published table and the benchmarks disagree" >&2
         exit 1
     fi
@@ -55,7 +55,7 @@ fi
 mkdir -p target
 log=target/bench.log
 status=0
-cargo bench -p automata-perf --locked --bench budgets -- "$mode" >"$log" 2>&1 || status=$?
+cargo bench -p replen-perf --locked --bench budgets -- "$mode" >"$log" 2>&1 || status=$?
 cat "$log"
 
 if [ "$status" -eq 0 ]; then

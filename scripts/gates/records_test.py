@@ -6,7 +6,7 @@ duplicate that filed this check - two `0015` records, both well formed, both
 accepted by the whole gate - is the case the first control below builds on
 purpose, and the second builds the dangling citation `ADR-0086` was.
 
-Each control writes a whole small tree under the fixture root - `AUTOMATA_TEST_TMPDIR`
+Each control writes a whole small tree under the fixture root - `REPLEN_TEST_TMPDIR`
 when set, `/tmp/opencode` by default - and runs the real `records.py` against it
 with that tree as the working directory. Nothing is mocked: the script under
 test is the one the gate runs, and the only thing a control chooses is the tree
@@ -63,7 +63,7 @@ GATE = HERE / "records.py"
 
 VERBOSE = "-v" in sys.argv[1:]
 
-# A record `automata records check` would accept. This check reads none of it: the
+# A record `replen records check` would accept. This check reads none of it: the
 # front matter is the crate's question, and a fixture that carried a broken one
 # would prove this check ignores it rather than that it judges the set.
 RECORD = """---
@@ -132,12 +132,12 @@ def build(
     records_dir: bool = True,
     docs: tuple[tuple[str, str], ...] = (("architecture.md", DOC),),
     docs_dir: bool = True,
-    crates: tuple[tuple[str, str], ...] = (("automata-control/src/lib.rs", MODULE),),
+    crates: tuple[tuple[str, str], ...] = (("replen-control/src/lib.rs", MODULE),),
     crates_dir: bool = True,
 ) -> None:
     """Write one small tree the check can be run against."""
     if records_dir:
-        directory = root / ".automata" / "records" / "adr"
+        directory = root / ".replen" / "records" / "adr"
         directory.mkdir(parents=True)
         for name in records:
             number = name.split("-", 1)[0]
@@ -159,13 +159,13 @@ def build(
 
 
 def scratch_root() -> Path:
-    """Return the fixture root: `AUTOMATA_TEST_TMPDIR`, or `/tmp/opencode` by default.
+    """Return the fixture root: `REPLEN_TEST_TMPDIR`, or `/tmp/opencode` by default.
 
     The default is fixed rather than the process temporary directory, which
     honours `TMPDIR`: a lane that points `TMPDIR` at its checkout would put the
     fixtures inside a git repository.
     """
-    base = Path(os.environ.get("AUTOMATA_TEST_TMPDIR") or "/tmp/opencode")
+    base = Path(os.environ.get("REPLEN_TEST_TMPDIR") or "/tmp/opencode")
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -260,18 +260,18 @@ CASES: list[tuple[str, BuildArgs, int, tuple[str, ...], tuple[str, ...]]] = [
         {
             "crates": (
                 (
-                    "automata-control/src/lib.rs",
+                    "replen-control/src/lib.rs",
                     "//! ADR-0086 is cited by a module doc.\n",
                 ),
             )
         },
         1,
-        ("crates/automata-control/src/lib.rs:1: citation: ADR-0086 has no record",),
+        ("crates/replen-control/src/lib.rs:1: citation: ADR-0086 has no record",),
         (),
     ),
     (
         "a citation in test code is not a module doc",
-        {"crates": (("automata-control/src/lib.rs", TEST_CODE),)},
+        {"crates": (("replen-control/src/lib.rs", TEST_CODE),)},
         0,
         ("every one has a record",),
         ("ADR-0099",),
@@ -310,7 +310,7 @@ CASES: list[tuple[str, BuildArgs, int, tuple[str, ...], tuple[str, ...]]] = [
             "docs": (("architecture.md", "# Architecture\n\nNo record is cited.\n"),),
             "crates": (
                 (
-                    "automata-control/src/lib.rs",
+                    "replen-control/src/lib.rs",
                     "//! A module doc that cites nothing.\n",
                 ),
             ),

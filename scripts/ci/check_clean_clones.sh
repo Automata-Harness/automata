@@ -4,9 +4,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-BRANCH="${AUTOMATA_CLEAN_CLONE_BRANCH:-$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)}"
+BRANCH="${REPLEN_CLEAN_CLONE_BRANCH:-$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)}"
 MODE="${1:-clean}"
-WORK="$(mktemp -d /tmp/opencode/automata-clones-XXXXXX)"
+WORK="$(mktemp -d /tmp/opencode/replen-clones-XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 
 clone_repo() {
@@ -16,28 +16,28 @@ clone_repo() {
 }
 
 run_clean() {
-    clone_repo automata-base base
-    (cd "$WORK/base" && CARGO_TARGET_DIR="$WORK/target-base" cargo check --locked -p automata-ui)
-    clone_repo automata-daemon daemon
+    clone_repo replen-base base
+    (cd "$WORK/base" && CARGO_TARGET_DIR="$WORK/target-base" cargo check --locked -p replen-ui)
+    clone_repo replen-daemon daemon
     (cd "$WORK/daemon" && CARGO_TARGET_DIR="$WORK/target-daemon" cargo check --locked --workspace --all-targets)
-    clone_repo automata-tui tui
+    clone_repo replen-tui tui
     (cd "$WORK/tui" && CARGO_TARGET_DIR="$WORK/target-tui" cargo check --locked --workspace --all-targets)
-    clone_repo automata-gui gui
+    clone_repo replen-gui gui
     (cd "$WORK/gui" && CARGO_TARGET_DIR="$WORK/target-gui" cargo check --locked --workspace --all-targets)
-    clone_repo automata umbrella
+    clone_repo replen umbrella
     (cd "$WORK/umbrella" && CARGO_TARGET_DIR="$WORK/target-umbrella" cargo check --locked --workspace --all-targets)
 }
 
 run_override() {
     local override_work="$WORK/override"
     mkdir -p "$override_work"
-    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/automata-base.git "$override_work/automata-base"
-    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/automata-daemon.git "$override_work/automata-daemon"
-    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/automata-tui.git "$override_work/automata-tui"
+    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/replen-base.git "$override_work/replen-base"
+    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/replen-daemon.git "$override_work/replen-daemon"
+    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/replen-tui.git "$override_work/replen-tui"
     (
-        cd "$override_work/automata-tui"
-        scripts/cargo-local-override.sh enable "$override_work/automata-base" "$override_work/automata-daemon"
-        CARGO_TARGET_DIR="$override_work/target" cargo check --locked -p automata-tui
+        cd "$override_work/replen-tui"
+        scripts/cargo-local-override.sh enable "$override_work/replen-base" "$override_work/replen-daemon"
+        CARGO_TARGET_DIR="$override_work/target" cargo check --locked -p replen-tui
         scripts/cargo-local-override.sh disable
         git diff --exit-code Cargo.lock
         test ! -d .cargo

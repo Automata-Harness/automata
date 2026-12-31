@@ -64,7 +64,7 @@ def main():
     if secret.returncode != 0:
         problems.append("secret_scan failed: " + secret.stderr.strip())
     report = {
-        "schema": "automata.security.artifact-audit.v1",
+        "schema": "replen.security.artifact-audit.v1",
         "scope": "internal policy/workflow/artifact checks; not an independent pen test",
         "checked": [
             "SECURITY.md",

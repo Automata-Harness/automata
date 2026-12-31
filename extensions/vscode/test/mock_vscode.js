@@ -17,7 +17,7 @@ function createMockVscode(root, options = {}) {
     config: {
       socketPath: '',
       session: '',
-      executable: 'automata',
+      executable: 'replen',
       ...(options.config || {}),
     },
     warningQueue: [],

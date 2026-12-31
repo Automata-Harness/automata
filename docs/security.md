@@ -68,11 +68,11 @@ changes re-ask for explicit consent and revocation takes effect on reload.
 At launch the environment is cleared and rebuilt from a safe base plus
 non-secret manifest allowlist entries (provider keys are never forwarded),
 stderr is captured and redacted, Linux applies `prlimit` ceilings, and
-supported backends run the plugin through the automata-sandbox launcher with a
+supported backends run the plugin through the replen-sandbox launcher with a
 minimal profile (plugin directory read, executable read-execute, per-plugin
 runtime cwd read-write, network off). Missing backend/launcher is surfaced as
 an explicit `unsandboxed` label and warning in projections and all UI
-surfaces unless `require_sandbox = true`/`AUTOMATA_PLUGIN_REQUIRE_SANDBOX=1` refuses
+surfaces unless `require_sandbox = true`/`REPLEN_PLUGIN_REQUIRE_SANDBOX=1` refuses
 launch. Trust/signature/isolation labels are displayed in CLI/TUI/Web/GUI.
 Never treat plugin UI claims or plugin status text as permission.
 
@@ -89,7 +89,7 @@ Sandbox confinement is backend-negotiated and fail-closed: Linux uses
 Landlock, macOS uses Seatbelt SBPL through `/usr/bin/sandbox-exec`, WSL2 uses
 Linux Landlock only after a WSL host check passes, and native Windows/unknown
 platforms refuse with `sandbox.backend_unavailable` before spawning any
-process. `automata doctor --sandbox` reports the selected backend, platform and
+process. `replen doctor --sandbox` reports the selected backend, platform and
 Landlock ABI and skips/reports missing backends instead of claiming confinement.
 The launcher never falls back to running unconfined; profile validation, grant
 resolution and network mode checks all run before `exec`.
@@ -98,7 +98,7 @@ Release artifacts are fail-closed as well: `packaging/verify_release.py`
 requires a pinned Ed25519 public key, checks `SHA256SUMS` and its detached
 signature, verifies CycloneDX SBOM and SLSA provenance subjects, and rejects
 missing, modified or unsigned extra files. The installed
-`automata-update` helper stages downloads in a fresh mode-0700 directory,
+`replen-update` helper stages downloads in a fresh mode-0700 directory,
 refuses plain HTTP remote channels, verifies before extraction, replaces only
 manifest-owned files atomically with a backup, and removes staging on exit.
 
@@ -111,7 +111,7 @@ the workspace and outside sensitive home subtrees, and nothing grants write
 under `$HOME`.
 
 File permissions are layered global, workspace, project and child-directory
-policies over the broker's meet semantics: a child `<dir>/.automata/permissions.toml`
+policies over the broker's meet semantics: a child `<dir>/.replen/permissions.toml`
 can only narrow the parent policy and only names filesystem actions, so it cannot
 widen access. Details are in `docs/permissions.md`.
 
@@ -157,7 +157,7 @@ refuses start before any listener is created. The listener rate-limits TCP
 connections per source IP per minute, caps the TLS handshake deadline, and
 audits denied connections and TLS failures without token material. The embedded
 web server retains loopback-only binding, rejects cross-origin and null origins
-against the request Host, requires the `X-Automata-UI` marker and same-origin /
+against the request Host, requires the `X-Replen-UI` marker and same-origin /
 same-site fetch metadata on mutating routes, caps action bodies at 1 MiB, and
 rate-limits mutating actions per window. Static responses carry no-store,
 nosniff, no-referrer, frame-deny and a self-only Content-Security-Policy.
@@ -172,7 +172,7 @@ be rotated (replacing the stored hash so the old secret stops working
 immediately). Every request revalidates the token, so revocation and expiry take
 effect on live connections.
 
-A one-time pairing code (`automata remote pair`) expires after a short TTL and
+A one-time pairing code (`replen remote pair`) expires after a short TTL and
 can be exchanged in `hello.auth` exactly once; the welcome returns a durable
 token once, and replay is refused. Sessions created by an authenticated principal
 are owned by that principal: requests naming another principal's session (or an
@@ -192,7 +192,7 @@ or absent Host/Origin, null origins, cross-site writes and action rate limits.
 
 ## Session archives and read-only share threat model
 
-A session archive (`automata session export|import|inspect`) is a versioned,
+A session archive (`replen session export|import|inspect`) is a versioned,
 self-contained JSON document carrying the session identity, redacted canonical
 events, attachment metadata and optional attachment bytes. Redaction is enabled
 by default and removes both sensitive object members (tokens, passwords, API
@@ -215,7 +215,7 @@ permission state as text only, and serve HTML with `default-src 'none'` CSP,
 no-store, nosniff, no-referrer, frame-deny and noindex headers. There is no
 share endpoint that accepts actions, executes tools or answers permissions.
 Expired and revoked shares return 410 (unknown tokens 404). Create, view,
-refusal and revoke events are audited in `.automata/state/share-audit.log`
+refusal and revoke events are audited in `.replen/state/share-audit.log`
 with the share id, outcome and reason only.
 
 Presence is advisory: the web snapshot lists connected clients per surface and
@@ -230,8 +230,8 @@ replayed or concurrent browser requests without making presence authoritative.
 ## Notification outbound threat model
 
 Notifications are opt-in and default to disabled with no channels or rules.
-Settings live at `<workspace>/.automata/state/notifications.toml` (mode 0600)
-and are validated with a closed schema. Outbound requests use `automata-net`:
+Settings live at `<workspace>/.replen/state/notifications.toml` (mode 0600)
+and are validated with a closed schema. Outbound requests use `replen-net`:
 HTTPS-only channel URLs, a per-channel host allowlist, strict IP-class refusal
 of private/loopback/link-local/metadata addresses, redirect re-validation,
 bounded response/request bodies, a deadline and a closed set of HTTP methods.
@@ -240,7 +240,7 @@ error can never open a socket. Retries are bounded per rule (1..=5) and every
 attempt carries a stable `Idempotency-Key`; responses are never trusted for
 routing or secret material.
 
-Credential values are resolved through `automata-secrets` from a channel's
+Credential values are resolved through `replen-secrets` from a channel's
 `credential` reference (with an optional declared environment variable) and
 are placed only in the configured header. The rendered message uses only
 closed placeholders and is passed through the pattern redactor; `strict`
@@ -258,14 +258,14 @@ token are stored only in the mode-0600 settings file and are never logged.
 ## Background worker threat model
 
 Background tasks run as local processes in isolated git worktrees under
-`.automata/worktrees/<id>` with mode-0600 metadata under
-`.automata/state/background/`. The launcher clears the environment and sets
+`.replen/worktrees/<id>` with mode-0600 metadata under
+`.replen/state/background/`. The launcher clears the environment and sets
 only an allowlist (`PATH`, `LANG`, task-local `HOME`/`TMPDIR`/cache/state,
 task paths and the explicit network policy); explicit environment declarations
 with credential-like names (`KEY`, `TOKEN`, `SECRET`, `PASSWORD`, `CREDENTIAL`,
 `AUTH`, `COOKIE`) are refused, so parent provider secrets never reach a worker.
 Network policy defaults to `off` and is handed to the worker/sandbox launcher
-as `AUTOMATA_NETWORK`; the sandbox boundary remains the launcher's
+as `REPLEN_NETWORK`; the sandbox boundary remains the launcher's
 responsibility. Each task has its own artifact directory and log files; cleanup
 removes the worktree, branch and artifacts only for inactive tasks, refusing a
 dirty worktree unless force is explicit. Recovery kills live orphan process

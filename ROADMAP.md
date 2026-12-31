@@ -4,8 +4,8 @@
 
 Public pre-1.0. The 13 component/umbrella repositories are public; `dev` is the
 default integration branch and `main` is release-only. CI, security workflows,
-rulesets, Renovate and release-plz are active. The 65 `automata-base` crates,
-`automata-cli`, `automata-tui` and `automata-tui-mcp` are published to
+rulesets, Renovate and release-plz are active. The 65 `replen-base` crates,
+`replen-cli`, `replen-tui` and `replen-tui-mcp` are published to
 crates.io; GUI/Web/daemon crates are experimental and unpublished. The strict
 Rust gate (zero suppressions) is a prerequisite for the public flip and for
 publication. See [ADR-0001](docs/adr/0001-public-visibility-and-publishing.md)

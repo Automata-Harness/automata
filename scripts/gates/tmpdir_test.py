@@ -52,7 +52,7 @@ behaviour but cannot tell which branch answered, and the two isolated cases
 each delete one branch's turn. The stub is the sibling scanner, never the
 function under test, and `main()` is always the entry point.
 
-The fixture root is `AUTOMATA_TEST_TMPDIR` when set and `/tmp/opencode` otherwise,
+The fixture root is `REPLEN_TEST_TMPDIR` when set and `/tmp/opencode` otherwise,
 outside every repository, the same rule `deps_test.py` and `skills_test.py`
 follow.
 
@@ -78,17 +78,17 @@ if TYPE_CHECKING:
 
 HERE = Path(__file__).resolve().parent
 CHECKER = HERE / "tmpdir.py"
-SCRATCH_NAME = "automata-tmpdir-test"
+SCRATCH_NAME = "replen-tmpdir-test"
 
 # The two sites the fixture reuses: one classified file with a classified
 # function, and one file nobody classified.
-TURN = Path("crates/automata-daemon/src/turn.rs")
-NEW = Path("crates/automata-tools/src/new.rs")
+TURN = Path("crates/replen-daemon/src/turn.rs")
+NEW = Path("crates/replen-tools/src/new.rs")
 
 # The helper is the one place allowed to construct the process temporary
 # directory, and it has to join a subdirectory onto it. Every fixture carries
 # it, or the count rule would red before the launcher rule the case is about.
-HELPER_FILE = Path("crates/automata-testkit/src/tempdir.rs")
+HELPER_FILE = Path("crates/replen-testkit/src/tempdir.rs")
 HELPER = """\
 use std::path::PathBuf;
 
@@ -107,7 +107,7 @@ class CannotRunError(Exception):
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
 
     The same rule `deps_test.py` follows. A configured root must already exist:
     the variable names a directory the caller vouched for, and a missing one is
@@ -118,12 +118,12 @@ def scratch_root() -> Path:
     Never the process temporary directory: that honours `TMPDIR`, and a lane
     points `TMPDIR` at its checkout to prove a guard.
     """
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -141,7 +141,7 @@ def load_checker() -> ModuleType:
     """Import the real `tmpdir.py` so `main()` is called, not a copy of it."""
     if not CHECKER.exists():
         raise CannotRunError(f"{CHECKER} does not exist")
-    spec = importlib.util.spec_from_file_location("automata_tmpdir_gate", CHECKER)
+    spec = importlib.util.spec_from_file_location("replen_tmpdir_gate", CHECKER)
     if spec is None or spec.loader is None:
         raise CannotRunError(f"{CHECKER} could not be loaded as a module")
     module = importlib.util.module_from_spec(spec)
@@ -461,7 +461,7 @@ pub fn write_exec(path: &Path) {
 
 # A crate file that is not the helper and constructs the process temporary
 # directory: the one occurrence the count rule is about.
-LEAK = Path("crates/automata-tools/src/leak.rs")
+LEAK = Path("crates/replen-tools/src/leak.rs")
 LEAK_SOURCE = (
     HEADER
     + """

@@ -29,18 +29,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 HARNESS = pathlib.Path(__file__).resolve().parent
 BINARY = pathlib.Path(
     os.environ.get(
-        "AUTOMATA_BIN",
-        pathlib.Path.home()
-        / "workspace/automata/automata-daemon/target/debug/automata",
+        "REPLEN_BIN",
+        pathlib.Path.home() / "workspace/replen/replen-daemon/target/debug/replen",
     )
 )
 DAEMON_BIN = pathlib.Path(
-    os.environ.get("AUTOMATA_DAEMON_BIN", str(BINARY.with_name("automatad")))
+    os.environ.get("REPLEN_DAEMON_BIN", str(BINARY.with_name("replend")))
 )
 BASE_PYTHON = pathlib.Path(
     os.environ.get(
-        "AUTOMATA_BASE_PYTHON_PATH",
-        pathlib.Path.home() / "workspace/automata/automata-base/python",
+        "REPLEN_BASE_PYTHON_PATH",
+        pathlib.Path.home() / "workspace/replen/replen-base/python",
     )
 )
 WORK_ROOT = pathlib.Path("/tmp/opencode/online-live")
@@ -105,8 +104,8 @@ def tasks_document() -> dict[str, Any]:
 
 def base_env(home: pathlib.Path = HOME) -> dict[str, str]:
     env = os.environ.copy()
-    env["AUTOMATA_HOME"] = str(home)
-    env["AUTOMATA_PYTHON_PATH"] = str(BASE_PYTHON)
+    env["REPLEN_HOME"] = str(home)
+    env["REPLEN_PYTHON_PATH"] = str(BASE_PYTHON)
     env["PATH"] = (
         str(BINARY.parent)
         + os.pathsep
@@ -119,14 +118,14 @@ def base_env(home: pathlib.Path = HOME) -> dict[str, str]:
 
 
 def write_provider_config(workspace: pathlib.Path, base_url: str, name: str) -> None:
-    automata_dir = workspace / ".automata"
-    automata_dir.mkdir(parents=True, exist_ok=True)
-    (automata_dir / "projects.toml").write_text(
+    replen_dir = workspace / ".replen"
+    replen_dir.mkdir(parents=True, exist_ok=True)
+    (replen_dir / "projects.toml").write_text(
         'version = "1.0"\n\n[[project]]\nid = "demo"\nname = "demo"\n'
         'root = "."\nlanguages = ["python", "c", "markdown"]\n',
         encoding="utf-8",
     )
-    (automata_dir / "workspace.toml").write_text(
+    (replen_dir / "workspace.toml").write_text(
         f'''version = "1.0"
 
 [workspace]
@@ -196,7 +195,7 @@ def reset_workspace(workspace: pathlib.Path) -> None:
     if workspace.exists():
         shutil.rmtree(workspace)
     workspace.mkdir(parents=True)
-    (workspace / ".automata").mkdir()
+    (workspace / ".replen").mkdir()
 
 
 def write_assets(task: dict[str, Any], workspace: pathlib.Path) -> None:
@@ -295,7 +294,7 @@ def write_math_mcp_config(task: dict[str, Any], workspace: pathlib.Path) -> list
         "round",
     ]
     rendered_tools = ", ".join(json.dumps(name) for name in tools)
-    (workspace / ".automata" / "repl-mcp.toml").write_text(
+    (workspace / ".replen" / "repl-mcp.toml").write_text(
         f"[servers.{server_name}]\n"
         'transport = "stdio"\n'
         'command = "/usr/bin/python3"\n'
@@ -304,8 +303,8 @@ def write_math_mcp_config(task: dict[str, Any], workspace: pathlib.Path) -> list
         encoding="utf-8",
     )
     return [
-        f"mcp:{server_name}@.automata/repl-mcp.toml",
-        f"mcp-server:{server_name}@.automata/repl-mcp.toml",
+        f"mcp:{server_name}@.replen/repl-mcp.toml",
+        f"mcp-server:{server_name}@.replen/repl-mcp.toml",
     ]
 
 
@@ -322,16 +321,16 @@ def prepare_task(task: dict[str, Any], base_url: str) -> tuple[pathlib.Path, lis
         ensure_kernel_workspace()
         write_provider_config(workspace, base_url, "online-kernel")
         artifacts = [
-            "provider:opencode@.automata/workspace.toml",
-            "route:routing@.automata/workspace.toml",
+            "provider:opencode@.replen/workspace.toml",
+            "route:routing@.replen/workspace.toml",
         ]
         return workspace, accept_trust(workspace, artifacts)
     reset_workspace(workspace)
     write_provider_config(workspace, base_url, "online-live")
     write_assets(task, workspace)
     artifacts = [
-        "provider:opencode@.automata/workspace.toml",
-        "route:routing@.automata/workspace.toml",
+        "provider:opencode@.replen/workspace.toml",
+        "route:routing@.replen/workspace.toml",
     ]
     if task["id"] == "tb2-git-leak-recovery":
         prepare_git_leak_workspace(workspace)
@@ -352,8 +351,8 @@ def build_prompt(task: dict[str, Any]) -> str:
         )
     note = str(task.get("harness_note", ""))
     common = (
-        "`automata` and `ai` are pre-bound in cells; never import them. "
-        "Use canonical calls such as automata.fs.write(path, content) or legacy "
+        "`replen` and `ai` are pre-bound in cells; never import them. "
+        "Use canonical calls such as replen.fs.write(path, content) or legacy "
         "ai.fs.write(path=..., text=...). Never call print or show on a dict. "
     )
     if kind == "answer-block":
@@ -539,7 +538,7 @@ def verify_mcp_report(task: dict[str, Any], workspace: pathlib.Path) -> dict[str
     checks["missing_values"] = missing_values
     called_tools: list[str] = []
     for log_path in (
-        workspace / ".automata" / "mcp" / "math_calls.jsonl",
+        workspace / ".replen" / "mcp" / "math_calls.jsonl",
         workspace / "math_mcp_calls.jsonl",
     ):
         if not log_path.is_file():
@@ -657,7 +656,7 @@ def http_json(
         request = urllib.request.Request(
             url,
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json", "X-Automata-UI": "1"},
+            headers={"Content-Type": "application/json", "X-Replen-UI": "1"},
             method="POST",
         )
     try:
@@ -682,17 +681,17 @@ def prepare_plugin_workspace(base_url: str) -> tuple[pathlib.Path, list[str]]:
         *ALLOW_RULES,
     ]
     rendered = ",\n".join(f'  "{rule}"' for rule in dict.fromkeys(allow_rules))
-    (workspace / ".automata" / "permissions.toml").write_text(
+    (workspace / ".replen" / "permissions.toml").write_text(
         f'[permissions]\nmode = "allow"\nallow = [\n{rendered}\n]\n',
         encoding="utf-8",
     )
-    plugins_root = workspace / ".automata" / "plugins"
+    plugins_root = workspace / ".replen" / "plugins"
     plugins_root.mkdir(parents=True, exist_ok=True)
     go_bin = shutil.which("go")
     if go_bin is None:
         raise RuntimeError("go toolchain is required to build plugins")
     for name in PLUGIN_NAMES:
-        source = ROOT.parent / f"automata-plugin-{name}"
+        source = ROOT.parent / f"replen-plugin-{name}"
         manifest = tomllib.loads((source / "plugin.toml").read_text(encoding="utf-8"))
         entry = str(manifest["entry"])
         target = plugins_root / name
@@ -710,12 +709,9 @@ def prepare_plugin_workspace(base_url: str) -> tuple[pathlib.Path, list[str]]:
         if completed.returncode != 0:
             raise RuntimeError(f"go build {name} failed: {completed.stderr}")
     artifacts = [
-        "provider:opencode@.automata/workspace.toml",
-        "route:routing@.automata/workspace.toml",
-        *[
-            f"plugin:{name}@.automata/plugins/{name}/plugin.toml"
-            for name in PLUGIN_NAMES
-        ],
+        "provider:opencode@.replen/workspace.toml",
+        "route:routing@.replen/workspace.toml",
+        *[f"plugin:{name}@.replen/plugins/{name}/plugin.toml" for name in PLUGIN_NAMES],
     ]
     return workspace, accept_trust(workspace, artifacts)
 
@@ -768,7 +764,7 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
             session_id = str((created.get("session") or {}).get("id") or "")
         checks["new_session"] = status == 200 and bool(session_id)
         prompt = (
-            "Use automata.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK') "
+            "Use replen.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK') "
             "and then call ai.operator.stop(reason='plugin task complete') in a final cell. "
             "Never call print or show."
         )
@@ -803,12 +799,12 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
         commands = final.get("plugin_commands") or []
         checks["plugin_control_loaded"] = isinstance(controls, dict) and bool(controls)
         checks["ui_panels_command_listed"] = any(
-            item.get("id") == "automata-ui.status" for item in commands
+            item.get("id") == "replen-ui.status" for item in commands
         )
 
         status, status_result = http_json(
             base + "/api/action",
-            {"type": "plugin_command", "id": "automata-ui.status"},
+            {"type": "plugin_command", "id": "replen-ui.status"},
         )
         effects = (
             status_result.get("plugin_effects", [])
@@ -818,18 +814,17 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
         checks["plugin_command_status"] = (
             status == 200
             and isinstance(status_result, dict)
-            and (status_result.get("plugin_command") or {}).get("plugin")
-            == "automata-ui"
+            and (status_result.get("plugin_command") or {}).get("plugin") == "replen-ui"
             and any(
                 effect.get("type") == "notify"
-                and "automata-ui plugin active" in str(effect.get("text", ""))
+                and "replen-ui plugin active" in str(effect.get("text", ""))
                 for effect in effects
             )
         )
 
         status, theme_result = http_json(
             base + "/api/action",
-            {"type": "plugin_action", "id": "automata-ui.cycle-theme"},
+            {"type": "plugin_action", "id": "replen-ui.cycle-theme"},
         )
         theme_effects = (
             theme_result.get("plugin_effects", [])
@@ -843,7 +838,7 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
 
         status, todo_result = http_json(
             base + "/api/action",
-            {"type": "plugin_action", "id": "automata-todo.open"},
+            {"type": "plugin_action", "id": "replen-todo.open"},
         )
         todo_effects = (
             todo_result.get("plugin_effects", [])
@@ -859,7 +854,7 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
             base + "/api/action",
             {
                 "type": "plugin_action",
-                "id": "automata-goal.command",
+                "id": "replen-goal.command",
                 "context": {"args": "set --tokens 500 --turns 4 plugin goal live task"},
             },
         )
@@ -875,7 +870,7 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
             base + "/api/action",
             {
                 "type": "plugin_action",
-                "id": "automata-goal.command",
+                "id": "replen-goal.command",
                 "context": {"args": "complete plugin goal done"},
             },
         )
@@ -918,17 +913,17 @@ def run_plugin_task(base_url: str, label: str) -> dict[str, Any]:
     return {
         "id": "plugin-runtime-live",
         "category": "plugin",
-        "source": "Automata Go plugin runtime (goal/todo/ui-panels) with real provider session",
+        "source": "Replen Go plugin runtime (goal/todo/ui-panels) with real provider session",
         "provenance": {
             "plugins": [
-                f"https://github.com/Automata-Harness/automata-plugin-{name}"
+                f"https://github.com/Automata-Harness/replen-plugin-{name}"
                 for name in PLUGIN_NAMES
             ],
-            "runtime": "automatad serve + automata-web /api/action",
+            "runtime": "replend serve + replen-web /api/action",
             "provider": PROVIDER,
             "model": MODEL,
         },
-        "prompt": "Use automata.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK') ...",
+        "prompt": "Use replen.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK') ...",
         "success": success,
         "exit_code": 0 if success else 1,
         "elapsed_s": round(time.time() - started, 2),
@@ -1063,7 +1058,7 @@ def main() -> int:
             rows.append(row)
         if only is None or "plugin-runtime-live" in only:
             print(
-                "RUN plugin-runtime-live (Automata Go plugins + real provider)",
+                "RUN plugin-runtime-live (Replen Go plugins + real provider)",
                 flush=True,
             )
             try:
@@ -1072,14 +1067,14 @@ def main() -> int:
                 plugin_row = {
                     "id": "plugin-runtime-live",
                     "category": "plugin",
-                    "source": "Automata Go plugin runtime",
+                    "source": "Replen Go plugin runtime",
                     "provenance": {
                         "plugins": [
-                            f"https://github.com/Automata-Harness/automata-plugin-{name}"
+                            f"https://github.com/Automata-Harness/replen-plugin-{name}"
                             for name in PLUGIN_NAMES
                         ]
                     },
-                    "prompt": "Automata Go plugin runtime with a real provider session",
+                    "prompt": "Replen Go plugin runtime with a real provider session",
                     "success": False,
                     "exit_code": -1,
                     "elapsed_s": 0.0,

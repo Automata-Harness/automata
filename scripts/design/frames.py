@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Capture, diff and structurally score `automata-tui` text frames.
+"""Capture, diff and structurally score `replen-tui` text frames.
 
-The client renders its committed screens to text through `automata-tui --snapshot
-<dir>` (see `crates/automata-tui/src/snapshot.rs`). That writer opens no terminal,
+The client renders its committed screens to text through `replen-tui --snapshot
+<dir>` (see `crates/replen-tui/src/snapshot.rs`). That writer opens no terminal,
 reads no environment and touches no clock, so the frame it writes is a pure
 function of the app and a size. This tool is the loop around it, for an agent
 that must iterate without a person looking at the screen:
@@ -280,12 +280,12 @@ def manifest_document(frames: list[Frame]) -> dict[str, object]:
 def resolve_binary() -> Path | None:
     """Return an already-built client, or `None` to run it through cargo.
 
-    `AUTOMATA_TUI_BIN` wins, then a binary in `CARGO_TARGET_DIR` (the lane's own
+    `REPLEN_TUI_BIN` wins, then a binary in `CARGO_TARGET_DIR` (the lane's own
     cache) and then the checkout's `target/`. Falling back to `cargo run` keeps
     the tool usable in a fresh tree; a lane that already built the client never
     pays for a second build.
     """
-    explicit = os.environ.get("AUTOMATA_TUI_BIN")
+    explicit = os.environ.get("REPLEN_TUI_BIN")
     if explicit is not None:
         return Path(explicit)
     roots: list[Path] = []
@@ -295,7 +295,7 @@ def resolve_binary() -> Path | None:
     roots.append(ROOT / "target")
     for root in roots:
         for profile in ("debug", "release"):
-            candidate = root / profile / "automata-tui"
+            candidate = root / profile / "replen-tui"
             if candidate.is_file():
                 return candidate
     return None
@@ -314,7 +314,7 @@ def snapshot_command(directory: Path, binary: Path | None) -> list[str]:
         "--quiet",
         "--locked",
         "-p",
-        "automata-tui",
+        "replen-tui",
         "--",
         "--snapshot",
         str(directory),

@@ -5,7 +5,7 @@
 # step does not exist yet: the provider adapter is here but there is no daemon
 # budget to spend, so no model call is made by this gate. What does exist is the
 # next layer down, and R2.13 built it: a real CPython kernel started through
-# `automata-sandbox-exec` with the kernel profile, plus the suites that kill it,
+# `replen-sandbox-exec` with the kernel profile, plus the suites that kill it,
 # restart it and run the escape fixtures through a cell. Those are the `#[ignore]`
 # tests in `crates/*/tests/live_*.rs`, and this is where they run.
 #
@@ -21,7 +21,7 @@
 #
 # # The opt-in
 #
-# `AUTOMATA_LIVE=1`, before any tool is looked for. The gate will spend money the
+# `REPLEN_LIVE=1`, before any tool is looked for. The gate will spend money the
 # moment a provider/model step lands, and F0.2's exit-code contract
 # (`scripts/gates/exit_codes_test.sh`) proves the refusal is exit 2, from the
 # real script, with no tool touched.
@@ -47,8 +47,8 @@ CDPATH=
 . "$(dirname -- "$0")/lib.sh"
 cd "$ROOT"
 
-[ "${AUTOMATA_LIVE:-}" = "1" ] || cannot_run \
-    "AUTOMATA_LIVE is not 1: the live gate spends money and is opt-in only"
+[ "${REPLEN_LIVE:-}" = "1" ] || cannot_run \
+    "REPLEN_LIVE is not 1: the live gate spends money and is opt-in only"
 
 # The same floor `offline.sh` states, checked before this gate's own steps. The
 # chained offline gate checks it again; a standalone live run must give the same
@@ -70,7 +70,7 @@ run_step "offline gate" sh "$ROOT/scripts/gates/offline.sh"
 # gate's `cargo test --workspace` already built it. The explicit build is the
 # gate's own statement of the prerequisite: a cached test graph that skipped the
 # bin would otherwise fail inside the suite with a message about a missing file.
-run_step "sandbox launcher" cargo build -p automata-sandbox-exec --locked
+run_step "sandbox launcher" cargo build -p replen-sandbox-exec --locked
 
 # The lookup is done once, outside the step, so the digest can say whether the
 # placeholder applies after the step passes. The set of live targets does not

@@ -43,7 +43,7 @@ to go green, so the refusal is the aggregation's and not the fixture's.
 Three cases remove a check from a copy of a script and require the same fixture
 to change its answer: the refusal belongs to the check, not to the fixture.
 
-The fixture root follows the harness's scratch helper: `AUTOMATA_TEST_TMPDIR` when it
+The fixture root follows the harness's scratch helper: `REPLEN_TEST_TMPDIR` when it
 is set (and it must exist), `/tmp/opencode` otherwise, never the checkout and
 never the process temporary directory, which honours `TMPDIR`. Each case gets
 its own `mkdtemp` under that root, and every fixture is removed; a cleanup that
@@ -69,7 +69,7 @@ if TYPE_CHECKING:
 HERE = Path(__file__).resolve().parent
 PARITY = HERE / "parity.py"
 WRAPPER = HERE / "parity.sh"
-SCRATCH_NAME = "automata-parity-test"
+SCRATCH_NAME = "replen-parity-test"
 
 CARGO = """#!/bin/sh
 printf 'knowledge::corpus::parses: test\\n'
@@ -103,8 +103,8 @@ KNOWLEDGE_TOOLS = [
 RESEARCH_TOOLS = ["citations", "get", "library", "search"]
 
 GOOD_KEPT = [
-    "| corpus parsing | `cargo test -p automata-knowledge --locked -- corpus` |\n",
-    "| budget envelopes | `crates/automata-knowledge/src/tools.rs` |\n",
+    "| corpus parsing | `cargo test -p replen-knowledge --locked -- corpus` |\n",
+    "| budget envelopes | `crates/replen-knowledge/src/tools.rs` |\n",
 ]
 GOOD_DROPPED = ["| embeddings path | `X7.9` |\n"]
 
@@ -126,7 +126,7 @@ def case(name: str) -> Callable[[Callable[[Path], None]], Callable[[Path], None]
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
 
     The same rule `unsafe_test.py` and `deps_test.py` follow, so one variable
     moves every suite. A configured root must already exist: the variable names
@@ -134,12 +134,12 @@ def scratch_root() -> Path:
     a new tree in a place nobody named. The default is created when missing. A
     root that cannot be created tested nothing, so it is also exit 2.
     """
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -155,7 +155,7 @@ def scratch_root() -> Path:
 
 def board_item(root: Path, item: str, state: str) -> None:
     """Write a board item in the shape `dispatch.py validate` expects to read."""
-    (root / ".automata" / "todo" / f"{item}.md").write_text(
+    (root / ".replen" / "todo" / f"{item}.md").write_text(
         f"---\nid: {item}\ntitle: {item}\nstate: {state}\n---\n\n# {item}\n",
         encoding="utf-8",
     )
@@ -168,11 +168,11 @@ def make_fixture() -> Path:
     except OSError as error:
         raise CannotRunError(f"the fixture could not be created: {error}") from error
     (root / "docs" / "migration").mkdir(parents=True)
-    (root / "crates" / "automata-knowledge" / "src").mkdir(parents=True)
-    (root / "crates" / "automata-knowledge" / "src" / "tools.rs").write_text(
+    (root / "crates" / "replen-knowledge" / "src").mkdir(parents=True)
+    (root / "crates" / "replen-knowledge" / "src" / "tools.rs").write_text(
         "// the budget envelope rule\n", encoding="utf-8"
     )
-    (root / ".automata" / "todo").mkdir(parents=True)
+    (root / ".replen" / "todo").mkdir(parents=True)
     board_item(root, "X7.9", "open")
     board_item(root, "X7.8", "closed")
     (root / "bin").mkdir()
@@ -366,7 +366,7 @@ def _(root: Path) -> None:
         root,
         checked(
             [
-                "| corpus parsing | `cargo test -p automata-knowledge --locked -- no_such_test` |\n"
+                "| corpus parsing | `cargo test -p replen-knowledge --locked -- no_such_test` |\n"
             ],
             GOOD_DROPPED,
         ),
@@ -395,7 +395,7 @@ def _(root: Path) -> None:
     write_record(
         root,
         checked(
-            ["| budget envelopes | `crates/automata-knowledge/src/absent.rs` |\n"],
+            ["| budget envelopes | `crates/replen-knowledge/src/absent.rs` |\n"],
             GOOD_DROPPED,
         ),
     )
@@ -475,7 +475,7 @@ def _(root: Path) -> None:
         root,
         unverifiable()
         + "\n| Behaviour | Test |\n|---|---|\n"
-        + "| corpus parsing | `cargo test -p automata-knowledge --locked -- corpus` |\n",
+        + "| corpus parsing | `cargo test -p replen-knowledge --locked -- corpus` |\n",
     )
     result = run(root, "knowledge")
     check(result, 1)
@@ -611,7 +611,7 @@ def _(root: Path) -> None:
         root,
         checked(
             [
-                "| corpus parsing | `cargo test -p automata-knowledge --locked -- no_such_test` |\n"
+                "| corpus parsing | `cargo test -p replen-knowledge --locked -- no_such_test` |\n"
             ],
             GOOD_DROPPED,
         ),
@@ -636,7 +636,7 @@ def _(root: Path) -> None:
 # A kept claim that cannot hold: the filter matches none of the two tests the
 # `cargo` stand-in lists, so `parity.py` answers 1 and the wrapper must carry it.
 RED_KEPT = [
-    "| corpus parsing | `cargo test -p automata-knowledge --locked -- no_such_test` |\n"
+    "| corpus parsing | `cargo test -p replen-knowledge --locked -- no_such_test` |\n"
 ]
 # Bytes that are not UTF-8. `parity.py` reads a record as UTF-8, so this is the
 # one way to reach its cannot-run branch with a file that does exist: the

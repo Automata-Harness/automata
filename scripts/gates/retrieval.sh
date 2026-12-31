@@ -104,7 +104,7 @@ if [ -n "$pinned" ]; then
     fail
 fi
 
-fixed_test_env cargo test -p automata-knowledge --locked --test golden -- --nocapture >"$step_log" 2>&1 || fail
+fixed_test_env cargo test -p replen-knowledge --locked --test golden -- --nocapture >"$step_log" 2>&1 || fail
 
 # `cargo test --nocapture` writes `test <name> ... ` with no trailing newline
 # before the test's own stdout, so an interleaved run delivers the totals as

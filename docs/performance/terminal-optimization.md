@@ -1,14 +1,14 @@
 # Terminal persistence, snapshot and cold-call optimization (T-19)
 
 Date: 2026-12-25. Status: implemented and verified by T-19.
-Fix commit: automata-base 063597a6e84252713fdad50df6888a319eb92dd0.
+Fix commit: replen-base 063597a6e84252713fdad50df6888a319eb92dd0.
 
 ## Changes
 
 - State persistence no longer recursively redacts the entire already-redacted state on every write; tombstone reason/transcript_ref and snapshot generated_from are redacted at source. JournalRecord.to_dict results are cached for immutable records, and redundant handler-level persists in create/update/notify/terminate were removed so journal intent/outcome persistence remains the single durable write path.
 - Snapshot generation returns already-redacted terminal summaries, notifications, tombstones and subscriptions without a second full recursive redaction pass.
 - Redactor combines token-shape patterns into one compiled regex pass.
-- Package loading is namespace-lazy (todo call loads only todo) and package manifest discovery is cached by manifest size/mtime/sha256 signature so repeated hosts avoid re-parsing bundled tool.toml prompts; the profile fixture now provides session_dir so automata.todo.list_items executes successfully.
+- Package loading is namespace-lazy (todo call loads only todo) and package manifest discovery is cached by manifest size/mtime/sha256 signature so repeated hosts avoid re-parsing bundled tool.toml prompts; the profile fixture now provides session_dir so replen.todo.list_items executes successfully.
 
 ## Before/after comparison (same harness, two runs each)
 

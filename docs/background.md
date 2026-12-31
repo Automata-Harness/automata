@@ -2,13 +2,13 @@
 
 Background tasks let one workspace run several independent workers at once
 without sharing a checkout, credential environment or artifact directory. The
-lease store is file-backed under `<workspace>/.automata/state/background/`
+lease store is file-backed under `<workspace>/.replen/state/background/`
 (`tasks.json`, `limits.json`, per-task `stdout.log`, `stderr.log`, `brief.txt`,
 `inbox.log`, `exit` and `artifacts/`, all mode `0600` inside mode `0700`).
 Each task also owns one git worktree and branch:
 
 ```text
-<workspace>/.automata/worktrees/<task-id>   branch bg/<task-id>
+<workspace>/.replen/worktrees/<task-id>   branch bg/<task-id>
 ```
 
 The worker model is deliberately closed and versioned:
@@ -22,7 +22,7 @@ The worker model is deliberately closed and versioned:
 
 ## Lease and limit model
 
-`automata bg limits` persists the limits used by every later CLI and web
+`replen bg limits` persists the limits used by every later CLI and web
 action:
 
 | Field                    | Meaning                                  | Default |
@@ -44,15 +44,15 @@ reservation. Every mutation rewrites `tasks.json` atomically.
 
 Workers are started in their own process group with `env_clear()` and only
 these variables are set: `PATH`, `LANG=C.UTF-8`, `HOME`, `TMPDIR`,
-`XDG_CACHE_HOME`, `AUTOMATA_HOME`, `AUTOMATA_STATE_DIR`, `AUTOMATA_TASK_ID`,
-`AUTOMATA_TASK_BRIEF`, `AUTOMATA_TASK_INBOX`, `AUTOMATA_TASK_ARTIFACTS`,
-`AUTOMATA_TASK_EXIT`, `AUTOMATA_NETWORK`, plus explicit safe `KEY=VALUE`
+`XDG_CACHE_HOME`, `REPLEN_HOME`, `REPLEN_STATE_DIR`, `REPLEN_TASK_ID`,
+`REPLEN_TASK_BRIEF`, `REPLEN_TASK_INBOX`, `REPLEN_TASK_ARTIFACTS`,
+`REPLEN_TASK_EXIT`, `REPLEN_NETWORK`, plus explicit safe `KEY=VALUE`
 entries declared at start. Any explicit name containing `KEY`, `TOKEN`,
 `SECRET`, `PASSWORD`, `CREDENTIAL`, `AUTH` or `COOKIE` is refused by name, so a
 parent provider credential cannot arrive by environment inheritance.
 
 `network` is `off` by default; `on` and `proxy:HOST:PORT` are explicit worker
-policy values exported as `AUTOMATA_NETWORK` for the worker/sandbox launcher to
+policy values exported as `REPLEN_NETWORK` for the worker/sandbox launcher to
 honour. The launcher is responsible for enforcing the sandbox boundary; this
 layer enforces workspace isolation, environment hygiene, per-task artifact
 transfer/cleanup and bounded lifecycle.
@@ -60,23 +60,23 @@ transfer/cleanup and bounded lifecycle.
 ## CLI commands
 
 ```sh
-automata bg limits --max-concurrency 2 --rate-limit 30 --budget-total 200000
-automata bg start --title "fix parser" --priority 2 --brief "fix tests" \
+replen bg limits --max-concurrency 2 --rate-limit 30 --budget-total 200000
+replen bg start --title "fix parser" --priority 2 --brief "fix tests" \
   -- /path/to/worker --flag
-automata bg list
-automata bg status --id <task-id>
-automata bg logs --id <task-id> --tail 4000
-automata bg pause --id <task-id>
-automata bg resume --id <task-id>
-automata bg steer --id <task-id> --message "focus on the failing case"
-automata bg fork --id <task-id>
-automata bg diff --id <task-id>
-automata bg cleanup --id <task-id> [--force]
-automata bg recover
+replen bg list
+replen bg status --id <task-id>
+replen bg logs --id <task-id> --tail 4000
+replen bg pause --id <task-id>
+replen bg resume --id <task-id>
+replen bg steer --id <task-id> --message "focus on the failing case"
+replen bg fork --id <task-id>
+replen bg diff --id <task-id>
+replen bg cleanup --id <task-id> [--force]
+replen bg recover
 ```
 
 Output is JSON for every verb. `steer` appends a timestamped line to the task
-inbox (exposed as `AUTOMATA_TASK_INBOX`); pause/resume send `SIGSTOP`/`SIGCONT`
+inbox (exposed as `REPLEN_TASK_INBOX`); pause/resume send `SIGSTOP`/`SIGCONT`
 to the worker process group; cancel sends `SIGKILL` to the group. `fork` creates
 a fresh task and worktree with the same worker spec and a parent link for depth
 accounting. `diff` returns `git status --short`, diff stat, diff body and bounded
@@ -102,7 +102,7 @@ They pass through the same same-origin marker, action rate limit and file
 store as the CLI. `background_start` accepts the `TaskSpec` fields directly
 (`title`, `program`, `args`, `brief`, `env`, `priority`, `budget_tokens`,
 `network`, `parent`). Background commands are explicit local operator actions;
-the loopback backend is trusted at the same level as `automata run`.
+the loopback backend is trusted at the same level as `replen run`.
 
 ## Benchmarks and thresholds
 

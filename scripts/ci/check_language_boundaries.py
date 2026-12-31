@@ -10,13 +10,13 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMPONENT_CRATES = {
-    "automata-cli",
-    "automata-daemon",
-    "automata-web",
-    "automata-ui-web",
-    "automata-tui",
-    "automata-tui-mcp",
-    "automata-gui",
+    "replen-cli",
+    "replen-daemon",
+    "replen-web",
+    "replen-ui-web",
+    "replen-tui",
+    "replen-tui-mcp",
+    "replen-gui",
 }
 SUBMODULE_PATHS = [
     "components/base",
@@ -67,13 +67,13 @@ def check_root(root: pathlib.Path) -> list[str]:
         problems.append(f"umbrella workspace members changed: {members}")
     # No duplicated component source at umbrella root.
     for duplicate in [
-        "python/automata_runtime",
+        "python/replen_runtime",
         "extensions/repl-tools",
-        "components/base/crates/automata-core",
+        "components/base/crates/replen-core",
     ]:
         if (
             root / duplicate
-        ).exists() and duplicate != "components/base/crates/automata-core":
+        ).exists() and duplicate != "components/base/crates/replen-core":
             problems.append(f"duplicated component path at umbrella root: {duplicate}")
     # Base crates may not depend on component crates.
     base = root / "components/base"
@@ -84,18 +84,18 @@ def check_root(root: pathlib.Path) -> list[str]:
                 f"{manifest.relative_to(root)} depends on component crates {sorted(bad)}"
             )
     # Facade stays free of UI/daemon/adapter crates.
-    facade = base / "crates/automata-base/Cargo.toml"
+    facade = base / "crates/replen-base/Cargo.toml"
     if not facade.is_file():
         problems.append("base facade crate missing")
     else:
-        forbidden = {"automata-ui", "automata-app", "automata-evals"} | COMPONENT_CRATES
+        forbidden = {"replen-ui", "replen-app", "replen-evals"} | COMPONENT_CRATES
         present = dependencies(facade) & forbidden
         if present:
             problems.append(f"base facade depends on {sorted(present)}")
     # Umbrella crates may only depend on base crates.
-    allowed_prefix = "automata-"
+    allowed_prefix = "replen-"
     umbrella_members = {p.parent.name for p in (root / "crates").glob("*/Cargo.toml")}
-    if umbrella_members != {"automata-bench", "automata-coord"}:
+    if umbrella_members != {"replen-bench", "replen-coord"}:
         problems.append(f"unexpected umbrella crates: {sorted(umbrella_members)}")
     for manifest in sorted((root / "crates").glob("*/Cargo.toml")):
         data = tomllib.loads(manifest.read_text(encoding="utf-8"))
@@ -112,7 +112,7 @@ def check_root(root: pathlib.Path) -> list[str]:
                         )
                     elif (
                         spec.get("git")
-                        != "https://github.com/Automata-Harness/automata-base.git"
+                        != "https://github.com/Automata-Harness/replen-base.git"
                     ):
                         problems.append(
                             f"{manifest.relative_to(root)} {name} must resolve base crates from the GitHub base repository"

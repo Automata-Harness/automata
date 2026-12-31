@@ -8,11 +8,11 @@
   },
   "mcp": {
     "servers": {
-      "automata-tui": {
+      "replen-tui": {
         "type": "local",
-        "command": ["./target/debug/automata-tui-mcp"],
+        "command": ["./target/debug/replen-tui-mcp"],
         "environment": {
-          "AUTOMATA_TUI_BIN": "./target/debug/automata-tui"
+          "REPLEN_TUI_BIN": "./target/debug/replen-tui"
         },
         "disabled": false,
         "timeout": {

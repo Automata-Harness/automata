@@ -4,11 +4,11 @@ Date: 2026-12-25. Status: implemented and verified by T-15.
 
 ## Stress harness and tracing
 
-`python/automata_runtime/terminal_stress.py` is the committed randomized
+`python/replen_runtime/terminal_stress.py` is the committed randomized
 stress harness and CLI:
 
 ```sh
-PYTHONPATH=python uv run --frozen python -m automata_runtime.terminal_stress \
+PYTHONPATH=python uv run --frozen python -m replen_runtime.terminal_stress \
   --schedules 1000 --reload-schedules 100 \
   --trace-out stress-trace.jsonl --reload-trace-out reload-trace.jsonl
 ```
@@ -28,7 +28,7 @@ compaction snapshots, notifications and crash reload.
 
 ## Defects found, root causes and fixes
 
-Fix commit: `automata-base d5a12c7c9db1b08049b78f3bb761a7a9d76d89f9` (all
+Fix commit: `replen-base d5a12c7c9db1b08049b78f3bb761a7a9d76d89f9` (all
 six fixes and stress harness below). Baseline failing-before logs are archived
 in `/tmp/opencode/evidence/T-15/`.
 

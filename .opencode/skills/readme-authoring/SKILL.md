@@ -46,10 +46,10 @@ Cargo metadata for a published crate:
 
 ```toml
 repository = "https://github.com/Automata-Harness/<repo>"
-homepage = "https://github.com/Automata-Harness/automata"
+homepage = "https://github.com/Automata-Harness/replen"
 documentation = "https://docs.rs/<crate>"
 readme = "README.md"
-keywords = ["automata", "..."]      # 5 max, lowercase
+keywords = ["replen", "..."]      # 5 max, lowercase
 categories = ["development-tools"]
 [package.metadata.docs.rs]
 all-features = true

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Shared fake Automata daemon for IDE client conformance tests.
+"""Shared fake Replen daemon for IDE client conformance tests.
 
 Speaks the documented local JSON-RPC 1.1 protocol over a Unix socket. It is a
 deterministic fixture: one fixture session, one prompt flow with a display diff,
@@ -231,7 +231,7 @@ class Connection:
                     "artifact": "workflow:board",
                     "kind": "workflow",
                     "id": "board",
-                    "path": ".automata/workflows/board.toml",
+                    "path": ".replen/workflows/board.toml",
                     "hash": "abc123",
                     "risk": "carries 2 commands",
                     "state": "pending",
@@ -288,7 +288,7 @@ class Connection:
                 request_id,
                 {
                     "protocol": "1.1",
-                    "server": {"name": "automatad", "version": "0.1.0"},
+                    "server": {"name": "replend", "version": "0.1.0"},
                     "features": ["event.cursor", "event.filter", "session.multiplex"],
                 },
             )

@@ -20,7 +20,7 @@ Anti-generic guardrails:
 - One accent role, semantic status roles and tabular numerics only.
 - Every icon has a text label or accessible name; every action is reachable by
   keyboard.
-- No hardcoded palette outside token adapters (automata-ui Rust theme and the
+- No hardcoded palette outside token adapters (replen-ui Rust theme and the
   Web CSS token adapter).
 - Motion is functional (state transitions, focus, streaming) and disabled
   under reduced motion.
@@ -37,11 +37,11 @@ Anti-generic guardrails:
 
 Inventory commands:
 
-- Web: node automata-daemon/tests/web/run.mjs (owner, observer, mobile,
+- Web: node replen-daemon/tests/web/run.mjs (owner, observer, mobile,
   replay/journal, offline, theme, semantic cells).
-- TUI: bash automata-tui/tests/tui/run.sh, tests/tui/mcp.sh,
-  node automata-tui/tests/tui/autostart.mjs.
-- GUI: bash automata-gui/tests/gui/run.sh (Xvfb/xdotool/ImageMagick) and
+- TUI: bash replen-tui/tests/tui/run.sh, tests/tui/mcp.sh,
+  node replen-tui/tests/tui/autostart.mjs.
+- GUI: bash replen-gui/tests/gui/run.sh (Xvfb/xdotool/ImageMagick) and
   kittest/unit tests via cargo.
 
 ## Information architecture and navigation
@@ -78,7 +78,7 @@ Inventory commands:
 
 ## Token, typography, focus and motion contract
 
-Semantic roles (single source: automata-ui ThemeCatalog; Web adapter mirrors
+Semantic roles (single source: replen-ui ThemeCatalog; Web adapter mirrors
 them as CSS custom properties):
 
 - background/surface/surface-raised, text/muted/faint, accent, success,
@@ -95,7 +95,7 @@ them as CSS custom properties):
 - Motion: 120-200ms ease-out for state transitions; streaming updates do not
   animate layout; prefers-reduced-motion/reduced-motion disables animation.
 - Contrast: body text >= 4.5:1, large text >= 3:1, focus/control boundary >=
-  3:1; existing automata-ui validate_contrast thresholds are the minimum.
+  3:1; existing replen-ui validate_contrast thresholds are the minimum.
 - Touch targets: >= 44x44 CSS px on mobile; keyboard targets >= 24x24.
 
 ## Accessibility acceptance criteria
@@ -125,7 +125,7 @@ enter model context.
 ## Compatibility plan
 
 - PP-11 region IDs/plugin documents: preserve protected regions and fixture
-  compatibility in automata-ui document.rs; plugin document overrides remain
+  compatibility in replen-ui document.rs; plugin document overrides remain
   validated and fail closed; region ids stay stable across Web/TUI/GUI.
 - SW-04 parity tests: keep existing Web/TUI/GUI parity and golden tests green;
   update snapshots only for intentional terminal-first layout changes.
@@ -142,21 +142,21 @@ enter model context.
 
 ## T-31..T-37 acceptance mapping
 
-| Item | Contract requirement                                                                 | Verification command / artifact                                                                        |
-| ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| T-31 | shared tokens/theme roles/primitives, parity, contrast/focus/motion, PP-11 overrides | cargo tests in automata-ui + automata-ui-web token parity; Web CSS/token checks; logs in evidence T-31 |
-| T-32 | Web terminal-first workspace, observer/replay, a11y/mobile, virtualization           | node tests/web/run.mjs + screenshots; evidence T-32                                                    |
-| T-33 | TUI terminal panes, observer, replay, resize/themes, golden frames                   | tests/tui/run.sh, mcp.sh, autostart.mjs; evidence T-33                                                 |
-| T-34 | GUI terminal-first nav, observer/replay, kittest/Xvfb screenshots                    | cargo test automata-gui + tests/gui/run.sh; evidence T-34                                              |
-| T-35 | UI protocol/state, multi-client parity, sanitization, performance budgets            | cargo tests + Playwright/TUI/GUI protocol tests; performance logs; evidence T-35                       |
-| T-36 | cross-surface accessibility/visual/E2E acceptance, mutation proof                    | Web Playwright + TUI golden + GUI kittest/Xvfb consolidated; evidence T-36                             |
-| T-37 | docs, screenshots/demo fixture, migration notes                                      | docs link/format checks + smoke commands; evidence T-37                                                |
+| Item | Contract requirement                                                                 | Verification command / artifact                                                                    |
+| ---- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| T-31 | shared tokens/theme roles/primitives, parity, contrast/focus/motion, PP-11 overrides | cargo tests in replen-ui + replen-ui-web token parity; Web CSS/token checks; logs in evidence T-31 |
+| T-32 | Web terminal-first workspace, observer/replay, a11y/mobile, virtualization           | node tests/web/run.mjs + screenshots; evidence T-32                                                |
+| T-33 | TUI terminal panes, observer, replay, resize/themes, golden frames                   | tests/tui/run.sh, mcp.sh, autostart.mjs; evidence T-33                                             |
+| T-34 | GUI terminal-first nav, observer/replay, kittest/Xvfb screenshots                    | cargo test replen-gui + tests/gui/run.sh; evidence T-34                                            |
+| T-35 | UI protocol/state, multi-client parity, sanitization, performance budgets            | cargo tests + Playwright/TUI/GUI protocol tests; performance logs; evidence T-35                   |
+| T-36 | cross-surface accessibility/visual/E2E acceptance, mutation proof                    | Web Playwright + TUI golden + GUI kittest/Xvfb consolidated; evidence T-36                         |
+| T-37 | docs, screenshots/demo fixture, migration notes                                      | docs link/format checks + smoke commands; evidence T-37                                            |
 
 ## Baseline artifacts (T-30 E-30.2)
 
 Tracked baseline artifacts at umbrella dd3390f:
 
-- Web: automata-daemon/tests/web/artifacts/desktop-showcase.png,
+- Web: replen-daemon/tests/web/artifacts/desktop-showcase.png,
   desktop-folio.png, mobile-390.png, mobile-390-menu.png,
   mobile-390-inspector.png, phone-390.png, terminal-owner.png,
   terminal-observer.png, ui-document.png, ui-document-override.png,
@@ -164,11 +164,11 @@ Tracked baseline artifacts at umbrella dd3390f:
   notifications-settings.png, graph-inspector.png, background-panel.png,
   queue-paused.png, operator-question.png, presence-two-clients.png,
   daemon-parity.png, daemon-showcase.png, showcase-after-share.png.
-- TUI: automata-tui/tests/tui/artifacts/tui-showcase-80x24.txt,
+- TUI: replen-tui/tests/tui/artifacts/tui-showcase-80x24.txt,
   tui-showcase-120x36.txt, tui-interaction-showcase.txt, tui-style-folio.txt,
   tui-too-small.txt, tui-color-_.ansi, and artifacts/mcp/_.png/.svg/.ansi/.txt
   (theme, palette, permission, transcript, reduced-motion, plugin styles).
-- GUI: automata-gui/tests/gui/artifacts/gui-showcase.png, gui-palette.png,
+- GUI: replen-gui/tests/gui/artifacts/gui-showcase.png, gui-palette.png,
   gui-palette-closed.png, gui-sidebar-closed.png, gui-help.png.
 
 Baseline inventory command output is archived at
@@ -178,7 +178,7 @@ Baseline inventory command output is archived at
 
 Harness skills used for this contract: frontend-design,
 designing-frontend-interfaces, frontend-design-skills, design-taste-frontend,
-impeccable, tui-design, opentui, automata-ui-design,
+impeccable, tui-design, opentui, replen-ui-design,
 building-accessible-interfaces, technical-writing, ui-ux-pro-max.
 
 External candidate skills (anthropics frontend-design, ibelick improve-ui /

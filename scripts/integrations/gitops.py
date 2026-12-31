@@ -106,7 +106,7 @@ def ensure_worktree(
     base_ref = _base_ref(root, base)
     if worktree_parent is not None:
         worktree_parent.mkdir(parents=True, exist_ok=True)
-    parent = Path(tempfile.mkdtemp(prefix="automata-ci-", dir=worktree_parent))
+    parent = Path(tempfile.mkdtemp(prefix="replen-ci-", dir=worktree_parent))
     worktree = parent / "worktree"
     if branch_exists(root, branch):
         _git(["worktree", "add", str(worktree), branch], cwd=root)
@@ -136,8 +136,8 @@ def commit_all(
     worktree: Path,
     message: str,
     *,
-    name: str = "automata[bot]",
-    email: str = "automata[bot]@users.noreply.invalid",
+    name: str = "replen[bot]",
+    email: str = "replen[bot]@users.noreply.invalid",
 ) -> str:
     """Stage and commit every change, answering the new commit sha."""
     if not has_changes(worktree):

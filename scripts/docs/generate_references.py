@@ -21,7 +21,7 @@ def code(text: str) -> str:
 
 def protocol_methods() -> list[dict[str, str]]:
     """Extract wire methods from Rust source, enriched by docs/protocol.md."""
-    source = (ROOT / "components/base/crates/automata-proto/src/method.rs").read_text(
+    source = (ROOT / "components/base/crates/replen-proto/src/method.rs").read_text(
         encoding="utf-8"
     )
     table = re.search(
@@ -92,15 +92,15 @@ def plugin_runtime() -> tuple[list[str], list[str]]:
 def schema_constants() -> list[dict[str, str]]:
     """Collect schema version constants from selected Rust source files."""
     files = [
-        "components/base/crates/automata-core/src/version.rs",
-        "components/base/crates/automata-proto/src/archive.rs",
-        "components/base/crates/automata-config/src/bootstrap.rs",
-        "components/base/crates/automata-events/src/lib.rs",
-        "components/base/crates/automata-net/src/notify.rs",
-        "components/base/crates/automata-plugins/src/registry.rs",
-        "components/base/crates/automata-plan/src/workflow.rs",
-        "components/daemon/crates/automata-cli/src/run_schema.rs",
-        "components/daemon/crates/automata-cli/src/backup.rs",
+        "components/base/crates/replen-core/src/version.rs",
+        "components/base/crates/replen-proto/src/archive.rs",
+        "components/base/crates/replen-config/src/bootstrap.rs",
+        "components/base/crates/replen-events/src/lib.rs",
+        "components/base/crates/replen-net/src/notify.rs",
+        "components/base/crates/replen-plugins/src/registry.rs",
+        "components/base/crates/replen-plan/src/workflow.rs",
+        "components/daemon/crates/replen-cli/src/run_schema.rs",
+        "components/daemon/crates/replen-cli/src/backup.rs",
     ]
     pattern = re.compile(
         r"pub const ([A-Z0-9_]+)\s*:\s*[^=]+=\s*([^;]+);", re.MULTILINE
@@ -128,7 +128,7 @@ def render_protocol() -> str:
     lines = [
         "# Protocol reference",
         "",
-        "Generated from components/base/crates/automata-proto/src/method.rs and the",
+        "Generated from components/base/crates/replen-proto/src/method.rs and the",
         "protocol method table in docs/protocol.md. Do not edit by hand; run",
         code("python3 scripts/docs/generate_references.py") + ".",
         "",

@@ -894,11 +894,11 @@ CASES: tuple[tuple[str, Callable[[Path], None]], ...] = (
 def fixture_root() -> Path:
     """Return the root every case's copy is built under.
 
-    `/tmp/opencode` is the approved external root and `AUTOMATA_TEST_TMPDIR`
+    `/tmp/opencode` is the approved external root and `REPLEN_TEST_TMPDIR`
     overrides it. It is outside the checkout on purpose: a fixture under
     `target/` is inside a git repository, and the copy is a project of its own.
     """
-    root = Path(os.environ.get("AUTOMATA_TEST_TMPDIR", "/tmp/opencode"))
+    root = Path(os.environ.get("REPLEN_TEST_TMPDIR", "/tmp/opencode"))
     root.mkdir(parents=True, exist_ok=True)
     return root
 
@@ -964,7 +964,7 @@ def run_cases(selected: list[tuple[str, Callable[[Path], None]]], base: Path) ->
     """
     failures = 0
     for name, case in selected:
-        root = Path(tempfile.mkdtemp(prefix="automata-fixtures-", dir=base))
+        root = Path(tempfile.mkdtemp(prefix="replen-fixtures-", dir=base))
         try:
             write_tree(root)
             case(root)

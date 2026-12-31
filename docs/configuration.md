@@ -1,9 +1,9 @@
 # Configuration
 
-Automata configuration is TOML; OpenCode `providers.json` and Pi `models.json`
+Replen configuration is TOML; OpenCode `providers.json` and Pi `models.json`
 templates are also accepted as compatibility imports, and JSON is used for
 machine-readable command output and schemas. Defaults live in the compiled
-`automata-config` crate.
+`replen-config` crate.
 
 ## Files and layers
 
@@ -16,16 +16,16 @@ Each layer contains two files:
 Layers in widening-to-narrowing order:
 
 1. built-in defaults (not on disk);
-2. legacy global `$XDG_CONFIG_HOME/automata` (or `~/.config/automata`), read
+2. legacy global `$XDG_CONFIG_HOME/replen` (or `~/.config/replen`), read
    only as a fallback below the canonical global layer with a deprecation
-   warning; `AUTOMATA_HOME` suppresses it;
-3. global `~/.automata` (override with absolute `AUTOMATA_HOME`);
-4. every existing ancestor `.automata` directory;
-5. active workspace/repository `.automata`;
+   warning; `REPLEN_HOME` suppresses it;
+3. global `~/.replen` (override with absolute `REPLEN_HOME`);
+4. every existing ancestor `.replen` directory;
+5. active workspace/repository `.replen`;
 6. session `--set key=value`;
-7. organization managed policy: `/etc/automata/managed` on Linux,
-   `/Library/Application Support/Automata/managed` on macOS, and
-   `%ProgramData%\Automata\managed` on Windows.
+7. organization managed policy: `/etc/replen/managed` on Linux,
+   `/Library/Application Support/Replen/managed` on macOS, and
+   `%ProgramData%\Replen\managed` on Windows.
 
 The managed layer is applied last, above session flags, and its path is fixed
 by the OS rather than an environment variable. Its directory and TOML files
@@ -34,16 +34,16 @@ production location they must also be owned by root on Unix. The managed layer
 may set ordinary settings and `[managed]`; every other layer that writes
 `[managed]` is refused with a typed error naming the file.
 
-Legacy extension roots (`$XDG_CONFIG_HOME/automata/tools`, `/plugins`,
+Legacy extension roots (`$XDG_CONFIG_HOME/replen/tools`, `/plugins`,
 `/skills`) are searched below the canonical global layer with the same
-precedence rule. `automata config migrate --legacy-global` merges missing values
-from the legacy config pair into `~/.automata` (existing canonical values win),
+precedence rule. `replen config migrate --legacy-global` merges missing values
+from the legacy config pair into `~/.replen` (existing canonical values win),
 backs up each migrated legacy file under the legacy layer's `state/backups/`,
 and leaves legacy extension directories for the operator to move.
 
-Startup bootstrap (`automata-config::bootstrap::ensure_startup`) creates or
+Startup bootstrap (`replen-config::bootstrap::ensure_startup`) creates or
 migrates the global and active workspace layers, and only migrates ancestor
-`.automata` directories that already exist. It never creates `.automata` in an
+`.replen` directories that already exist. It never creates `.replen` in an
 arbitrary parent directory.
 
 Generated `config.toml` and `permissions.toml` are minimal commented skeletons
@@ -80,8 +80,8 @@ runtime before a request or plugin launch.
 | `blocked_interceptors` | interceptor ids or points omitted from registration/invocation |
 | `allow_bypass`         | false refuses daemon operator auto-answer (`--answer`)         |
 | `allow_auto_build`     | false forces source plugins to a prebuilt executable (no auto) |
-| `require_sandbox`      | true refuses the `AUTOMATA_SANDBOX_EXEC` launcher override     |
-| `require_audit`        | true refuses `AUTOMATA_GUARDRAILS=off`                         |
+| `require_sandbox`      | true refuses the `REPLEN_SANDBOX_EXEC` launcher override       |
+| `require_audit`        | true refuses `REPLEN_GUARDRAILS=off`                           |
 | `allow_telemetry`      | reserved policy flag for opt-in telemetry hosts                |
 
 Network and sandbox restrictions use the ordinary keys in the managed layer
@@ -92,41 +92,41 @@ Network and sandbox restrictions use the ordinary keys in the managed layer
 
 ## Writing configuration
 
-`automata config set` uses the canonical writer: every non-policy key is
+`replen config set` uses the canonical writer: every non-policy key is
 written to `config.toml` and every `permissions.*` key to `permissions.toml`,
 preserving comments and formatting through the surgical writer. A layer that
 still contains a legacy split file (`git.toml`, `providers.toml`, ...) is refused
-with a message to migrate first; `automata init` performs that migration into
+with a message to migrate first; `replen init` performs that migration into
 the canonical pair with backups under `state/backups/`.
 
 ## Commands
 
-- `automata config check` (aliases `validate`, `doctor`) resolves every layer
+- `replen config check` (aliases `validate`, `doctor`) resolves every layer
   and prints the files read and keys in force; `--unknown-key-fails` proves an
   unknown key is refused with file, line and key.
-- `automata config explain <key>` prints the winning value, its source layer
+- `replen config explain <key>` prints the winning value, its source layer
   and the lower values it overrode. Absent children of open maps report their
   canonical write target.
-- `automata config set <key> <value>` writes one value through the canonical
-  writer (`--global` targets `~/.automata`).
-- `automata config generate [--global]` creates the minimal canonical
+- `replen config set <key> <value>` writes one value through the canonical
+  writer (`--global` targets `~/.replen`).
+- `replen config generate [--global]` creates the minimal canonical
   `config.toml` + `permissions.toml` pair for the workspace (or global) layer.
-- `automata config migrate` runs the startup bootstrap: migrates legacy split
+- `replen config migrate` runs the startup bootstrap: migrates legacy split
   files with backups under `state/backups/`, generates missing canonical files,
-  and only touches ancestor `.automata` directories that already exist.
+  and only touches ancestor `.replen` directories that already exist.
   `--legacy-global` explicitly migrates the deprecated XDG global layer into the
-  canonical `~/.automata`.
-- `automata config diff` lists keys the layers override against built-in
+  canonical `~/.replen`.
+- `replen config diff` lists keys the layers override against built-in
   defaults.
-- `automata config schema --json [--permissions]` prints the versioned JSON
+- `replen config schema --json [--permissions]` prints the versioned JSON
   Schema (draft 2020-12) for `config.toml` or `permissions.toml` for editor and
   `taplo` validation. TOML remains the configuration format.
-- `automata backup --out <dir> [--include-global]` writes a verified workspace
-  (and optional global) backup; `automata restore --from <dir> [--verify-only]
+- `replen backup --out <dir> [--include-global]` writes a verified workspace
+  (and optional global) backup; `replen restore --from <dir> [--verify-only]
 [--restore-global]` verifies checksums and atomically restores state.
-- `automata supervise [--max-restarts N] [--health-file <path>]` runs the
+- `replen supervise [--max-restarts N] [--health-file <path>]` runs the
   daemon under restart backoff/crash-loop health reporting.
-- `automata permissions explain <action> <resource> [--json]` asks the shared
+- `replen permissions explain <action> <resource> [--json]` asks the shared
   broker policy for one request and prints the decision, winning rule, scope,
   default, considered rules, and each layer's `mode`/`allow`/`deny`
   table. `--set permissions.…=…` adds a session layer; `--root`/`--project`
@@ -149,17 +149,17 @@ over cleartext `http` is refused except for loopback `kind = "local"` provider
 endpoints.
 
 A provider catalogue entry, `providers.json` or `models.json` declared in a
-checkout layer (workspace, project, or an existing parent `.automata` layer) is
+checkout layer (workspace, project, or an existing parent `.replen` layer) is
 a trust artifact, as is any checkout `[routing]` override
 (`route:routing@<path>`). Until
-`automata trust accept provider:<name>@<path>` and
-`automata trust accept route:routing@<path>` pin the current bytes,
-`automata run` refuses the run, a headless daemon refuses to start, and a
+`replen trust accept provider:<name>@<path>` and
+`replen trust accept route:routing@<path>` pin the current bytes,
+`replen run` refuses the run, a headless daemon refuses to start, and a
 client-started daemon does not admit that provider, so a global credential is
 never resolved or sent to an unaccepted endpoint. The canonical and legacy
 global layers are the operator's own and are trusted.
 
-`automata extensions plugins list --surface tui|web|gui` shows manifest
+`replen extensions plugins list --surface tui|web|gui` shows manifest
 `targets`, the effective targets after configuration narrowing (or `disabled`)
 and the originating layer/path; `plugins validate` reports configuration
 overrides that name a surface absent from the manifest.
@@ -171,13 +171,13 @@ overrides that name a surface absent from the manifest.
 | `config.toml` / `permissions.toml` (global, ancestor, workspace) | `schema_version = 1`; comments preserved; newer schema refused                                | per-layer lock, temp+fsync+rename writes, previous bytes copied to `state/backups/` before migration                                     |
 | `sessions/<id>/events.sqlite` + `-wal`/`-shm`                    | SQLite `user_version` forward-only migrations, WAL + `synchronous=FULL`, append-only triggers | transactional migrations; pre-migration copy in `backups/` beside the log; newer schema refused; kill-mid-append leaves no partial event |
 | checkpoints, plans/todo/vault, extension layers and registries   | files/atomic writes; trust pins hash manifest bytes                                           | covered by workspace backup                                                                                                              |
-| `.automata/state/plugins/kv/`                                    | 0600/0700 bounded JSON files                                                                  | covered by workspace backup                                                                                                              |
-| `.automata/state/automations/state.json`                         | schema-v1 durable state                                                                       | corrupt state quarantined as `.corrupt` and restarted                                                                                    |
-| `.automata/state/remote/`                                        | hashed tokens (0600), audit log without secrets                                               | covered by workspace backup                                                                                                              |
-| `.automata/state/run/`                                           | socket (0600), daemon health JSON                                                             | derived/transient; excluded from backup                                                                                                  |
-| global `~/.automata` config, credentials, trust and plugin trust | 0600 credential files, global trust record                                                    | optional `backup --include-global` under the `global/` scope                                                                             |
+| `.replen/state/plugins/kv/`                                      | 0600/0700 bounded JSON files                                                                  | covered by workspace backup                                                                                                              |
+| `.replen/state/automations/state.json`                           | schema-v1 durable state                                                                       | corrupt state quarantined as `.corrupt` and restarted                                                                                    |
+| `.replen/state/remote/`                                          | hashed tokens (0600), audit log without secrets                                               | covered by workspace backup                                                                                                              |
+| `.replen/state/run/`                                             | socket (0600), daemon health JSON                                                             | derived/transient; excluded from backup                                                                                                  |
+| global `~/.replen` config, credentials, trust and plugin trust   | 0600 credential files, global trust record                                                    | optional `backup --include-global` under the `global/` scope                                                                             |
 
-Derived caches (`.automata/index`, `cache`, `http`, `run`, `state/backups`, `state/plugins/runtime`) are
+Derived caches (`.replen/index`, `cache`, `http`, `run`, `state/backups`, `state/plugins/runtime`) are
 excluded and rebuilt. Schema migrations are forward-only: an existing log or
 config with a newer version is refused before mutation, and each migration is
 idempotent/transactional. The event store's pre-migration backup copies the log
@@ -187,12 +187,12 @@ the old file before replacing it.
 Create and restore verified backups with the CLI:
 
 ```sh
-automata backup --root ~/project --out /safe/automata-backup-1
-automata restore --from /safe/automata-backup-1 --verify-only --root ~/project
-automata restore --from /safe/automata-backup-1 --root ~/project
+replen backup --root ~/project --out /safe/replen-backup-1
+replen restore --from /safe/replen-backup-1 --verify-only --root ~/project
+replen restore --from /safe/replen-backup-1 --root ~/project
 # optional operator global config/credentials/trust:
-automata backup --root ~/project --out /safe/global-backup --include-global
-automata restore --from /safe/global-backup --root ~/project --restore-global
+replen backup --root ~/project --out /safe/global-backup --include-global
+replen restore --from /safe/global-backup --root ~/project --restore-global
 ```
 
 A backup directory contains `manifest.json`, `manifest.blake3` and
@@ -201,14 +201,14 @@ BLAKE3 checksum, size and mode. Restore verifies the manifest digest, every
 file digest and size, rejects missing or unsigned extra files and refuses a
 newer manifest schema before writing. Staging happens in a private temporary
 directory beside the marker; the completed stage atomically replaces the
-marker, and the previous marker is kept as `.automata.pre-restore-<stamp>`
+marker, and the previous marker is kept as `.replen.pre-restore-<stamp>`
 (global restore keeps a sibling backup). A simulated disk-full or interrupted
 backup/restore leaves no partial output/staging and the current marker intact.
 
 Supervise the daemon (restart backoff, crash-loop detection and health file):
 
 ```sh
-automata supervise --root ~/project --max-restarts 5   --health-file ~/project/.automata/state/run/supervisor-health.json
+replen supervise --root ~/project --max-restarts 5   --health-file ~/project/.replen/state/run/supervisor-health.json
 ```
 
 The supervisor restarts unexpected exits with exponential backoff
@@ -221,7 +221,7 @@ confirming no process is listening; a live socket is left untouched.
 
 ## Reload and diagnostics
 
-`automatad serve` watches each active layer directory (global, ancestors,
+`replend serve` watches each active layer directory (global, ancestors,
 workspace, project) plus extension directories with a debounced watcher. A
 burst of writes is coalesced, and the daemon re-resolves the complete layer set
 from atomically replaced files. Invalid TOML or a resolver refusal never
@@ -238,14 +238,14 @@ A plugin layer may contain source files (`plugin.toml`, `go.mod`, `.go`) instead
 of a built executable. `[extensions.plugins.<name>] build = "auto" | "always" |
 "never"` controls resolution: `auto` uses a verified prebuilt executable when
 present and otherwise builds from source, `always` rebuilds from source, and
-`never` refuses a source-only plugin. `automata plugins build [name]` (also
-`automata extensions plugins build [name]`) compiles into the ignored plugin
+`never` refuses a source-only plugin. `replen plugins build [name]` (also
+`replen extensions plugins build [name]`) compiles into the ignored plugin
 cache under `workspace.cache_dir/plugins/<name>/<hash>/` keyed by the source
 tree hash, host platform and Go version. Each artifact has a `metadata.json`
 recording the source hash, platform, Go version, entry and BLAKE3 digest; the
 tracked plugin layer is never modified. A checkout-controlled plugin that would
 be compiled from source, or whose `entry` is absolute, is refused until its
 `plugin.toml` is accepted through the trust record
-(`automata trust accept plugin:<name>@.automata/plugins/<name>/plugin.toml`);
+(`replen trust accept plugin:<name>@.replen/plugins/<name>/plugin.toml`);
 bundled and user-global layers are trusted. Prebuilt executables are verified
 against an optional `digest` pin before spawn.

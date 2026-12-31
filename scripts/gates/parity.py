@@ -68,11 +68,11 @@ import sys
 from pathlib import Path
 
 MIGRATION = Path("docs/migration")
-# The flip (H8.115e) renamed the workspace directory to `.automata`, and H8.115g
+# The flip (H8.115e) renamed the workspace directory to `.replen`, and H8.115g
 # closed the migration window. `workspace.py` is the one implementation of the
 # name; this script repeats the one name rather than importing across
 # directories.
-WORKSPACE_NAMES = (".automata",)
+WORKSPACE_NAMES = (".replen",)
 BOARD_PROBE = "todo"
 STATES = ("open", "in-progress", "in-review", "closed")
 

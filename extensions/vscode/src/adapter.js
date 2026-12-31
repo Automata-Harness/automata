@@ -100,7 +100,7 @@ function renderDiffText(diff) {
   return lines.join('\n');
 }
 
-class AutomataIdeSession extends EventEmitter {
+class ReplenIdeSession extends EventEmitter {
   constructor(options) {
     super();
     if (!options || !options.client) throw new Error('client is required');
@@ -388,7 +388,7 @@ class AutomataIdeSession extends EventEmitter {
 }
 
 module.exports = {
-  AutomataIdeSession,
+  ReplenIdeSession,
   clipText,
   formatFileContext,
   renderDiffText,

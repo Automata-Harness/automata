@@ -61,7 +61,7 @@ function renderPanelHtml(state, options = {}) {
     styles(nonce),
     '</head><body>',
   ];
-  const title = state.title || state.session || 'Automata';
+  const title = state.title || state.session || 'Replen';
   parts.push('<h1>' + escapeHtml(title) + '</h1>');
   parts.push(
     '<div class="meta">session ' +

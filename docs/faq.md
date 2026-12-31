@@ -1,9 +1,9 @@
 # FAQ
 
-## Is Automata public or installable from package registries?
+## Is Replen public or installable from package registries?
 
-Automata is public pre-1.0. The 65 `automata-base` crates, `automata-cli`,
-`automata-tui` and `automata-tui-mcp` are published to crates.io; GUI, Web and
+Replen is public pre-1.0. The 65 `replen-base` crates, `replen-cli`,
+`replen-tui` and `replen-tui-mcp` are published to crates.io; GUI, Web and
 daemon crates are not published. Install from crates.io or from a checkout with
 install.sh; see docs/install.md.
 
@@ -13,7 +13,7 @@ The CLI, TUI, Web and GUI are clients of the daemon protocol and read/write the
 same session event log. See [architecture.md](architecture.md),
 [clients.md](clients.md) and [protocol.md](protocol.md).
 
-## Can I use Automata without a provider key?
+## Can I use Replen without a provider key?
 
 Yes for local evaluation: the bundled mock provider runs without credentials.
 Real providers require credentials in the mode-0600 store, OS keyring or

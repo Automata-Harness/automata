@@ -26,20 +26,18 @@ def fixture(root: pathlib.Path, extra_facade: str = "") -> None:
         if rel.startswith("components/") or rel.startswith("plugins/"):
             pass
     base = root / "components/base/crates"
-    (base / "automata-core").mkdir(parents=True)
-    (base / "automata-core/Cargo.toml").write_text(
-        '[package]\nname = "automata-core"\n'
+    (base / "replen-core").mkdir(parents=True)
+    (base / "replen-core/Cargo.toml").write_text('[package]\nname = "replen-core"\n')
+    (base / "replen-base").mkdir(parents=True)
+    (base / "replen-base/Cargo.toml").write_text(
+        '[package]\nname = "replen-base"\n[dependencies]\n' + extra_facade
     )
-    (base / "automata-base").mkdir(parents=True)
-    (base / "automata-base/Cargo.toml").write_text(
-        '[package]\nname = "automata-base"\n[dependencies]\n' + extra_facade
-    )
-    for name in ("automata-bench", "automata-coord"):
+    for name in ("replen-bench", "replen-coord"):
         directory = root / "crates" / name
         directory.mkdir(parents=True)
         (directory / "Cargo.toml").write_text(
             f'[package]\nname = "{name}"\n[dependencies]\n'
-            'automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", '
+            'replen-core = { git = "https://github.com/Automata-Harness/replen-base.git", '
             'rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }\n'
         )
 
@@ -52,7 +50,7 @@ def main() -> int:
             print("boundary self-test failed: clean fixture refused", file=sys.stderr)
             return 1
         bad = pathlib.Path(tmp) / "bad"
-        fixture(bad, 'automata-ui = { path = "../automata-ui" }\n')
+        fixture(bad, 'replen-ui = { path = "../replen-ui" }\n')
         problems = gate.check_root(bad)
         if not any("facade depends" in problem for problem in problems):
             print(
@@ -61,19 +59,19 @@ def main() -> int:
             return 1
         dup = pathlib.Path(tmp) / "dup"
         fixture(dup)
-        (dup / "python/automata_runtime").mkdir(parents=True)
+        (dup / "python/replen_runtime").mkdir(parents=True)
         problems = gate.check_root(dup)
         if not any("duplicated" in problem for problem in problems):
             print("boundary self-test failed: duplicate path accepted", file=sys.stderr)
             return 1
         rel = pathlib.Path(tmp) / "relative"
         fixture(rel)
-        manifest = rel / "crates/automata-bench/Cargo.toml"
+        manifest = rel / "crates/replen-bench/Cargo.toml"
         manifest.write_text(
             manifest.read_text().replace(
-                'automata-core = { git = "https://github.com/Automata-Harness/automata-base.git", '
+                'replen-core = { git = "https://github.com/Automata-Harness/replen-base.git", '
                 'rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }',
-                'automata-core = { path = "../../components/automata-base/crates/automata-core" }',
+                'replen-core = { path = "../../components/replen-base/crates/replen-core" }',
             )
         )
         problems = gate.check_root(rel)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Build a deterministic VSIX archive for the automata-vscode extension.
+"""Build a deterministic VSIX archive for the replen-vscode extension.
 
 The archive follows the VS Code VSIX layout: extension.vsixmanifest,
 [Content_Types].xml, and extension/ payload files. It needs only Python 3
@@ -37,7 +37,7 @@ def manifest_xml(pkg: dict) -> str:
         + '" />\n'
         "    <DisplayName>" + display + "</DisplayName>\n"
         '    <Description xml:space="preserve">' + description + "</Description>\n"
-        "    <Tags>automata,agent,ai</Tags>\n"
+        "    <Tags>replen,agent,ai</Tags>\n"
         "    <Categories>Programming Languages,Other</Categories>\n"
         "    <GalleryFlags>Public</GalleryFlags>\n"
         "    <Properties>\n"

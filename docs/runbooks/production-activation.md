@@ -10,7 +10,7 @@ is green and the owner decision is recorded in
 
 1. **2FA and access**: require 2FA for the organization, confirm the owner
    account and recovery codes, create a least-privilege GitHub App for
-   automation, and remove the temporary `AUTOMATA_SUBMODULE_TOKEN` repository
+   automation, and remove the temporary `REPLEN_SUBMODULE_TOKEN` repository
    secrets. Verify expiry/rotation and confirm no secret values appear in logs.
 2. **Strict Rust gate**: make `cargo fmt --check`, `cargo clippy --workspace
 --all-targets --all-features --locked -- -D warnings`, rustdoc and tests
@@ -19,7 +19,7 @@ is green and the owner decision is recorded in
    This gate blocks the public flip.
 3. **Public flip**: run `gitleaks` over the full history, remove personal paths
    and secrets, confirm every submodule is public, then make the 13 repositories
-   public in one coordinated wave. `automata-staging` stays private.
+   public in one coordinated wave. `replen-staging` stays private.
 4. **Rulesets and required checks**: review `ops/rulesets.toml`; dry-run
    `python3 scripts/ops/rulesets.py --dry-run`; apply with `--org Automata-Harness
 --apply` after the public flip. `dev` requires one owner/maintainer approval via CODEOWNERS plus
@@ -34,7 +34,7 @@ is green and the owner decision is recorded in
    permits. Confirm pinned action SHAs, read-only tokens, no
    `pull_request_target`, no `continue-on-error`, and no cache on untrusted
    events. Install Renovate on the 13 repositories.
-6. **crates.io**: create the scoped bootstrap token for `automata-*`, store it
+6. **crates.io**: create the scoped bootstrap token for `replen-*`, store it
    in the `release` environment, publish the 68 crates with the pacing script,
    then configure trusted publishing per crate and revoke the token. Configure
    docs.rs metadata and verify `cargo add`/`cargo install`.

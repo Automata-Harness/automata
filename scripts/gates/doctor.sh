@@ -2,10 +2,10 @@
 # The tree's own doctor, as a gate step.
 #
 # This is the only step that reads the repository's real workspace directory
-# (`.automata`). Every other step builds crates and runs
+# (`.replen`). Every other step builds crates and runs
 # their tests, and a crate's tests build their own fixtures, so a manifest that
 # makes this checkout's configuration invalid is invisible to all of them. K3.1
-# added `workspace.toml` under it and `automata config check` refused it; the gate
+# added `workspace.toml` under it and `replen config check` refused it; the gate
 # was green.
 #
 # Exit codes follow the gate contract:
@@ -44,14 +44,14 @@ mkdir -p "$doctor_home" || {
     exit 2
 }
 
-# The kernel check runs `python3 -P -m automata_runtime` with `AUTOMATA_PYTHON_PATH` on
+# The kernel check runs `python3 -P -m replen_runtime` with `REPLEN_PYTHON_PATH` on
 # `PYTHONPATH` and refuses a runtime the workspace can write, which is why a
 # bare checkout is a genuine `doctor` failure: the package exists only in
 # `python/` and that directory is inside the workspace. The gate's job is to
 # prove the daemon's path, so it copies the runtime outside the tree and points
 # the daemon's own variable at the copy. The runtime is stdlib-only, so the copy
 # needs no `uv`; `/usr/bin/python3` is 3.14 and imports it directly.
-runtime_scratch=$(mktemp -d "${TMPDIR:-/tmp}/automata-doctor-runtime.XXXXXX") || {
+runtime_scratch=$(mktemp -d "${TMPDIR:-/tmp}/replen-doctor-runtime.XXXXXX") || {
     printf 'CANNOT RUN  cannot create the doctor runtime scratch directory\n' >&2
     exit 2
 }
@@ -101,8 +101,8 @@ IFS=$old_ifs
 
 status=0
 env PATH="$clean_path" XDG_CONFIG_HOME="$doctor_home" \
-    AUTOMATA_PYTHON_PATH="$runtime_scratch/python" \
-    cargo run -q -p automata-cli --locked -- doctor >"$LOG" 2>&1 || status=$?
+    REPLEN_PYTHON_PATH="$runtime_scratch/python" \
+    cargo run -q -p replen-cli --locked -- doctor >"$LOG" 2>&1 || status=$?
 
 if [ "$status" -eq 0 ]; then
     exit 0
@@ -111,6 +111,6 @@ if [ "$status" -eq 1 ]; then
     tail -n 25 "$LOG" >&2
     exit 1
 fi
-printf 'CANNOT RUN  automata doctor exited %s\n' "$status" >&2
+printf 'CANNOT RUN  replen doctor exited %s\n' "$status" >&2
 tail -n 10 "$LOG" >&2
 exit 2

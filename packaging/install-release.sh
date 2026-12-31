@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# One-command shell installer for a signed Automata release directory or channel.
+# One-command shell installer for a signed Replen release directory or channel.
 #
 # It verifies the pinned Ed25519 signature over SHA256SUMS, verifies the
 # artifact digest, CycloneDX SBOM and SLSA provenance, verifies the extracted
@@ -19,10 +19,10 @@ SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 UPDATER="$SCRIPT_DIR/updater.py"
 [ -f "$UPDATER" ] || die 2 "updater.py was not found beside $0"
 
-PREFIX=${AUTOMATA_PREFIX:-$HOME/.local}
+PREFIX=${REPLEN_PREFIX:-$HOME/.local}
 RELEASE_DIR=
 BASE_URL=
-PUBLIC_KEY=${AUTOMATA_RELEASE_PUBKEY:-}
+PUBLIC_KEY=${REPLEN_RELEASE_PUBKEY:-}
 TARGET=
 while [ "$#" -gt 0 ]; do
     case $1 in
@@ -64,13 +64,13 @@ Install a signed release into a fresh prefix (default: ~/.local).
 
   --release-dir <dir>    local release directory with SHA256SUMS + signature
   --base-url <https://>  signed release channel base URL
-  --public-key <file>    pinned Ed25519 public key (or AUTOMATA_RELEASE_PUBKEY)
-  --prefix <dir>         fresh install prefix (default: $AUTOMATA_PREFIX or ~/.local)
+  --public-key <file>    pinned Ed25519 public key (or REPLEN_RELEASE_PUBKEY)
+  --prefix <dir>         fresh install prefix (default: $REPLEN_PREFIX or ~/.local)
   --target <target>      artifact target (default: this host, e.g. linux-x86_64)
 
-Use <prefix>/bin/automata-update check --release-dir <dir> --public-key <key>
-to check for an update, automata-update update ... to install it, and
-automata-update rollback to restore the previous version.
+Use <prefix>/bin/replen-update check --release-dir <dir> --public-key <key>
+to check for an update, replen-update update ... to install it, and
+replen-update rollback to restore the previous version.
 USAGE
         exit 0
         ;;
@@ -79,7 +79,7 @@ USAGE
     shift
 done
 
-[ -n "$PUBLIC_KEY" ] || die 2 "--public-key or AUTOMATA_RELEASE_PUBKEY is required"
+[ -n "$PUBLIC_KEY" ] || die 2 "--public-key or REPLEN_RELEASE_PUBKEY is required"
 if [ -z "$RELEASE_DIR" ] && [ -z "$BASE_URL" ]; then
     die 2 "--release-dir or --base-url is required"
 fi

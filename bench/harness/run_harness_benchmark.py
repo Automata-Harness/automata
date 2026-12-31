@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Harness-level Linux 6.12 benchmark: live automata run with knowledge, naive_db and naive_grep."""
+"""Harness-level Linux 6.12 benchmark: live replen run with knowledge, naive_db and naive_grep."""
 
 from __future__ import annotations
 
@@ -21,11 +21,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_ROOT = Path(
-    os.environ.get(
-        "AUTOMATA_MAIN_ROOT", Path.home() / "workspace/automata/automata-daemon"
-    )
+    os.environ.get("REPLEN_MAIN_ROOT", Path.home() / "workspace/replen/replen-daemon")
 )
-BIN = MAIN_ROOT / "target" / "debug" / "automata"
+BIN = MAIN_ROOT / "target" / "debug" / "replen"
 PYTHON_PATH = ROOT / "python"
 MODEL = "deepseek-v4.1-flash"
 PROVIDER = "opencode"
@@ -71,8 +69,8 @@ def opencode_credential() -> str:
 
 ARM_HINTS = {
     "knowledge": (
-        "Search tool: automata.knowledge is bound in the cell namespace. "
-        "Call automata.knowledge.search(aspects=[...]) for lookup and search(report=<report text>) first for bug/crash "
+        "Search tool: replen.knowledge is bound in the cell namespace. "
+        "Call replen.knowledge.search(aspects=[...]) for lookup and search(report=<report text>) first for bug/crash "
         "reports; return the result as the cell's last expression. Do not use ai.knowledge or ai.search. "
         "Default results are compact (target path/range/signature/name, match.kind, closeness, confidence, "
         "suggested_action, answers, guidance); detail=True adds metadata. For caller questions use "
@@ -80,14 +78,14 @@ ARM_HINTS = {
         "resolve_many(symbols=[...]) once; add node(target_id=...) only when graph context is still needed."
     ),
     "naive_db": (
-        "Search tool: automata.naive_db is bound in the cell namespace. "
-        "Use automata.naive_db.search(queries=['symbol or query'], limit=5) and return the result as the cell's "
+        "Search tool: replen.naive_db is bound in the cell namespace. "
+        "Use replen.naive_db.search(queries=['symbol or query'], limit=5) and return the result as the cell's "
         "last expression. Do not use ai.knowledge or ai.search; they are separate unbuilt indexes. "
         "Each result gives a 40-line source window with path, line, end_line and snippet."
     ),
     "naive_grep": (
         "Search tool: no index tool. Use only Python capabilities: ai.search.grep(pattern=..., path='.') "
-        "and automata.fs.read(path=..., offset=..., limit=...) for line ranges. Shell/bash is not available. "
+        "and replen.fs.read(path=..., offset=..., limit=...) for line ranges. Shell/bash is not available. "
         "Do not use ai.knowledge or ai.search.grep is the allowed text-search capability."
     ),
 }
@@ -95,7 +93,7 @@ ARM_HINTS = {
 COMMON_RULES = (
     "Harness cell rules:\n"
     "- Return a dict/list/string as the cell's last expression. Never call print(). Never call show() on a dict or list.\n"
-    "- automata.fs.read(path, offset=0, limit=2000) uses LINE offsets and LINE limits and returns the text slice. "
+    "- replen.fs.read(path, offset=0, limit=2000) uses LINE offsets and LINE limits and returns the text slice. "
     "Search pointers and snippets use 1-based LINE numbers, so pass the returned line range directly. "
     "A target may also carry byte_range and signature; for retrieval/location questions, an exact pointer plus signature is enough to answer, so do not read the file body just to confirm it.\n"
     "- For behavior/explanation questions, read only the returned range once instead of dumping whole files.\n"
@@ -107,10 +105,10 @@ COMMON_RULES = (
 )
 
 KNOWLEDGE_RULES = (
-    "- Bug/crash localization: first call automata.knowledge.search(report=<the bug/crash report text>, limit=5). "
+    "- Bug/crash localization: first call replen.knowledge.search(report=<the bug/crash report text>, limit=5). "
     "It strips environment noise and prefers mentioned source paths; inspect only the top 2-3 results, then answer. "
     "Do not guess symbol bags or read full source bodies. \n"
-    "- Callers: one automata.knowledge.search(aspects=['Which functions directly call <symbol>?']) returns all high-answer "
+    "- Callers: one replen.knowledge.search(aspects=['Which functions directly call <symbol>?']) returns all high-answer "
     "callers with answers/guidance; if answers are present, emit the answer block and do not call node or any search. \n"
     "- Exact lookup/call-chain: resolve_many(symbols=[...]) once, then answer immediately from the pointer; never verify "
     "with grep. result answers/guidance names the exact symbol|path to emit. \n"
@@ -137,7 +135,7 @@ def ensure_workspace() -> dict[str, Any]:
     from prepare_kernel_workspace import DEFAULT_SOURCE, prepare
 
     prepare(DEFAULT_SOURCE, WORKSPACE)
-    config = WORKSPACE / ".automata" / "workspace.toml"
+    config = WORKSPACE / ".replen" / "workspace.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     if PROVIDER == "opencode":
         base_url = OPENCODE_PROXY_URL
@@ -173,9 +171,9 @@ max_size = 4
 ''',
         encoding="utf-8",
     )
-    os.environ["AUTOMATA_WORKSPACE_ROOT"] = str(WORKSPACE)
-    index_dir = WORKSPACE / ".automata" / "knowledge"
-    naive_db = WORKSPACE / ".automata" / "bench" / "naive.sqlite"
+    os.environ["REPLEN_WORKSPACE_ROOT"] = str(WORKSPACE)
+    index_dir = WORKSPACE / ".replen" / "knowledge"
+    naive_db = WORKSPACE / ".replen" / "bench" / "naive.sqlite"
     knowledge_ready = (index_dir / "index.sqlite").exists()
     naive_ready = naive_db.exists()
     if not knowledge_ready or not naive_ready:
@@ -213,9 +211,9 @@ def prepare_arm_workspaces(arms: list[str]) -> dict[str, Path]:
     for arm in arms:
         root = base / arm
         root.mkdir(parents=True)
-        # Hardlink the read-only kernel tree; omit that source's .automata directory.
+        # Hardlink the read-only kernel tree; omit that source's .replen directory.
         for entry in WORKSPACE.iterdir():
-            if entry.name == ".automata":
+            if entry.name == ".replen":
                 continue
             dest = root / entry.name
             if entry.is_dir():
@@ -224,35 +222,35 @@ def prepare_arm_workspaces(arms: list[str]) -> dict[str, Path]:
                 )
             else:
                 shutil.copy2(entry, dest)
-        automata = root / ".automata"
-        (automata / "knowledge").mkdir(parents=True)
-        (automata / "bench").mkdir(parents=True)
-        (automata / "repl-tools").mkdir(parents=True)
+        replen = root / ".replen"
+        (replen / "knowledge").mkdir(parents=True)
+        (replen / "bench").mkdir(parents=True)
+        (replen / "repl-tools").mkdir(parents=True)
         shutil.copy2(
-            WORKSPACE / ".automata" / "workspace.toml", automata / "workspace.toml"
+            WORKSPACE / ".replen" / "workspace.toml", replen / "workspace.toml"
         )
         if arm == "knowledge":
             shutil.copy2(
-                WORKSPACE / ".automata" / "knowledge" / "config.toml",
-                automata / "knowledge" / "config.toml",
+                WORKSPACE / ".replen" / "knowledge" / "config.toml",
+                replen / "knowledge" / "config.toml",
             )
             shutil.copy2(
-                WORKSPACE / ".automata" / "knowledge" / "index.sqlite",
-                automata / "knowledge" / "index.sqlite",
+                WORKSPACE / ".replen" / "knowledge" / "index.sqlite",
+                replen / "knowledge" / "index.sqlite",
             )
             shutil.copytree(
                 ROOT / "extensions" / "repl-tools" / "knowledge",
-                automata / "repl-tools" / "knowledge",
+                replen / "repl-tools" / "knowledge",
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
         elif arm == "naive_db":
             shutil.copy2(
-                WORKSPACE / ".automata" / "bench" / "naive.sqlite",
-                automata / "bench" / "naive.sqlite",
+                WORKSPACE / ".replen" / "bench" / "naive.sqlite",
+                replen / "bench" / "naive.sqlite",
             )
             shutil.copytree(
                 ROOT / "bench" / "harness" / "naive_db_tool",
-                automata / "repl-tools" / "naive-db",
+                replen / "repl-tools" / "naive-db",
                 ignore=shutil.ignore_patterns("__pycache__"),
             )
         paths[arm] = root
@@ -321,9 +319,9 @@ def count_code_calls(responses: list[dict[str, Any]]) -> dict[str, int]:
         for call in response["calls"]:
             code = call.get("code", "")
             for ns, name in re.findall(
-                r"(?:tools|automata)\.([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*\(", code
+                r"(?:tools|replen)\.([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*\(", code
             ):
-                key = f"automata.{ns}.{name}"
+                key = f"replen.{ns}.{name}"
                 details[key] = details.get(key, 0) + 1
                 counts["tools"] += 1
                 if ns in {"knowledge", "naive_db"}:
@@ -949,8 +947,8 @@ def run_one(
         shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True)
     config_home = run_dir / "config"
-    (config_home / "automata").mkdir(parents=True)
-    target_credentials = config_home / "automata" / "credentials.toml"
+    (config_home / "replen").mkdir(parents=True)
+    target_credentials = config_home / "replen" / "credentials.toml"
     if PROVIDER == "opencode":
         target_credentials.write_text(
             'opencode = "local-opencode-proxy"\n', encoding="utf-8"
@@ -959,8 +957,8 @@ def run_one(
     else:
         credentials = Path(
             os.environ.get(
-                "AUTOMATA_CREDENTIALS",
-                Path.home() / ".automata/credentials.toml",
+                "REPLEN_CREDENTIALS",
+                Path.home() / ".replen/credentials.toml",
             )
         )
         if credentials.exists():
@@ -1012,12 +1010,12 @@ def run_one(
     if CELL_TIMEOUT_MS:
         cmd += ["--cell-timeout", str(CELL_TIMEOUT_MS)]
     env = dict(os.environ)
-    env["AUTOMATA_WORKSPACE_ROOT"] = str(arm_workspace)
-    env["AUTOMATA_PYTHON_PATH"] = str(PYTHON_PATH)
-    env["AUTOMATA_BUNDLED_TOOLS"] = str(empty_bundle)
+    env["REPLEN_WORKSPACE_ROOT"] = str(arm_workspace)
+    env["REPLEN_PYTHON_PATH"] = str(PYTHON_PATH)
+    env["REPLEN_BUNDLED_TOOLS"] = str(empty_bundle)
     env["XDG_CONFIG_HOME"] = str(config_home)
     for manifest_path in sorted(
-        (arm_workspace / ".automata" / "repl-tools").glob("*/tool.toml")
+        (arm_workspace / ".replen" / "repl-tools").glob("*/tool.toml")
     ):
         try:
             parsed = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
@@ -1034,7 +1032,7 @@ def run_one(
             text=True,
             timeout=30,
         )
-    pre_session = arm_workspace / ".automata" / "sessions" / session
+    pre_session = arm_workspace / ".replen" / "sessions" / session
     if pre_session.exists():
         shutil.rmtree(pre_session)
     started = time.time()
@@ -1061,7 +1059,7 @@ def run_one(
     elapsed = round(time.time() - started, 2)
     (run_dir / "stdout.txt").write_text(stdout, encoding="utf-8")
     (run_dir / "stderr.txt").write_text(stderr, encoding="utf-8")
-    source_session = arm_workspace / ".automata" / "sessions" / session
+    source_session = arm_workspace / ".replen" / "sessions" / session
     session_copy = run_dir / "session"
     if source_session.exists():
         shutil.copytree(source_session, session_copy, dirs_exist_ok=True)
@@ -1425,7 +1423,7 @@ def render_markdown(
         )
     lines.append("")
     lines.append(
-        "Token cost is the harness weighted token spend (spent ... weighted tokens). Calls are repl cells; inner tool calls are automata.* and ai.* occurrences in model code."
+        "Token cost is the harness weighted token spend (spent ... weighted tokens). Calls are repl cells; inner tool calls are replen.* and ai.* occurrences in model code."
     )
     lines.append(
         "Infrastructure failures (provider 402/refused, harness timeout, run start) are excluded from task/token statistics and counted separately below."
@@ -1562,7 +1560,7 @@ def main() -> int:
         "--cell-timeout",
         type=int,
         default=0,
-        help="per-cell timeout in ms; 0 keeps automata default",
+        help="per-cell timeout in ms; 0 keeps replen default",
     )
     parser.add_argument("--report-dir", default=str(REPORTS))
     args = parser.parse_args()

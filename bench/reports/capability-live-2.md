@@ -6,18 +6,18 @@ Overall success: **10/10 (100.0%)**
 
 Result is the upstream verifier/MCP/plugin verdict; `exit` is the harness process exit code (a recovered failed cell can exit 1 while the task passes).
 
-| task                    | category        | source                                                                      | result | exit | seconds |
-| ----------------------- | --------------- | --------------------------------------------------------------------------- | ------ | ---: | ------: |
-| tb2-regex-log           | fs-regex        | Terminal-Bench 2.1                                                          | PASS   |    1 |   51.43 |
-| tb2-cancel-async-tasks  | python-code     | Terminal-Bench 2.1                                                          | PASS   |    1 |  137.75 |
-| tb2-sqlite-db-truncate  | binary-recovery | Terminal-Bench 2.1                                                          | PASS   |    1 |   38.75 |
-| tb2-git-leak-recovery   | git             | Terminal-Bench 2.1                                                          | PASS   |    1 |   23.99 |
-| mcpbench-math-000       | mcp             | MCP-Bench                                                                   | PASS   |    0 |   22.58 |
-| kbench-symbol-vfs-read  | knowledge       | KBench                                                                      | PASS   |    0 |    4.27 |
-| kbench-callers-vfs-read | knowledge       | KBench                                                                      | PASS   |    0 |     4.9 |
-| linuxflbench-195869     | knowledge       | LinuxFLBench                                                                | PASS   |    0 |   18.34 |
-| linuxflbench-43286      | knowledge       | LinuxFLBench                                                                | PASS   |    0 |   26.57 |
-| plugin-runtime-live     | plugin          | Automata Go plugin runtime (goal/todo/ui-panels) with real provider session | PASS   |    0 |    9.73 |
+| task                    | category        | source                                                                    | result | exit | seconds |
+| ----------------------- | --------------- | ------------------------------------------------------------------------- | ------ | ---: | ------: |
+| tb2-regex-log           | fs-regex        | Terminal-Bench 2.1                                                        | PASS   |    1 |   51.43 |
+| tb2-cancel-async-tasks  | python-code     | Terminal-Bench 2.1                                                        | PASS   |    1 |  137.75 |
+| tb2-sqlite-db-truncate  | binary-recovery | Terminal-Bench 2.1                                                        | PASS   |    1 |   38.75 |
+| tb2-git-leak-recovery   | git             | Terminal-Bench 2.1                                                        | PASS   |    1 |   23.99 |
+| mcpbench-math-000       | mcp             | MCP-Bench                                                                 | PASS   |    0 |   22.58 |
+| kbench-symbol-vfs-read  | knowledge       | KBench                                                                    | PASS   |    0 |    4.27 |
+| kbench-callers-vfs-read | knowledge       | KBench                                                                    | PASS   |    0 |     4.9 |
+| linuxflbench-195869     | knowledge       | LinuxFLBench                                                              | PASS   |    0 |   18.34 |
+| linuxflbench-43286      | knowledge       | LinuxFLBench                                                              | PASS   |    0 |   26.57 |
+| plugin-runtime-live     | plugin          | Replen Go plugin runtime (goal/todo/ui-panels) with real provider session | PASS   |    0 |    9.73 |
 
 ## Coverage
 
@@ -54,7 +54,7 @@ Result is the upstream verifier/MCP/plugin verdict; `exit` is the harness proces
 "plugin_tasks": 1,
 "shell": "disallowed; Python cells only, direct argv processes allowed",
 "sources": {
-"Automata Go plugin runtime (goal/todo/ui-panels) with real provider session": 1,
+"Replen Go plugin runtime (goal/todo/ui-panels) with real provider session": 1,
 "KBench": 2,
 "LinuxFLBench": 2,
 "MCP-Bench": 1,
@@ -83,7 +83,7 @@ attempts 3
   cell-3 error cell_error: CapabilityError: tool.unknown: `operator.stop` is not a capability this host declares; call `ai.capability.list()` for the names or `ai.capability.describe(name=...)` for one
 calls    2 ok, 1 failed
   failed repl: cell-3 error cell_error: CapabilityError: tool.unknown: `operator.stop` is not a capability this host declares; call `ai.capability.list()` for the names or `ai.capability.describe(name=...)` for one
-events   33 in /tmp/opencode/online-live/workspaces/tb2-regex-log/.automata/sessions/e6e428d5dbf4/events.sqlite
+events   33 in /tmp/opencode/online-live/workspaces/tb2-regex-log/.replen/sessions/e6e428d5dbf4/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -119,9 +119,9 @@ calls    7 ok, 5 failed
   failed repl: cell-2 error cell_error: PolicyError: permission.denied: `print` is refused in a cell: a cell's output is a typed display fact the client renders, not bytes on stdout; use `show(text)` or `show(Diff(path, hunks))`; raw `ui.` methods remain
   failed repl: cell-4 error cell_error: AttributeError: '_Dynamic' object has no attribute 'run'
   failed repl: cell-5 error cell_error: AttributeError: '_Dynamic' object has no attribute 'run'
-  failed repl: cell-7 error cell_error: AttributeError: tool.unknown: unknown automata module 'proc'; available modules: fs, git, knowledge, todo, workspace, terminal, environment
+  failed repl: cell-7 error cell_error: AttributeError: tool.unknown: unknown replen module 'proc'; available modules: fs, git, knowledge, todo, workspace, terminal, environment
   failed repl: cell-8 error cell_error: AttributeError: '_Dynamic' object has no attribute 'run'
-events   99 in /tmp/opencode/online-live/workspaces/tb2-cancel-async-tasks/.automata/sessions/3d8842e57fc5/events.sqlite
+events   99 in /tmp/opencode/online-live/workspaces/tb2-cancel-async-tasks/.replen/sessions/3d8842e57fc5/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -159,7 +159,7 @@ calls    9 ok, 4 failed
   failed repl: cell-4 error cell_error: CapabilityError: tool.unknown: `proc.proc_run` is not a capability this host declares; call `ai.capability.list()` for the names or `ai.capability.describe(name=...)` for one
   failed repl: cell-8 error cell_error: PolicyError: permission.denied: `print` is refused in a cell: a cell's output is a typed display fact the client renders, not bytes on stdout; use `show(text)` or `show(Diff(path, hunks))`; raw `ui.` methods remain
   failed repl: cell-12 error cell_error: NameError: name 'json' is not defined
-events   113 in /tmp/opencode/online-live/workspaces/tb2-sqlite-db-truncate/.automata/sessions/3ab91a354820/events.sqlite
+events   113 in /tmp/opencode/online-live/workspaces/tb2-sqlite-db-truncate/.replen/sessions/3ab91a354820/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -196,7 +196,7 @@ said     Recovered 10 rows from `trunc.db` and wrote them to `recover.json`.
 calls    4 ok, 2 failed
   failed repl: cell-2 error cell_error: AttributeError: '_Dynamic' object has no attribute 'grep'
   failed repl: cell-6 error cell_error: CapabilityError: tool.unknown: `operator.stop` is not a capability this host declares; call `ai.capability.list()` for the names or `ai.capability.describe(name=...)` for one
-events   57 in /tmp/opencode/online-live/workspaces/tb2-git-leak-recovery/.automata/sessions/6fd520a741b7/events.sqlite
+events   57 in /tmp/opencode/online-live/workspaces/tb2-git-leak-recovery/.replen/sessions/6fd520a741b7/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -234,7 +234,7 @@ said     Recovered `secret[lost_and_found_in_git]` and wrote it to `secret.txt`.
   cell-6 ok ({'content': [{'text': '445', 'type': 'text'}], 'isError': False}, {'content': [{'text': '445', 'type': 'text'}], 'isError': False})
   cell-7 ok {'total_yield': 1555, 'average_yield': 155.5, 'median_yield': 152.5, 'mode_yield': 150, 'min_yield': 120, 'max_yield': 200, 'yield_range': 80, 'total_revenue': 46650, 'total_fixed_cost': 20000, 'net_profit': 26650, 'profit_margin_percentage': 57, 'deviation': 44.5, 'final_fertilizer_budget': 445}
 calls    7 ok, 0 failed
-events   65 in /tmp/opencode/online-live/workspaces/mcpbench-math-000/.automata/sessions/0efe375d1d14/events.sqlite
+events   65 in /tmp/opencode/online-live/workspaces/mcpbench-math-000/.replen/sessions/0efe375d1d14/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -286,7 +286,7 @@ cells    1
 attempts 1
   cell-1 ok {'results': [{'target': {'id': 'symbol:fs/read_write.c:549:vfs_read', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [549, 578], 'signature': 'ssize_t vfs_read(struct file *file, char __user *buf, size_t count, loff_t *pos)', 'name': 'vfs_read'}, 'match': {'kind': 'exact_symbol'}, 'closeness': 0.9839, 'confidence': 'high', 'suggested_action': 'answer'}, {'target': {'id': 'symbol:fs/read_write.c:997:vfs_readv', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [997, 1033], 'signature': 'static ssize_t vfs_readv(struct file *file, const struct iovec __user *vec, unsigned long vlen, loff_t *pos, rwf_t flags)', 'name': 'vfs_readv'}, 'match': {'kind': 'identifier_mentioned'}, 'closeness': 0.7617, 'confidence': 'medium', 'suggested_action': 'inspect_top'}, {'target': {'id': 'symbol:fs/smb/server/vfs.c:374:ksmbd_vfs_read', 'kind': 'symbol', 'path': 'fs/smb/server/vfs.c', 'range': [374, 415], 'signature': 'int ksmbd_vfs_read(struct ksmbd_work *work, struct ksmbd_file *fp, size_t count, loff_t *pos, char *rbuf)', 'name': 'ksmbd_vfs_read'}, 'match': {'kind': 'identifier_mentioned'}, 'closeness': 0.7421, 'confidence': 'medium', 'suggested_action': 'inspect_top', 'brief': 'ksmbd_vfs_read() - vfs helper for smb file read @work: smb work @fp: ksmbd file pointer @count: read byte count @pos: file pos @rbuf: read data buffer Return: number of read bytes '}, {'target': {'id': 'symbol:fs/read_write.c:875:vfs_iocb_iter_read', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [875, 900], 'signature': 'ssize_t vfs_iocb_iter_read(struct file *file, struct kiocb *iocb, struct iov_iter *iter)', 'name': 'vfs_iocb_iter_read'}, 'match': {'kind': 'identifier_mentioned'}, 'closeness': 0.7111, 'confidence': 'medium', 'suggested_action': 'inspect_top'}, {'target': {'id': 'symbol:fs/read_write.c:903:vfs_iter_read', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [903, 928], 'signature': 'ssize_t vfs_iter_read(struct file *file, struct iov_iter *iter, loff_t *ppos, rwf_t flags)', 'name': 'vfs_iter_read'}, 'match': {'kind': 'identifier_mentioned'}, 'closeness': 0.7108, 'confidence': 'medium', 'suggested_action': 'inspect_top'}], 'suggested_action': 'answer', 'guidance': 'answer now: results[0] is vfs_read at fs/read_write.c:549; do not verify with bash', 'answers': [{'name': 'vfs_read', 'path': 'fs/read_write.c', 'range': [549, 578]}], 'score_gap': 0.2222, 'score_gap_k': 0.2731, 'aspect_results': None, 'matched': 20, 'truncated': True}
 calls    1 ok, 0 failed
-events   17 in /tmp/opencode/linux-kernel-bench/.automata/sessions/6c6661dca8ab/events.sqlite
+events   17 in /tmp/opencode/linux-kernel-bench/.replen/sessions/6c6661dca8ab/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -326,7 +326,7 @@ cells    1
 attempts 1
   cell-1 ok {'results': [{'target': {'id': 'symbol:fs/read_write.c:701:ksys_read', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [701, 718], 'signature': 'ssize_t ksys_read(unsigned int fd, char __user *buf, size_t count)', 'name': 'ksys_read'}, 'match': {'kind': 'caller'}, 'closeness': 0.9977, 'confidence': 'high', 'suggested_action': 'answer'}, {'target': {'id': 'symbol:fs/exec.c:943:read_code', 'kind': 'symbol', 'path': 'fs/exec.c', 'range': [943, 949], 'signature': 'ssize_t read_code(struct file *file, unsigned long addr, loff_t pos, size_t len)', 'name': 'read_code'}, 'match': {'kind': 'caller'}, 'closeness': 0.9977, 'confidence': 'high', 'suggested_action': 'answer'}, {'target': {'id': 'symbol:fs/read_write.c:751:ksys_pread64', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [751, 769], 'signature': 'ssize_t ksys_pread64(unsigned int fd, char __user *buf, size_t count, loff_t pos)', 'name': 'ksys_pread64'}, 'match': {'kind': 'caller'}, 'closeness': 0.9973, 'confidence': 'high', 'suggested_action': 'answer'}, {'target': {'id': 'symbol:fs/read_write.c:549:vfs_read', 'kind': 'symbol', 'path': 'fs/read_write.c', 'range': [549, 578], 'signature': 'ssize_t vfs_read(struct file *file, char __user *buf, size_t count, loff_t *pos)', 'name': 'vfs_read'}, 'match': {'kind': 'identifier_mentioned'}, 'closeness': 0.9763, 'confidence': 'medium', 'suggested_action': 'inspect_top'}, {'target': {'id': 'symbol:fs/smb/server/vfs.c:288:ksmbd_vfs_stream_read', 'kind': 'symbol', 'path': 'fs/smb/server/vfs.c', 'range': [288, 318], 'signature': 'static int ksmbd_vfs_stream_read(struct ksmbd_file *fp, char *buf, loff_t *pos, size_t count)', 'name': 'ksmbd_vfs_stream_read'}, 'match': {'kind': 'identifier_mentioned'}, 'closeness': 0.7036, 'confidence': 'medium', 'suggested_action': 'inspect_top'}], 'suggested_action': 'answer', 'guidance': 'answer now: ksys_read|fs/read_write.c, read_code|fs/exec.c, ksys_pread64|fs/read_write.c; do not verify with bash', 'answers': [{'name': 'ksys_read', 'path': 'fs/read_write.c', 'range': [701, 718]}, {'name': 'read_code', 'path': 'fs/exec.c', 'range': [943, 949]}, {'name': 'ksys_pread64', 'path': 'fs/read_write.c', 'range': [751, 769]}], 'score_gap': 0.0, 'score_gap_k': 0.2941, 'aspect_results': None, 'matched': 20, 'truncated': True}
 calls    1 ok, 0 failed
-events   17 in /tmp/opencode/linux-kernel-bench/.automata/sessions/f45b9d3d7a22/events.sqlite
+events   17 in /tmp/opencode/linux-kernel-bench/.replen/sessions/f45b9d3d7a22/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -368,7 +368,7 @@ cells    1
 attempts 1
   cell-1 ok {'id': 'symbol:net/core/dev_ioctl.c:668:dev_ioctl', 'kind': 'symbol', 'path': 'net/core/dev_ioctl.c', 'range': [668, 814], 'signature': 'int dev_ioctl(struct net *net, unsigned int cmd, struct ifreq *ifr, void __user *data, bool *need_copyout)', 'name': 'dev_ioctl'}
 calls    1 ok, 0 failed
-events   17 in /tmp/opencode/linux-kernel-bench/.automata/sessions/742f7bda2fa2/events.sqlite
+events   17 in /tmp/opencode/linux-kernel-bench/.replen/sessions/742f7bda2fa2/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -402,7 +402,7 @@ said     ```
 ````text
 to_posix'}, 'match': {'kind': 'identifier_mentioned', 'aspect': 'Title: NFS4ERR_SHARE_DENIED errors are translated to EIO Description: I noticed while testing against a NetApp filer that the Linux NFSv4 client currently translates NFS4ERR_SHARE_DENIED errors to EIO'}, 'closeness': 0.923, 'confidence': 'medium', 'suggested_action': 'inspect_top'}, {'target': {'id': 'symbol:fs/nfs/nfs4proc.c:4277:nfs4_find_root_sec', 'kind': 'symbol', 'path': 'fs/nfs/nfs4proc.c', 'range': [4277, 4321], 'signature': 'static int nfs4_find_root_sec(struct nfs_server *server, struct nfs_fh *fhandle, struct nfs_fsinfo *info)', 'name': 'nfs4_find_root_sec'}, 'match': {'kind': 'identifier_mentioned', 'aspect': 'Title: NFS4ERR_SHARE_DENIED errors are translated to EIO Description: I noticed while testing against a NetApp filer that the Linux NFSv4 client currently translates NFS4ERR_SHARE_DENIED errors to EIO'}, 'closeness': 0.9046, 'confidence': 'medium', 'suggested_action': 'inspect_top', 'brief': 'Retry pseudoroot lookup with various security flavors. We do this when: NFSv4.0: the PUTROOTFH operation returns NFS4ERR_WRONGSEC NFSv4.1: the server does not support the SECINFO_N'}, {'target': {'id': 'symbol:fs/nfs/nfs4proc.c:3031:nfs41_check_open_stateid', 'kind': 'symbol', 'path': 'fs/nfs/nfs4proc.c', 'range': [3031, 3050], 'signature': 'static int nfs41_check_open_stateid(struct nfs4_state *state)', 'name': 'nfs41_check_open_stateid'}, 'match': {'kind': 'identifier_mentioned', 'aspect': 'Title: NFS4ERR_SHARE_DENIED errors are translated to EIO Description: I noticed while testing against a NetApp filer that the Linux NFSv4 client currently translates NFS4ERR_SHARE_DENIED errors to EIO'}, 'closeness': 0.8839, 'confidence': 'medium', 'suggested_action': 'inspect_top', 'brief': 'nfs41_check_open_stateid - possibly free an open stateid @state: NFSv4 state for an inode Returns NFS_OK if recovery for this stateid is now finished. Otherwise a negative NFS4ERR '}], 'suggested_action': 'inspect_top', 'guidance': 'inspect only the top 2-3 returned pointers/ranges', 'answers': [], 'score_gap': 0.0354, 'score_gap_k': 0.0813, 'aspect_results': {'Title: NFS4ERR_SHARE_DENIED errors are translated to EIO Description: I noticed while testing against a NetApp filer that the Linux NFSv4 client currently translates NFS4ERR_SHARE_DENIED errors to EIO': {'name': 'nfs4_map_errors', 'path': 'fs/nfs/nfs4proc.c', 'range': [165, 195], 'confidence': 'medium'}, 'it would be nice if this was translated to something more sensible like EACCES.': None, '(This was on an Ubuntu 11.10 client, but AFAICT NFS4ERR_SHARE_DENIED is not referenced in the mainline kernel tree either.) # uname -a Linux kjamieson 3.0.0-19-generic #33-Ubuntu SMP Thu Apr 19 19:05:14 UTC 2012 x86_64 x86_64 x86_64 GNU/Linux # strace cat /mnt/file1 open("/mnt/file1", O_RDONLY) = -1 EIO (Input/output error) Network File System Status: NFS4ERR_SHARE_DENIED (10015) Tag: <EMPTY> length: 0 contents: <EMPTY> Operations (count: 3) Opcode: PUTFH (22) Status: NFS4_OK (0) Opcode: SAVEFH (32) Status: NFS4_OK (0) Opcode: OPEN (18) Status: NFS4ERR_SHARE_DENIED (10015) As a point of comparison, Solaris appears to map NFS4ERR_SHARE_DENIED to EACCES: # uname -a SunOS nas-sol10-vm1 5.10 Generic_139556-08 i86pc i386 i86pc # truss cat /mnt/file1 open64("/mnt/file1", O_RDONLY) Err#13 EACCES': None}, 'matched': 20, 'truncated': True}
 calls    1 ok, 0 failed
-events   17 in /tmp/opencode/linux-kernel-bench/.automata/sessions/4aea21f54815/events.sqlite
+events   17 in /tmp/opencode/linux-kernel-bench/.replen/sessions/4aea21f54815/events.sqlite
 allow    model.call:*
 allow    net.http:http://127.0.0.1:39983/v1
 allow    fs.read:**
@@ -428,9 +428,9 @@ said     ```
 
 ### plugin-runtime-live (PASS)
 
-- source: Automata Go plugin runtime (goal/todo/ui-panels) with real provider session
+- source: Replen Go plugin runtime (goal/todo/ui-panels) with real provider session
 - category: plugin
-- provenance: `{"model": "deepseek-v4.1-flash", "plugins": ["https://github.com/Automata-Harness/automata-plugin-goal", "https://github.com/Automata-Harness/automata-plugin-todo", "https://github.com/Automata-Harness/automata-plugin-ui-panels"], "provider": "opencode", "runtime": "automatad serve + automata-web /api/action"}`
+- provenance: `{"model": "deepseek-v4.1-flash", "plugins": ["https://github.com/Automata-Harness/replen-plugin-goal", "https://github.com/Automata-Harness/replen-plugin-todo", "https://github.com/Automata-Harness/replen-plugin-ui-panels"], "provider": "opencode", "runtime": "replend serve + replen-web /api/action"}`
 - verification: `{"error": "", "plugin_checks": {"health": true, "model_completed": true, "model_file": true, "new_session": true, "plugin_action_goal_complete": true, "plugin_action_goal_set": true, "plugin_action_theme": true, "plugin_action_todo": true, "plugin_command_status": true, "plugin_control_loaded": true, "session_finished": true, "state_plugin_controls_after": true, "submit": true, "ui_panels_command_listed": true}}`
 
 ```text
@@ -440,36 +440,36 @@ said     ```
     {
       "id": "user-3",
       "origin": "user",
-      "text": "Use automata.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK') and then call ai.operator.stop(reason='plugin task complete') in a final cell. Never call print or show.",
+      "text": "Use replen.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK') and then call ai.operator.stop(reason='plugin task complete') in a final cell. Never call print or show.",
       "type": "user"
     },
     {
       "id": "thought-run_01maqq0benqqwhkzr000000002",
       "seconds": 0.0,
-      "text": "The user asks to write a file using automata.fs.write, then call ai.operator.stop(reason='plugin task complete') in a final cell. Never call print or show.\n\nI can do both in one cell? \"then call ... in a final cell\" \u2014 suggests a final cell. I could do the write in one cell and the stop in the final cell. Let me do the write first, then stop.\n\nActually the stop call ends the run after this turn. Doing write and stop in the same cell \u2014 order matters: write first, then stop. But \"in a final cell\" suggests separate. Let's do write in one cell, then stop in the next (final) cell.\n\nCareful: no print or show. Just return values implicitly? A cell returns its last expression as digest. That's fine, not print/show.\n\nAlso the system prompt about closing JSON \u2014 but this is a plugin task with stop; the run ends normally. The instruction says don't end with a JSON closing unless asked for a report. This is a session with an agent (no work item). So end with prose? Well, stop ends the run. Let me just do it.Now verify content is written, then final cell with stop. Maybe read it back in the same cell before stop? Let's just do the read and stop in the final cell \u2014 but read is a tool call, fine. Keep it simple: final cell calls stop.",
+      "text": "The user asks to write a file using replen.fs.write, then call ai.operator.stop(reason='plugin task complete') in a final cell. Never call print or show.\n\nI can do both in one cell? \"then call ... in a final cell\" \u2014 suggests a final cell. I could do the write in one cell and the stop in the final cell. Let me do the write first, then stop.\n\nActually the stop call ends the run after this turn. Doing write and stop in the same cell \u2014 order matters: write first, then stop. But \"in a final cell\" suggests separate. Let's do write in one cell, then stop in the next (final) cell.\n\nCareful: no print or show. Just return values implicitly? A cell returns its last expression as digest. That's fine, not print/show.\n\nAlso the system prompt about closing JSON \u2014 but this is a plugin task with stop; the run ends normally. The instruction says don't end with a JSON closing unless asked for a report. This is a session with an agent (no work item). So end with prose? Well, stop ends the run. Let me just do it.Now verify content is written, then final cell with stop. Maybe read it back in the same cell before stop? Let's just do the read and stop in the final cell \u2014 but read is a tool call, fine. Keep it simple: final cell calls stop.",
       "type": "thought"
     },
     {
       "annotations": [],
-      "code": "r = automata.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK')\nr",
+      "code": "r = replen.fs.write(path='plugin_task.txt', content='PLUGIN_TASK_OK')\nr",
       "id": "cell-0",
       "n": 0,
       "result": "{'bytes': 14, 'created': True, 'formatted': False, 'hash': '420eabbb52407fd5b2b8d9874c2dda25135117d8b09f260220a5ea9bb5fe74f0', 'path': 'plugin_task.txt', 'reason': 'no formatter is declared for extension `txt`; `fmt.list` names the ones that are'}",
       "state": "ok",
-      "stdout": "cell cell-1 ok\nvalue {'bytes': 14, 'created': True, 'formatted': False, 'hash': '420eabbb52407fd5b2b8d9874c2dda25135117d8b09f260220a5ea9bb5fe74f0', 'path': 'plugin_task.txt', 'reason': 'no formatter is declared for extension `txt`; `fmt.list` names the ones that are'}\nstdout 0 bytes, stderr 0 bytes\nartifact /tmp/opencode/online-live/workspaces/plugin-runtime/.automata/sessions/sess_01maqq0bdbqqwhkzr000000001/out/1\n",
+      "stdout": "cell cell-1 ok\nvalue {'bytes': 14, 'created': True, 'formatted': False, 'hash': '420eabbb52407fd5b2b8d9874c2dda25135117d8b09f260220a5ea9bb5fe74f0', 'path': 'plugin_task.txt', 'reason': 'no formatter is declared for extension `txt`; `fmt.list` names the ones that are'}\nstdout 0 bytes, stderr 0 bytes\nartifact /tmp/opencode/online-live/workspaces/plugin-runtime/.replen/sessions/sess_01maqq0bdbqqwhkzr000000001/out/1\n",
       "type": "cell"
     },
     {
       "annotations": [],
-      "code": "check = automata.fs.read(path='plugin_task.txt')\nassert check == 'PLUGIN_TASK_OK', check\nai.operator.stop(reason='plugin task complete')",
+      "code": "check = replen.fs.read(path='plugin_task.txt')\nassert check == 'PLUGIN_TASK_OK', check\nai.operator.stop(reason='plugin task complete')",
       "id": "cell-1",
       "n": 1,
       "result": "{'reason': 'plugin task complete', 'stopped': True}",
       "state": "ok",
-      "stdout": "cell cell-2 ok\nvalue {'reason': 'plugin task complete', 'stopped': True}\nstdout 0 bytes, stderr 0 bytes\nartifact /tmp/opencode/online-live/workspaces/plugin-runtime/.automata/sessions/sess_01maqq0bdbqqwhkzr000000001/out/2\n",
+      "stdout": "cell cell-2 ok\nvalue {'reason': 'plugin task complete', 'stopped': True}\nstdout 0 bytes, stderr 0 bytes\nartifact /tmp/opencode/online-live/workspaces/plugin-runtime/.replen/sessions/sess_01maqq0bdbqqwhkzr000000001/out/2\n",
       "type": "cell"
     }
   ],
-  "daemon_log": "automatad: serving the client protocol on /tmp/opencode/online-live/plugin-2651236.sock\nautomata-web listening on http://127.0.0.1:35783\n"
+  "daemon_log": "replend: serving the client protocol on /tmp/opencode/online-live/plugin-2651236.sock\nreplen-web listening on http://127.0.0.1:35783\n"
 }
 ```

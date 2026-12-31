@@ -1,6 +1,6 @@
-# Automata VS Code extension
+# Replen VS Code extension
 
-This extension connects the VS Code editor host to a local Automata daemon
+This extension connects the VS Code editor host to a local Replen daemon
 over its JSON-RPC 1.1 Unix socket. It streams assistant text, tool output and
 structured diff facts from session events, adds selected file context to
 prompts, and routes every permission, question and workspace-trust decision to
@@ -8,17 +8,17 @@ an explicit VS Code host prompt.
 
 ## Commands
 
-- **Automata: Open Panel** connects and shows the transcript and diffs.
-- **Automata: Send Prompt** sends a prompt to the active or ensured session.
-- **Automata: Ask About Selection** adds the selected text as untrusted file
+- **Replen: Open Panel** connects and shows the transcript and diffs.
+- **Replen: Send Prompt** sends a prompt to the active or ensured session.
+- **Replen: Ask About Selection** adds the selected text as untrusted file
   context.
-- **Automata: Cancel Run** sends session.cancel.
-- **Automata: Open Diff View** opens the latest diff fact in a read-only view.
-- **Automata: Review Workspace Trust** asks the daemon for the trust delta and
+- **Replen: Cancel Run** sends session.cancel.
+- **Replen: Open Diff View** opens the latest diff fact in a read-only view.
+- **Replen: Review Workspace Trust** asks the daemon for the trust delta and
   requires a modal confirmation and explicit multi-select.
-- **Automata: Run Task in Terminal** opens an integrated terminal and starts
-  `automata run` in stream-json mode.
-- **Automata: Show Diagnostics** prints the socket path, session cursor,
+- **Replen: Run Task in Terminal** opens an integrated terminal and starts
+  `replen run` in stream-json mode.
+- **Replen: Show Diagnostics** prints the socket path, session cursor,
   pending asks and negotiated protocol without secrets.
 
 ## Security model

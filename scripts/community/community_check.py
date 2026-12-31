@@ -10,19 +10,19 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPOS = [
-    "automata",
-    "automata-base",
-    "automata-daemon",
-    "automata-tui",
-    "automata-gui",
-    "automata-plugin-sdk",
-    "automata-plugin-goal",
-    "automata-plugin-todo",
-    "automata-plugin-ui-panels",
-    "automata-repl-tool-git",
-    "automata-repl-tool-knowledge",
-    "automata-repl-tool-todo",
-    "automata-repl-tool-workspace",
+    "replen",
+    "replen-base",
+    "replen-daemon",
+    "replen-tui",
+    "replen-gui",
+    "replen-plugin-sdk",
+    "replen-plugin-goal",
+    "replen-plugin-todo",
+    "replen-plugin-ui-panels",
+    "replen-tool-git",
+    "replen-tool-knowledge",
+    "replen-tool-todo",
+    "replen-tool-workspace",
 ]
 CANONICAL_FILES = [
     "SECURITY.md",
@@ -48,7 +48,7 @@ REQUIRED_SNIPPETS = {
     ],
     "SUPPORT.md": [
         "private pre-production",
-        "automata support",
+        "replen support",
         "diagnostics",
         "owner approval pending",
         "Security vulnerability: follow [SECURITY.md](SECURITY.md)",
@@ -79,7 +79,7 @@ REQUIRED_SNIPPETS = {
     ],
     ".github/ISSUE_TEMPLATE/bug.yml": [
         "diagnostics",
-        "automata support",
+        "replen support",
         "credentials",
         "required: true",
     ],
@@ -91,7 +91,7 @@ REQUIRED_SNIPPETS = {
     ".github/ISSUE_TEMPLATE/plugin.yml": [
         "plugin.toml",
         "capabilities",
-        "automata support",
+        "replen support",
         "credentials",
         "required: true",
     ],

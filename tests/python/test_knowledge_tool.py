@@ -38,7 +38,7 @@ fn a_test_helper_for_manifest_parsing() {}
         "# Demo guide\n\n## Trust boundary\n\nThe containment boundary uses a sandbox and permission broker.\n",
         encoding="utf-8",
     )
-    config = tmp_path / ".automata" / "knowledge" / "config.toml"
+    config = tmp_path / ".replen" / "knowledge" / "config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(
         """[[target]]
@@ -70,7 +70,7 @@ def test_index_search_returns_pointers_only(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     refresh = knowledge.refresh()
     assert refresh["ok"] is True
     assert refresh["indexed_files"] == 2
@@ -116,7 +116,7 @@ def test_incremental_refresh_and_delete(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     first = knowledge.refresh()
     source = workspace / "crates" / "demo" / "src" / "lib.rs"
     source.write_text(
@@ -142,7 +142,7 @@ def test_ranking_aliases_and_abstention(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     # docstring/behaviour query finds the production symbol, not the test helper
     result = knowledge.search(
@@ -171,11 +171,11 @@ def test_ranking_aliases_and_abstention(
 def test_repl_tool_manifest_binds_through_runtime(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from automata_runtime.repl_tools import install
+    from replen_runtime.repl_tools import install
 
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     package = ROOT / "repl-tools" / "knowledge"
     manifest = (package / "tool.toml").read_text(encoding="utf-8")
     assert 'namespace = "knowledge"' in manifest
@@ -209,7 +209,7 @@ def test_repl_tool_manifest_binds_through_runtime(
             ],
         }
     ]
-    monkeypatch.setenv("AUTOMATA_REPL_TOOLS", json.dumps(descriptor))
+    monkeypatch.setenv("REPLEN_REPL_TOOLS", json.dumps(descriptor))
     root = install()
     assert "knowledge" in root.namespaces
     answer = root.knowledge.status()
@@ -245,7 +245,7 @@ struct demo_state {
         encoding="utf-8",
     )
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     refresh = knowledge.refresh()
     assert refresh["indexed_files"] == 1
     result = knowledge.search(
@@ -294,7 +294,7 @@ static struct file_operations ext4_file_operations = {
         encoding="utf-8",
     )
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     callers = knowledge.search(
         ["Which functions directly call vfs_read?"],
@@ -321,7 +321,7 @@ def test_parent_index_scope_is_selectable(
     _workspace(parent)
     child.mkdir(parents=True)
     _workspace(child)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     monkeypatch.chdir(parent)
     knowledge.refresh()
     monkeypatch.chdir(child)
@@ -370,7 +370,7 @@ static struct file_operations ext4_file_operations = {
 """
     (workspace / "fs" / "read_write.c").write_text(source, encoding="utf-8")
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     result = knowledge.search(["vfs_read"], kinds=["symbol"], limit=2)
     top = result["results"][0]
@@ -465,7 +465,7 @@ static struct file_operations graph_file_operations = {
 """
     (workspace / "fs" / "graph.c").write_text(source, encoding="utf-8")
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     status = knowledge.status()
     assert status["closeness_model"] == "lexical+graph"
@@ -563,7 +563,7 @@ ssize_t ksys_pread64(struct file *file)
         encoding="utf-8",
     )
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     callers = knowledge.search(["Which functions directly call vfs_read?"], limit=5)
     assert callers["suggested_action"] == "answer"
@@ -629,7 +629,7 @@ ssize_t other_fn(struct file *file)
         encoding="utf-8",
     )
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     report = """A Linux kernel bug report is below. Work against the current Linux 6.12 source tree.
 Title: assertion failed at fs/demo.c (12)
@@ -662,7 +662,7 @@ def test_fingerprint_scan_is_light_and_ttl_cached(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     knowledge._FINGERPRINT_CACHE.clear()
     calls = 0
@@ -706,7 +706,7 @@ int ieee80211_set_tx_power(struct ieee80211_vif *vif)
         encoding="utf-8",
     )
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     report = (
         "iwlwifi WARNING when setting Tx power with WEXT while in RFKILL "
@@ -747,7 +747,7 @@ def test_report_search_noise_only_report_falls_back_without_crashing(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     report = """vendor_id : GenuineIntel
 flags : fpu vme de pse tsc msr pae mce cx8 apic sep
@@ -786,7 +786,7 @@ def test_report_search_degenerate_reports_return_envelope(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     result = knowledge.search(report=report, limit=3)
     assert result["suggested_action"] in {
@@ -821,7 +821,7 @@ def test_report_search_accepts_all_harness_task_prompts(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     tasks = json.loads(
         (ROOT / "bench" / "harness" / "tasks_harness.json").read_text(encoding="utf-8")
@@ -843,11 +843,11 @@ def test_corrupt_index_metadata_does_not_crash_search_node_or_outline(
 ) -> None:
     workspace = _workspace(tmp_path)
     monkeypatch.chdir(workspace)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
     knowledge.refresh()
     found = knowledge.search(["parse the manifest"], limit=3)
     target_id = found["results"][0]["target"]["id"]
-    db = workspace / ".automata" / "knowledge" / "index.sqlite"
+    db = workspace / ".replen" / "knowledge" / "index.sqlite"
     conn = sqlite3.connect(db)
     try:
         conn.execute(

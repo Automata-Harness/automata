@@ -1,6 +1,6 @@
-# automata - project facts
+# replen - project facts
 
-Read `~/workspace/automata/AGENTS.md` first; global policy is
+Read `~/workspace/replen/AGENTS.md` first; global policy is
 `~/.config/opencode/AGENTS.md`.
 
 Umbrella repo: docs, `install.sh`, cross-repo gates and `versions.toml`. Edit component code in its sibling repo, then update the umbrella gitlink and `versions.toml` together. Never duplicate component source here.

@@ -24,31 +24,31 @@ from typing import Any, Callable
 
 
 def load_base_runtime() -> pathlib.Path:
-    """Put the pinned automata-base Python runtime first on sys.path."""
+    """Put the pinned replen-base Python runtime first on sys.path."""
     root = pathlib.Path(__file__).resolve().parents[2]
     candidates: list[pathlib.Path] = []
-    env = os.environ.get("AUTOMATA_BASE_PYTHON")
+    env = os.environ.get("REPLEN_BASE_PYTHON")
     if env:
         candidates.append(pathlib.Path(env))
     candidates.extend(
         [
             root / "components" / "base" / "python",
-            root.parent / "automata-base" / "python",
-            pathlib.Path("/workspace/automata-base/python"),
+            root.parent / "replen-base" / "python",
+            pathlib.Path("/workspace/replen-base/python"),
         ]
     )
     for path in candidates:
-        if (path / "automata_runtime" / "terminal_host.py").is_file():
+        if (path / "replen_runtime" / "terminal_host.py").is_file():
             sys.path.insert(0, str(path))
             return path
-    raise SystemExit("cannot locate automata-base Python runtime")
+    raise SystemExit("cannot locate replen-base Python runtime")
 
 
 BASE_RUNTIME = load_base_runtime()
 
-from automata_runtime.automata_api import AutomataToolError  # noqa: E402
-from automata_runtime.journal import canonical_json  # noqa: E402
-from automata_runtime.terminal_host import TerminalHost  # noqa: E402
+from replen_runtime.replen_api import ReplenToolError  # noqa: E402
+from replen_runtime.journal import canonical_json  # noqa: E402
+from replen_runtime.terminal_host import TerminalHost  # noqa: E402
 
 
 def as_dict(value: object) -> dict[str, Any]:
@@ -95,7 +95,7 @@ def workspace_digest(root: pathlib.Path) -> str:
         if not path.is_file():
             continue
         relative = path.relative_to(root).as_posix()
-        if relative.startswith(".automata/state/") or "__pycache__/" in relative:
+        if relative.startswith(".replen/state/") or "__pycache__/" in relative:
             continue
         digest.update(relative.encode("utf-8"))
         digest.update(b"\0")
@@ -149,7 +149,7 @@ def scenario_default_and_batch(
         assert run["state"] == "ok", run
         assert "batch-ok" in str(run["stdout_text"]), run
         assert str(run["last_expression"]) == "42", run
-        assert snapshot["schema"] == "automata.terminal-snapshot.v1", snapshot
+        assert snapshot["schema"] == "replen.terminal-snapshot.v1", snapshot
         write_excerpt(out, "batch", host)
         return {
             "scenario": "default_and_batch",
@@ -178,7 +178,7 @@ def scenario_python_fs_edit(
                 "terminal_run",
                 {
                     "id": "worker",
-                    "code": "automata.fs.edit('note.txt', 'old', 'new')",
+                    "code": "replen.fs.edit('note.txt', 'old', 'new')",
                 },
             )
         )
@@ -251,12 +251,12 @@ def scenario_program_terminal(
                 "terminal_start",
                 {"id": "prog", "argv": ["sh", "-c", "echo nope"]},
             )
-        except AutomataToolError as error:
+        except ReplenToolError as error:
             refused = {"code": error.code, "message": error.message}
         assert refused is not None, "shell argv must be refused"
-        assert refused["code"] == "automata.policy.shell_forbidden", refused
+        assert refused["code"] == "replen.policy.shell_forbidden", refused
         assert (
-            "automata.terminal.start" in refused["message"]
+            "replen.terminal.start" in refused["message"]
             or "argv" in refused["message"]
         ), refused
         write_excerpt(out, "program", host)
@@ -470,7 +470,7 @@ def scenario_compaction_restart(
                     terminal.cursor,
                 )
             assert not any(
-                path.name.startswith("automata-live-") for path in workspace.iterdir()
+                path.name.startswith("replen-live-") for path in workspace.iterdir()
             )
             summary.append(
                 {
@@ -520,7 +520,7 @@ def scenario_observer_replay(
                 "terminal_run",
                 {
                     "id": "worker",
-                    "code": "automata.fs.write('orig.txt', 'v1')\nprint('owner-only')",
+                    "code": "replen.fs.write('orig.txt', 'v1')\nprint('owner-only')",
                 },
             )
         )
@@ -535,7 +535,7 @@ def scenario_observer_replay(
             host.call_json_tool(
                 "obs", "main", "terminal_run", {"id": "worker", "code": "print('nope')"}
             )
-        except AutomataToolError as error:
+        except ReplenToolError as error:
             denied = {"code": error.code, "message": error.message}
         assert denied is not None, "observer mutation must be refused"
         assert denied["code"] in {"permission.denied", "terminal.read_only"}, denied
@@ -612,11 +612,11 @@ def scenario_forbidden_shell(
                 "main",
                 "import os\nos.system('echo should-not-run')",
             )
-        except AutomataToolError as error:
+        except ReplenToolError as error:
             refused = {"code": error.code, "message": error.message}
         assert refused is not None, "shell attempt must be refused"
-        assert refused["code"] == "automata.policy.shell_forbidden", refused
-        assert "automata.terminal.start" in refused["message"], refused
+        assert refused["code"] == "replen.policy.shell_forbidden", refused
+        assert "replen.terminal.start" in refused["message"], refused
         assert "non-shell argv" in refused["message"], refused
         assert not (ws / "should-not-run").exists()
         write_excerpt(out, "forbidden-shell", host)
@@ -636,10 +636,10 @@ def scenario_hot_reload_tools(
     ws.mkdir(parents=True)
     home = workspace / "home"
     home.mkdir()
-    os.environ["AUTOMATA_HOME"] = str(home)
-    os.environ.pop("AUTOMATA_REPL_TOOLS", None)
-    os.environ.pop("AUTOMATA_BUNDLED_TOOLS", None)
-    package = ws / ".automata" / "tools" / "demo"
+    os.environ["REPLEN_HOME"] = str(home)
+    os.environ.pop("REPLEN_REPL_TOOLS", None)
+    os.environ.pop("REPLEN_BUNDLED_TOOLS", None)
+    package = ws / ".replen" / "tools" / "demo"
     package.mkdir(parents=True)
     manifest = (
         "[package]\n"
@@ -667,7 +667,7 @@ def scenario_hot_reload_tools(
                 "chat",
                 "main",
                 "terminal_run",
-                {"id": "worker", "code": "automata.demo.version()"},
+                {"id": "worker", "code": "replen.demo.version()"},
             )
         )
         assert first["state"] == "ok", first
@@ -687,7 +687,7 @@ def scenario_hot_reload_tools(
                 "chat",
                 "main",
                 "terminal_run",
-                {"id": "worker", "code": "automata.demo.version()"},
+                {"id": "worker", "code": "replen.demo.version()"},
             )
         )
         assert second["state"] == "ok", second
@@ -701,7 +701,7 @@ def scenario_hot_reload_tools(
                 "chat",
                 "main",
                 "terminal_run",
-                {"id": "worker", "code": "automata.demo.version()"},
+                {"id": "worker", "code": "replen.demo.version()"},
             )
         )
         assert "v2" in str(still["last_expression"]), still
@@ -709,7 +709,7 @@ def scenario_hot_reload_tools(
             {
                 record.generation
                 for record in host.journal
-                if record.canonical == "automata.demo.version"
+                if record.canonical == "replen.demo.version"
             }
         )
         assert len(generations) >= 2, generations
@@ -736,7 +736,7 @@ def scenario_permission_tightening(
         if action == "fs.write":
             writes["count"] += 1
             if writes["count"] >= 2:
-                raise AutomataToolError(
+                raise ReplenToolError(
                     "permission.denied",
                     f"fs.write on {relative} denied by tightened current generation",
                 )
@@ -749,10 +749,10 @@ def scenario_permission_tightening(
     )
     try:
         code = (
-            "automata.fs.write('allowed.txt', 'one')\n"
+            "replen.fs.write('allowed.txt', 'one')\n"
             "captured = ''\n"
             "try:\n"
-            "    automata.fs.write('blocked.txt', 'two')\n"
+            "    replen.fs.write('blocked.txt', 'two')\n"
             "except Exception as error:\n"
             "    captured = str(error)\n"
             "captured\n"
@@ -802,7 +802,7 @@ def main() -> int:
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     workspace = pathlib.Path(
-        os.environ.get("AUTOMATA_E2E_WORKDIR", "/tmp/opencode/t23-e2e")
+        os.environ.get("REPLEN_E2E_WORKDIR", "/tmp/opencode/t23-e2e")
     )
     if workspace.exists():
         shutil.rmtree(workspace)

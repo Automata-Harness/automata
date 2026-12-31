@@ -27,7 +27,7 @@ TMPROOT=$(printenv TMPDIR 2>/dev/null || true)
 if [ -z "$TMPROOT" ]; then
     TMPROOT=/tmp/opencode
 fi
-TMP=$(mktemp -d "$TMPROOT/automata-contributor.XXXXXX")
+TMP=$(mktemp -d "$TMPROOT/replen-contributor.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 
 git -C "$ROOT" archive HEAD | tar -x -C "$TMP"

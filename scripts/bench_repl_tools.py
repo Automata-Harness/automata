@@ -7,7 +7,7 @@ Run from the repository root:
     env PATH=/usr/bin:$PATH python3 scripts/bench_repl_tools.py
 
 The script creates a temporary workspace under /tmp/opencode, installs the
-bundled extensions/repl-tools packages through AUTOMATA_REPL_TOOLS, and times
+bundled extensions/repl-tools packages through REPLEN_REPL_TOOLS, and times
 one valid invocation per declared tool. Read-only tools run warm; mutating
 tools rebuild only their fixture state outside the timer.
 """
@@ -33,11 +33,11 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from automata_runtime.repl_tools import install  # noqa: E402
+from replen_runtime.repl_tools import install  # noqa: E402
 
 
 def descriptor() -> list[dict[str, Any]]:
-    """Build the AUTOMATA_REPL_TOOLS descriptor from bundled manifests."""
+    """Build the REPLEN_REPL_TOOLS descriptor from bundled manifests."""
     packages: list[dict[str, Any]] = []
     for directory in sorted((ROOT / "extensions" / "repl-tools").iterdir()):
         manifest = directory / "tool.toml"
@@ -99,7 +99,7 @@ def init_git_repo(path: Path) -> None:
     git(path, "config", "user.name", "Bench")
     git(path, "config", "user.email", "bench@example.com")
     (path / "README.md").write_text("one\n", encoding="utf-8")
-    (path / ".gitignore").write_text(".automata/\n", encoding="utf-8")
+    (path / ".gitignore").write_text(".replen/\n", encoding="utf-8")
     git(path, "add", "README.md", ".gitignore")
     git(path, "commit", "-q", "-m", "initial")
     (path / "README.md").write_text("two\n", encoding="utf-8")
@@ -170,7 +170,7 @@ def measure_startup() -> dict[str, float]:
         ("bare_python_ms", [sys.executable, "-P", "-c", "pass"]),
         (
             "repl_tools_worker_ms",
-            [sys.executable, "-P", "-m", "automata_runtime.repl_tools_worker"],
+            [sys.executable, "-P", "-m", "replen_runtime.repl_tools_worker"],
         ),
     ):
         samples: list[float] = []
@@ -194,18 +194,17 @@ def main() -> int:
     startup = measure_startup()
     Path("/tmp/opencode").mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="bench-repl-tools-", dir="/tmp/opencode"))
-    session = work / ".automata" / "sessions" / "bench"
+    session = work / ".replen" / "sessions" / "bench"
     session.mkdir(parents=True)
     old_cwd = Path.cwd()
     old_env = {
-        key: os.environ.get(key)
-        for key in ("AUTOMATA_SESSION_DIR", "AUTOMATA_REPL_TOOLS")
+        key: os.environ.get(key) for key in ("REPLEN_SESSION_DIR", "REPLEN_REPL_TOOLS")
     }
     results: list[dict[str, Any]] = []
     try:
         os.chdir(work)
-        os.environ["AUTOMATA_SESSION_DIR"] = str(session)
-        os.environ["AUTOMATA_REPL_TOOLS"] = json.dumps(descriptor())
+        os.environ["REPLEN_SESSION_DIR"] = str(session)
+        os.environ["REPLEN_REPL_TOOLS"] = json.dumps(descriptor())
         tools = install()
         repo = work
         init_git_repo(repo)

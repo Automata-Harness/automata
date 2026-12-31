@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Every workspace `*.toml` has one owner, and `FOREIGN` agrees with the census.
 
-`automata-config` reads those files as settings layers and refuses an unknown key.
+`replen-config` reads those files as settings layers and refuses an unknown key.
 That default is right - a mistyped setting must fail loudly - but it means a
 file another crate owns is parsed as settings and refused for keys that are
 correct in its own schema.
 
-`FOREIGN` in `crates/automata-config/src/resolve.rs` names the files to skip. It is a
+`FOREIGN` in `crates/replen-config/src/resolve.rs` names the files to skip. It is a
 hand-maintained list, and that is the hole this check closes: a new settings
 file lands, the gate goes red with `unknown key '<something>'`, and the person
 who reads it has no reason to guess that the fix is one line in a different
@@ -16,9 +16,9 @@ for `addons.toml`.
 Three assertions, and each can fail:
 
 1. every workspace `*.toml` on disk is declared in `scaffold.WORKSPACE_FILES`;
-2. every file the census assigns to a crate other than `automata-config` is named in
+2. every file the census assigns to a crate other than `replen-config` is named in
    `FOREIGN`, because otherwise it is parsed as settings;
-3. every name in `FOREIGN` is in the census and is not owned by `automata-config`,
+3. every name in `FOREIGN` is in the census and is not owned by `replen-config`,
    because a settings file skipped as foreign is a settings file that silently
    stops applying.
 
@@ -37,8 +37,8 @@ import re
 import sys
 from pathlib import Path
 
-RESOLVE = Path("crates/automata-config/src/resolve.rs")
-SETTINGS_OWNER = "automata-config"
+RESOLVE = Path("crates/replen-config/src/resolve.rs")
+SETTINGS_OWNER = "replen-config"
 
 COORD = Path(__file__).resolve().parent.parent / "coord"
 if str(COORD) not in sys.path:
@@ -104,7 +104,7 @@ def main() -> int:
     if workspace is None:
         print(
             "ownership: no workspace directory under the current checkout; "
-            ".automata does not exist, so no settings file was read",
+            ".replen does not exist, so no settings file was read",
             file=sys.stderr,
         )
         return 2
@@ -131,7 +131,7 @@ def main() -> int:
     )
     problems.extend(
         f"{workspace_name}/{name} is owned by {table[name]} and must "
-        "be in FOREIGN, or automata-config will parse it as settings"
+        "be in FOREIGN, or replen-config will parse it as settings"
         for name in expected_foreign
         if name not in foreign
     )
