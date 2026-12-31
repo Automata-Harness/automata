@@ -1,0 +1,18 @@
+# Expected repository visibility for the public release.
+# The 13 component/umbrella repositories are public after the ADR-0001 flip;
+# automata-staging stays private and is excluded from public rulesets.
+[repositories]
+automata = "public"
+automata-base = "public"
+automata-daemon = "public"
+automata-tui = "public"
+automata-gui = "public"
+automata-plugin-sdk = "public"
+automata-plugin-goal = "public"
+automata-plugin-todo = "public"
+automata-plugin-ui-panels = "public"
+automata-repl-tool-git = "public"
+automata-repl-tool-knowledge = "public"
+automata-repl-tool-todo = "public"
+automata-repl-tool-workspace = "public"
+automata-staging = "private"

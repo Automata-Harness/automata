@@ -170,8 +170,6 @@ scripts/ops/rulesets_test.py
 scripts/ops/source_is_release.py
 scripts/ops/source_is_release_test.py
 scripts/ops/sync_labels.py
-scripts/ops/visibility_audit.py
-scripts/ops/visibility_audit_test.py
 scripts/scaffold.py
 scripts/tui-mutants.sh
 scripts/verify-automata.sh

@@ -7,36 +7,39 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/ops"))
-import visibility_audit  # noqa: E402
+import visibility_policy  # noqa: E402
 
-REPOS = visibility_audit.REPOS
+POLICY = visibility_policy.load_policy()
+REPOS = list(POLICY)
 TEAM_PERMS = {"owners": "admin", "maintainers": "push", "triage": "pull"}
 
 
-def settings_problems(name: str, repo: dict[str, object]) -> list[str]:
-    """Return drift between one repository payload and the baseline settings."""
+def settings_problems(
+    name: str, repo: dict[str, object], expected_visibility: str
+) -> list[str]:
+    """Return drift between one repository payload and the target settings."""
     problems: list[str] = []
     expected = {
-        "private": True,
-        "visibility": "private",
-        "default_branch": "main",
+        "private": expected_visibility == "private",
+        "visibility": expected_visibility,
+        "default_branch": "dev",
         "has_issues": True,
         "has_wiki": False,
         "has_projects": False,
         "has_discussions": False,
         "allow_squash_merge": True,
-        "allow_merge_commit": False,
-        "allow_rebase_merge": False,
+        "allow_merge_commit": True,
+        "allow_rebase_merge": True,
         "delete_branch_on_merge": True,
-        "allow_auto_merge": False,
-        "allow_update_branch": False,
+        "allow_auto_merge": True,
+        "allow_update_branch": True,
+        "web_commit_signoff_required": True,
     }
     for field, value in expected.items():
         if field in repo and repo[field] != value:
@@ -72,7 +75,7 @@ def team_problems(
     if owner not in owner_members:
         problems.append(f"owners team must contain {owner}")
     expected_flag = {"owners": "admin", "maintainers": "push", "triage": "pull"}
-    for slug, permission in TEAM_PERMS.items():
+    for slug in TEAM_PERMS:
         entries = {str(item.get("name")): item for item in team_repos.get(slug, [])}
         for repo in REPOS:
             entry = entries.get(repo)
@@ -131,17 +134,17 @@ def audit(org: str, owner: str) -> list[str]:
     if not isinstance(repos, list):
         return [f"organization {org}: repository list is malformed"]
     by_name = {str(item.get("name")): item for item in repos if isinstance(item, dict)}
-    public = [
-        name for name, item in by_name.items() if item.get("visibility") != "private"
-    ]
-    if public:
-        problems.append("public repositories: " + ", ".join(sorted(public)))
+    actual_visibility = {
+        name: str(item.get("visibility", "private")).lower()
+        for name, item in by_name.items()
+    }
+    problems.extend(visibility_policy.evaluate(POLICY, actual_visibility))
     for repo in REPOS:
         item = by_name.get(repo)
         if item is None:
             problems.append(f"repository missing: {repo}")
         else:
-            problems.extend(settings_problems(repo, item))
+            problems.extend(settings_problems(repo, item, POLICY[repo]))
     expected = expected_labels()
     for repo in REPOS:
         if repo not in by_name:
@@ -179,8 +182,15 @@ def main() -> int:
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
-        if not settings_problems("demo", {"private": True, "visibility": "public"}):
-            print("org-audit self-test: public repo accepted", file=sys.stderr)
+        if not settings_problems(
+            "demo", {"private": True, "visibility": "private"}, "public"
+        ):
+            print("org-audit self-test: private repo accepted", file=sys.stderr)
+            return 1
+        if settings_problems(
+            "demo", {"private": False, "visibility": "public"}, "public"
+        ):
+            print("org-audit self-test: public repo rejected", file=sys.stderr)
             return 1
         if not action_problems(
             {"enabled_repositories": "all", "allowed_actions": "all"}, {}
@@ -203,8 +213,11 @@ def main() -> int:
         for problem in problems:
             print(f"org-audit: {problem}", file=sys.stderr)
         return 1
+    public = sum(1 for value in POLICY.values() if value == "public")
+    private = len(POLICY) - public
     print(
-        f"org-audit: {len(REPOS)} private repositories, settings, labels, teams and Actions policy clean"
+        f"org-audit: {len(REPOS)} repositories ({public} public, {private} private), "
+        "settings, labels, teams and Actions policy clean"
     )
     return 0
 
