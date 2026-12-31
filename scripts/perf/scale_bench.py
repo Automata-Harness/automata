@@ -98,6 +98,7 @@ def measure_tui_feed(base: str) -> dict:
 
 
 def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
+    web_bin = web_bin.resolve()
     if not web_bin.is_file():
         raise RuntimeError(f"web binary missing: {web_bin}")
     port = free_port()
