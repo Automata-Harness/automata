@@ -1,1 +1,1 @@
-rootProject.name = "automata-jetbrains-core"
+rootProject.name = "replen-jetbrains-core"

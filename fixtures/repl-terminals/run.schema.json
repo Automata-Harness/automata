@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://automata.local/schemas/repl-terminals/run.v1.json",
-  "title": "Automata terminal run v1",
+  "$id": "https://replen.local/schemas/repl-terminals/run.v1.json",
+  "title": "Replen terminal run v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,7 +22,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "automata.terminal-run.v1"
+      "const": "replen.terminal-run.v1"
     },
     "run_id": {
       "type": "string",

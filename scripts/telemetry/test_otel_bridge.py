@@ -27,7 +27,7 @@ class OTelBridgeTests(unittest.TestCase):
             audit.write_text(
                 json.dumps(
                     {
-                        "schema": "automata.audit.v1",
+                        "schema": "replen.audit.v1",
                         "seq": 1,
                         "ts_ms": 1700000000000,
                         "actor": "user",
@@ -41,7 +41,7 @@ class OTelBridgeTests(unittest.TestCase):
             server.received = []
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            env = {k: v for k, v in os.environ.items() if k != "AUTOMATA_TELEMETRY"}
+            env = {k: v for k, v in os.environ.items() if k != "REPLEN_TELEMETRY"}
             result = subprocess.run(
                 [
                     sys.executable,
@@ -80,7 +80,7 @@ class OTelBridgeTests(unittest.TestCase):
             paths = [path for path, _ in server.received]
             self.assertEqual(paths, ["/v1/traces", "/v1/metrics", "/v1/logs"])
             combined = b"".join(body for _, body in server.received).decode()
-            self.assertIn("automata", combined)
+            self.assertIn("replen", combined)
             self.assertIn(
                 "/v1/traces", str(result.stdout) if False else json.dumps({"p": paths})
             )

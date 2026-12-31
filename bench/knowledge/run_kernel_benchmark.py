@@ -374,11 +374,11 @@ def main() -> int:
     parser.add_argument("--rebuild-naive", action="store_true")
     args = parser.parse_args()
     prepare(args.source, args.workspace)
-    os.environ["AUTOMATA_WORKSPACE_ROOT"] = str(args.workspace.resolve())
+    os.environ["REPLEN_WORKSPACE_ROOT"] = str(args.workspace.resolve())
     os.chdir(args.workspace)
     arms = [arm.strip() for arm in args.arms.split(",") if arm.strip()]
     if args.rebuild_index:
-        db = args.workspace / ".automata" / "knowledge" / "index.sqlite"
+        db = args.workspace / ".replen" / "knowledge" / "index.sqlite"
         for suffix in ("", "-wal", "-shm"):
             p = Path(str(db) + suffix)
             if p.exists():
@@ -387,7 +387,7 @@ def main() -> int:
     refresh = K.refresh()
     index_seconds = round(time.time() - t0, 2)
     status = K.status()
-    naive_path = args.workspace / ".automata" / "bench" / "kernel_naive.sqlite"
+    naive_path = args.workspace / ".replen" / "bench" / "kernel_naive.sqlite"
     t1 = time.time()
     if args.rebuild_naive or not naive_path.exists():
         corpus = R.load_corpus(args.workspace)

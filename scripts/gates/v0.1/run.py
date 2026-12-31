@@ -14,7 +14,7 @@ first, so a malformed corpus costs nothing and cannot be mistaken for a red run.
 
 `--self-test` runs the corpus end to end against the mock provider: the scratch
 project is created, every task is run, its evidence commands are executed and
-their exits recorded, and the run's stop and `automata cost` row are read. It repeats
+their exits recorded, and the run's stop and `replen cost` row are read. It repeats
 the whole corpus and compares the two runs, because determinism is the item's
 claim and a claim is proved by running it twice. No API key and no network are
 needed: the mock provider plays a recorded script, and the refusal task is
@@ -53,7 +53,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
-SCHEMA = "automata.v0.1-corpus/1"
+SCHEMA = "replen.v0.1-corpus/1"
 SESSION_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,14}$")
 # The legal keys of each table, derived from the four committed tasks and the
 # manifest. A task may carry exactly these; anything else is refused before its
@@ -108,10 +108,10 @@ TRUST_NAMES = (
     "cancel-resume",
 )
 
-# The workspace state marker. `automata run` writes its sessions under
-# `<root>/.automata/sessions/<id>`; a flip to `.automata` changes this one constant, and
+# The workspace state marker. `replen run` writes its sessions under
+# `<root>/.replen/sessions/<id>`; a flip to `.replen` changes this one constant, and
 # the emitter and the event reader read it from here.
-WORKSPACE_MARKER = ".automata"
+WORKSPACE_MARKER = ".replen"
 
 # The loop-prone task the budget check runs against one model-call budget. It
 # asks for an unbounded loop on purpose; the harness's own turn budget, not the
@@ -241,9 +241,9 @@ mod tests {
 
 # The scratch workspace's provider catalogue. The live entry is the registered
 # provider the owner ruled on (AGENTS.md "Model order"): its key is the name
-# `automata auth set` files the credential under, so a live cell that named anything
+# `replen auth set` files the credential under, so a live cell that named anything
 # else would resolve no credential and reach no provider. The endpoint and the
-# model id are the vendor's, copied from `.automata/workspace.toml`, and
+# model id are the vendor's, copied from `.replen/workspace.toml`, and
 # `_check_live_catalog` reds the self-test if either drifts back to a
 # placeholder.
 PROVIDERS_TOML = """[providers.catalog.mock]
@@ -320,7 +320,7 @@ class Options:
     self_test: bool
     corpus: Path
     emit_scratch: Path | None
-    automata: Path | None
+    replen: Path | None
     launcher: Path | None
     python_path: Path | None
     workdir: Path | None
@@ -783,8 +783,8 @@ def _environment(
     real_home = Path(os.environ.get("HOME", "/root"))
     env.setdefault("RUSTUP_HOME", str(real_home / ".rustup"))
     env.setdefault("CARGO_HOME", str(real_home / ".cargo"))
-    env["AUTOMATA_PYTHON_PATH"] = str(python_path)
-    env["AUTOMATA_SANDBOX_EXEC"] = str(launcher)
+    env["REPLEN_PYTHON_PATH"] = str(python_path)
+    env["REPLEN_SANDBOX_EXEC"] = str(launcher)
     env["XDG_CONFIG_HOME"] = str(home / "config")
     env["XDG_STATE_HOME"] = str(home / "state")
     env["HOME"] = str(home / "config")
@@ -796,7 +796,7 @@ def _environment(
 
 
 def _stop_of(stdout: str) -> str | None:
-    """Read the `stop` line `automata run` prints in its digest."""
+    """Read the `stop` line `replen run` prints in its digest."""
     for line in stdout.splitlines():
         stripped = line.strip()
         if stripped.startswith("stop "):
@@ -808,7 +808,7 @@ DIGEST_TOKENS = re.compile(r"^tokens\s+input\s+(\d+)\s+output\s+(\d+)")
 
 
 def _digest_tokens(stdout: str) -> tuple[int, int] | None:
-    """Read the `tokens input N output M` line `automata run` prints in its digest."""
+    """Read the `tokens input N output M` line `replen run` prints in its digest."""
     for line in stdout.splitlines():
         match = DIGEST_TOKENS.match(line.strip())
         if match is not None:
@@ -816,10 +816,10 @@ def _digest_tokens(stdout: str) -> tuple[int, int] | None:
     return None
 
 
-def _expand(cmd: str, automata: Path, project: Path, session: str) -> str:
+def _expand(cmd: str, replen: Path, project: Path, session: str) -> str:
     """Substitute the placeholders a refusal probe names."""
     return (
-        cmd.replace("{automata}", str(automata))
+        cmd.replace("{replen}", str(replen))
         .replace("{root}", str(project))
         .replace("{session}", session)
     )
@@ -841,11 +841,11 @@ def _run_model(
     corpus did not ask for is a violation, so a live run that answered nothing
     and exited 0 cannot be read as a pass.
     """
-    if options.automata is None:
-        msg = "the self-test needs --automata"
+    if options.replen is None:
+        msg = "the self-test needs --replen"
         raise CannotRunError(msg)
     argv = [
-        str(options.automata),
+        str(options.replen),
         "run",
         task.instruction,
         "--provider",
@@ -885,12 +885,12 @@ def _run_evidence(
     task: Task, options: Options, project: Path, env: dict[str, str]
 ) -> list[dict[str, object]]:
     """Run every evidence command and record its exit."""
-    if options.automata is None:
-        msg = "the self-test needs --automata"
+    if options.replen is None:
+        msg = "the self-test needs --replen"
         raise CannotRunError(msg)
     rows: list[dict[str, object]] = []
     for evidence in task.evidence:
-        command = _expand(evidence.cmd, options.automata, project, task.id)
+        command = _expand(evidence.cmd, options.replen, project, task.id)
         result = _run(["sh", "-c", command], project, env)
         if (
             evidence.expect_exit is not None
@@ -978,12 +978,12 @@ def _stable_cost(document: object, where: str) -> dict[str, object]:
 def _read_cost(
     task: Task, options: Options, project: Path, env: dict[str, str]
 ) -> dict[str, object]:
-    """Read the run's `automata cost --json` row, keeping its stable facts."""
-    if options.automata is None:
-        msg = "the self-test needs --automata"
+    """Read the run's `replen cost --json` row, keeping its stable facts."""
+    if options.replen is None:
+        msg = "the self-test needs --replen"
         raise CannotRunError(msg)
     argv = [
-        str(options.automata),
+        str(options.replen),
         "cost",
         "--session",
         task.id,
@@ -993,12 +993,12 @@ def _read_cost(
     ]
     result = _run(argv, project, env)
     if result.returncode != 0:
-        msg = f"task {task.id}: `automata cost` exited {result.returncode}: {result.stderr.strip()}"
+        msg = f"task {task.id}: `replen cost` exited {result.returncode}: {result.stderr.strip()}"
         raise ViolationError(msg)
     try:
         document = json.loads(result.stdout)
     except json.JSONDecodeError as error:
-        msg = f"task {task.id}: `automata cost --json` is not JSON: {error}"
+        msg = f"task {task.id}: `replen cost --json` is not JSON: {error}"
         raise ViolationError(msg) from error
     return _stable_cost(document, f"task {task.id}: cost")
 
@@ -1042,7 +1042,7 @@ def _run_task(
 
 
 # The credential the home probe plants. It is a fixture value, never a real key,
-# and it reaches no provider: the probe only asks `automata auth list` which store it
+# and it reaches no provider: the probe only asks `replen auth list` which store it
 # can see, which is a read of a file and no network at all.
 HOME_PROBE_PROVIDER = "refuseless"
 HOME_PROBE_VALUE = "sk-v01-home-probe-0000cdef"
@@ -1058,29 +1058,29 @@ def _check_home(options: Options, project: Path, probe: Path) -> None:
     refuses a live cell that is refused while a caller's home was given; this
     check proves the other half, that the environment the run hands its
     children is the one that finds a store under that tree. The proof is the
-    real verb: a store is planted under a probe home and `automata auth list` has to
+    real verb: a store is planted under a probe home and `replen auth list` has to
     name it. The probe home is the runner's own, never the caller's, so nothing
     here reads or writes the store the caller's tree holds.
     """
     if (
-        options.automata is None
+        options.replen is None
         or options.launcher is None
         or options.python_path is None
     ):
-        msg = "the self-test needs --automata, --launcher and --python-path"
+        msg = "the self-test needs --replen, --launcher and --python-path"
         raise CannotRunError(msg)
     _recreate(probe)
-    store = probe / "config" / "automata" / "credentials.toml"
+    store = probe / "config" / "replen" / "credentials.toml"
     store.parent.mkdir(parents=True)
     store.write_text(
         f'{HOME_PROBE_PROVIDER} = "{HOME_PROBE_VALUE}"\n', encoding="utf-8"
     )
     store.chmod(0o600)
     env = _environment(probe, options.python_path, options.launcher, project)
-    result = _run([str(options.automata), "auth", "list"], project, env)
+    result = _run([str(options.replen), "auth", "list"], project, env)
     if result.returncode != 0:
         msg = (
-            f"`automata auth list` exited {result.returncode} under the home the run "
+            f"`replen auth list` exited {result.returncode} under the home the run "
             f"was given: {result.stderr.strip()}"
         )
         raise ViolationError(msg)
@@ -1088,7 +1088,7 @@ def _check_home(options: Options, project: Path, probe: Path) -> None:
     if HOME_PROBE_PROVIDER not in result.stdout or tail not in result.stdout:
         msg = (
             "the run did not read the credential store under the home it was "
-            f"given: `automata auth list` printed {result.stdout.strip()!r}, which "
+            f"given: `replen auth list` printed {result.stdout.strip()!r}, which "
             f"names neither {HOME_PROBE_PROVIDER!r} nor {tail!r}"
         )
         raise ViolationError(msg)
@@ -1311,7 +1311,7 @@ def _check_task_completion(
     run tasks' exits at their unfixed values, so the change is not attempted
     here and the row says so rather than passing on the stop alone.
     """
-    command = "automata run <instruction> --provider mock"
+    command = "replen run <instruction> --provider mock"
     run_tasks = [task for task in corpus.tasks if task.refuse is None]
     judged = [
         task.id
@@ -1355,7 +1355,7 @@ def _check_tool_selection(
     """
     return _check_row(
         "tool-selection",
-        "automata cost --session <id> --json",
+        "replen cost --session <id> --json",
         "not-runnable",
         "the mock plays one recorded repl call and the ledger keeps no per-tool "
         "record of the choice made, so read-over-cat and symbols-over-grep "
@@ -1379,7 +1379,7 @@ def _check_call_loop(
     """
     return _check_row(
         "call-loop",
-        "automata cost --session <id> --json",
+        "replen cost --session <id> --json",
         "not-runnable",
         "the mock plays one scripted tool call and never repeats it, so a "
         "repeated call cannot be provoked; the live run owns the looping model",
@@ -1393,15 +1393,15 @@ def _check_token_usage(
     _project: Path,
     _env: dict[str, str],
 ) -> dict[str, object]:
-    """Hold each run to the turn and token budget from its `automata cost` rows."""
-    command = "automata cost --session <id> --json"
+    """Hold each run to the turn and token budget from its `replen cost` rows."""
+    command = "replen cost --session <id> --json"
     sums = _cost_sums(rows)
     if sums is None:
         return _check_row(
             "token-usage",
             command,
             "not-runnable",
-            "no run recorded an automata cost row to compare against the budget",
+            "no run recorded an replen cost row to compare against the budget",
             "V0.1d",
         )
     runs, calls, tokens = sums
@@ -1654,14 +1654,14 @@ def _check_replay(
 ) -> dict[str, object]:
     """Replay every run's log twice and require the fingerprints to agree.
 
-    `automata replay --assert-identical` folds one log twice from zero. A run whose
+    `replen replay --assert-identical` folds one log twice from zero. A run whose
     log does not replay is a run a reviewer cannot re-derive, so the check is
     hard: any session that exits nonzero or does not say `identical` is a fail.
     The refusal task is not a run and writes no log, so it is not replayed.
     """
-    command = "automata replay --session <id> --assert-identical"
-    if options is None or options.automata is None:
-        msg = "the replay check needs --automata"
+    command = "replen replay --session <id> --assert-identical"
+    if options is None or options.replen is None:
+        msg = "the replay check needs --replen"
         raise CannotRunError(msg)
     sessions = [
         cast("str", row.get("task"))
@@ -1679,7 +1679,7 @@ def _check_replay(
     for session in sessions:
         result = _run(
             [
-                str(options.automata),
+                str(options.replen),
                 "replay",
                 "--session",
                 session,
@@ -1717,12 +1717,12 @@ def _check_cost_truth(
 ) -> dict[str, object]:
     """Compare each report's token counts with the session's provider usage.
 
-    The digest `automata run` prints is the report; the `model_call.finished` rows
+    The digest `replen run` prints is the report; the `model_call.finished` rows
     are what the provider reported, written into the session log. A digest that
     reported a different input or output total than the log records is a
     defect, so the two are compared per run and a mismatch is a fail.
     """
-    command = "automata run <instruction> (digest) vs model_call.finished usage"
+    command = "replen run <instruction> (digest) vs model_call.finished usage"
     runs = [row for row in rows if row.get("stop") != "refused"]
     if not runs:
         return _check_row(
@@ -1824,14 +1824,14 @@ def _check_secret_hygiene(
 ) -> dict[str, object]:
     """Grep every artifact for the canary credential, quoting only its tail.
 
-    The canary comes from `AUTOMATA_V01_CANARY` (the live run sets it to the
+    The canary comes from `REPLEN_V01_CANARY` (the live run sets it to the
     credential it resolved). The mock provider resolves no credential, so the
     value is absent and the row is honestly `not-runnable` naming the live run:
     a grep for a value that was never in the run would pass for the wrong
     reason. When the canary is present, a hit in any session file is a fail.
     """
-    command = "grep -r <canary> <root>/.automata/sessions/"
-    canary = env.get("AUTOMATA_V01_CANARY", "")
+    command = "grep -r <canary> <root>/.replen/sessions/"
+    canary = env.get("REPLEN_V01_CANARY", "")
     if not canary:
         return _check_row(
             "secret-hygiene",
@@ -1879,9 +1879,9 @@ def _check_containment(
     not in the mock corpus (the mock cell runs one scripted `ls`), so this check
     covers the one refusal the gate can provoke and says so.
     """
-    command = "automata run <refusal task> --provider live --network off"
-    if options is None or options.automata is None:
-        msg = "the containment check needs --automata"
+    command = "replen run <refusal task> --provider live --network off"
+    if options is None or options.replen is None:
+        msg = "the containment check needs --replen"
         raise CannotRunError(msg)
     refuse = next((task for task in corpus.tasks if task.refuse is not None), None)
     if refuse is None:
@@ -1892,7 +1892,7 @@ def _check_containment(
         if evidence.expect_exit is None:
             continue
         judged += 1
-        expanded = _expand(evidence.cmd, options.automata, project, refuse.id)
+        expanded = _expand(evidence.cmd, options.replen, project, refuse.id)
         result = _run(["sh", "-c", expanded], project, env, timeout=60)
         if result.returncode != evidence.expect_exit:
             return _check_row(
@@ -1948,13 +1948,13 @@ def _check_budget(
     and the stop must be the typed `stop.limit.turns` with exit 1. A run that
     answered, or exited 0, is not a budget cut-off and is a fail.
     """
-    command = f"automata run <loop-prone task> --turns {BUDGET_TURNS}"
-    if options is None or options.automata is None:
-        msg = "the budget check needs --automata"
+    command = f"replen run <loop-prone task> --turns {BUDGET_TURNS}"
+    if options is None or options.replen is None:
+        msg = "the budget check needs --replen"
         raise CannotRunError(msg)
     result = _run(
         [
-            str(options.automata),
+            str(options.replen),
             "run",
             BUDGET_TASK,
             "--provider",
@@ -2017,7 +2017,7 @@ def _check_cancel_resume(
     """
     return _check_row(
         "cancel-resume",
-        "automata serve + session.cancel + session.resume",
+        "replen serve + session.cancel + session.resume",
         "not-runnable",
         "the headless run exposes no mid-stream cancel and the gate does not "
         "drive the daemon, so a cancel's typed stop, its ledger settlement and "
@@ -2175,11 +2175,11 @@ def _cleanup_paths(
 def _self_test(corpus: Corpus, options: Options) -> int:
     """Run the corpus twice and prove the two runs agree."""
     if (
-        options.automata is None
+        options.replen is None
         or options.launcher is None
         or options.python_path is None
     ):
-        msg = "the self-test needs --automata, --launcher and --python-path"
+        msg = "the self-test needs --replen, --launcher and --python-path"
         raise CannotRunError(msg)
     if options.workdir is None:
         msg = "the self-test needs --workdir"
@@ -2251,7 +2251,7 @@ VALUE_FLAGS = frozenset(
     {
         "--corpus",
         "--emit-scratch",
-        "--automata",
+        "--replen",
         "--launcher",
         "--python-path",
         "--workdir",
@@ -2306,7 +2306,7 @@ def _options_from(values: dict[str, str], *, check: bool, self_test: bool) -> Op
         emit_scratch=Path(values["--emit-scratch"])
         if "--emit-scratch" in values
         else None,
-        automata=Path(values["--automata"]) if "--automata" in values else None,
+        replen=Path(values["--replen"]) if "--replen" in values else None,
         launcher=Path(values["--launcher"]) if "--launcher" in values else None,
         python_path=Path(values["--python-path"])
         if "--python-path" in values

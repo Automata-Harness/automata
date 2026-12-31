@@ -8,7 +8,7 @@ a time: a `Color::Rgb` typed into a pane, a magic number used as a gap, a box
 glyph pasted into a string, a `Style::new().fg(...)` closed over a raw colour.
 No reviewer sees all four while reading a diff. This tool does.
 
-- `--inventory` scans the `automata-tui` sources and prints one line per category -
+- `--inventory` scans the `replen-tui` sources and prints one line per category -
   `colours`, `spacings`, `glyphs`, `roles` - with the distinct values, sorted.
   Those four lines are also the committed baseline (`docs/design/inventory.txt`),
   and the command exits 1 when the tree no longer matches that baseline. The
@@ -81,7 +81,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 """The workspace root, three directories above `scripts/design/drift.py`."""
 
-DEFAULT_ROOT = ROOT / "crates" / "automata-tui"
+DEFAULT_ROOT = ROOT / "crates" / "replen-tui"
 """The crate whose sources and themes are the design surface."""
 
 DEFAULT_BASELINE = ROOT / "docs" / "design" / "inventory.txt"

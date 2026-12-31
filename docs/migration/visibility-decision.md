@@ -8,7 +8,7 @@
   checks were dry-run only, and `scripts/ops/visibility_audit.py` asserted
   every repository reported `PRIVATE`.
 - **Current policy**: the 13 component/umbrella repositories are public in one
-  coordinated wave; `automata-staging` stays private; 68 crates are published
+  coordinated wave; `replen-staging` stays private; 68 crates are published
   to crates.io; GUI/Web/daemon crates remain unpublished. See ADR-0001 and
   `docs/runbooks/production-activation.md`.
 

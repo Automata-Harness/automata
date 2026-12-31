@@ -92,33 +92,33 @@ def base_env(root: Path, daemon: Path) -> dict:
     env.update(
         {
             "HOME": str(home),
-            "AUTOMATA_HOME": str(home / ".automata"),
+            "REPLEN_HOME": str(home / ".replen"),
             "XDG_CONFIG_HOME": str(home / ".config"),
             "XDG_STATE_HOME": str(home / ".state"),
         }
     )
-    sandbox = daemon.parent / "automata-sandbox-exec"
+    sandbox = daemon.parent / "replen-sandbox-exec"
     if sandbox.is_file():
-        env["AUTOMATA_SANDBOX_EXEC"] = str(sandbox)
-    base_python = daemon.resolve().parents[3] / "automata-base" / "python"
+        env["REPLEN_SANDBOX_EXEC"] = str(sandbox)
+    base_python = daemon.resolve().parents[3] / "replen-base" / "python"
     if base_python.is_dir():
-        env["AUTOMATA_PYTHON_PATH"] = str(base_python)
+        env["REPLEN_PYTHON_PATH"] = str(base_python)
     return env
 
 
-def daemon_faults(automata: Path, daemon: Path, out: Path) -> dict:
+def daemon_faults(replen: Path, daemon: Path, out: Path) -> dict:
     temp = Path(tempfile.mkdtemp(prefix="chaos-daemon-", dir="/tmp/opencode"))
     ws = temp / "ws"
     ws.mkdir()
     (ws / ".git").mkdir()
     env = base_env(temp, daemon)
     subprocess.run(
-        [str(automata), "init", "--root", str(ws)],
+        [str(replen), "init", "--root", str(ws)],
         env=env,
         check=True,
         capture_output=True,
     )
-    sock = temp / "run" / "automata.sock"
+    sock = temp / "run" / "replen.sock"
     sock.parent.mkdir(mode=0o700)
     daemon_log = out / "daemon-stderr.log"
 
@@ -255,7 +255,7 @@ def free_port() -> int:
 def post_raw(base: str, body: bytes, markers: bool = True) -> int:
     headers = {"Content-Type": "application/json"}
     if markers:
-        headers["X-Automata-UI"] = "1"
+        headers["X-Replen-UI"] = "1"
     request = urllib.request.Request(
         base + "/api/action", data=body, headers=headers, method="POST"
     )
@@ -351,18 +351,16 @@ def web_faults(web_bin: Path, out: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--automata", default="../automata-daemon/target/debug/automata"
-    )
-    parser.add_argument("--daemon", default="../automata-daemon/target/debug/automatad")
-    parser.add_argument("--web", default="../automata-daemon/target/debug/automata-web")
+    parser.add_argument("--replen", default="../replen-daemon/target/debug/replen")
+    parser.add_argument("--daemon", default="../replen-daemon/target/debug/replend")
+    parser.add_argument("--web", default="../replen-daemon/target/debug/replen-web")
     parser.add_argument("--out", default="/tmp/opencode/faults")
     parser.add_argument("--rounds", type=int, default=1)
     args = parser.parse_args()
     paths = {
         name: Path(value).resolve()
         for name, value in (
-            ("automata", args.automata),
+            ("replen", args.replen),
             ("daemon", args.daemon),
             ("web", args.web),
         )
@@ -374,7 +372,7 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     report = {
-        "schema": "automata.chaos.report.v1",
+        "schema": "replen.chaos.report.v1",
         "rounds": args.rounds,
         "results": [],
     }
@@ -382,7 +380,7 @@ def main() -> int:
         for _ in range(args.rounds):
             report["results"].append(
                 {
-                    "daemon": daemon_faults(paths["automata"], paths["daemon"], out),
+                    "daemon": daemon_faults(paths["replen"], paths["daemon"], out),
                     "web": web_faults(paths["web"], out),
                 }
             )

@@ -1,13 +1,13 @@
 # Benchmarks and reproducibility
 
-Automata publishes reproducible benchmark results from two layers:
+Replen publishes reproducible benchmark results from two layers:
 
 1. **Recorded local suite (offline, deterministic).** `fixtures/bench/corpus.toml`
    defines six tasks; `scripts/bench/run.sh --subset N --report` plays the
    committed reference executor and prints pass/fail, cost, wall time and token
    counts per task plus aggregate pass rate, mean/median and cost-per-point.
    `fixtures/bench/baseline.txt` is the committed baseline and
-   `cargo test -p automata-bench --locked` regenerates and compares it byte for
+   `cargo test -p replen-bench --locked` regenerates and compares it byte for
    byte. No model or network is used in `--report`/`--baseline`; `--live` is
    opt-in and names provider/model explicitly.
 2. **Public benchmark adapters (Terminal-Bench / SWE-bench-compatible).**
@@ -26,7 +26,7 @@ bash scripts/bench/run.sh --subset 3 --report
 bash scripts/bench/run.sh --report > /tmp/bench-report.txt
 python3 scripts/bench/spot_check.py /tmp/bench-report.txt
 python3 scripts/bench/public_bench.py bench/public/terminal-bench-smoke.toml --dry-run
-cargo test --locked -p automata-bench
+cargo test --locked -p replen-bench
 bash scripts/bench/smoke.sh
 ```
 

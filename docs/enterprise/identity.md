@@ -1,8 +1,8 @@
 # Enterprise identity and administration model
 
 Status: the pure organization/RBAC/SCIM/OIDC/break-glass model is implemented in
-<code>automata-proto/src/identity.rs</code> (base commit <code>8701ed0</code>)
-with integration tests in <code>crates/automata-proto/tests/identity.rs</code>.
+<code>replen-proto/src/identity.rs</code> (base commit <code>8701ed0</code>)
+with integration tests in <code>crates/replen-proto/tests/identity.rs</code>.
 Daemon/web endpoints, real OIDC/SAML/SCIM network connectors, admin console UI,
 retention/encryption enforcement and compliance attestations remain follow-up
 work. See [deployment.md](deployment.md), [backup-dr.md](backup-dr.md),
@@ -55,7 +55,7 @@ one-time use, and serde round-trip/unknown-field refusal.
 
 ## Web admin actions
 
-The daemon-web backend persists state under .automata/state/admin/state.json
+The daemon-web backend persists state under .replen/state/admin/state.json
 (mode 0600, atomic replace) and exposes admin actions: admin_state,
 admin_bootstrap, admin_configure_oidc, admin_member_add/admin_member_role/
 admin_member_remove, admin_workspace_create/admin_workspace_role,

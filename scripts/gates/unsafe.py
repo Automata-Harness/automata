@@ -4,7 +4,7 @@ r"""The unsafe census: the exemption is one crate, and no other source has code.
 Two claims, and both are about the tree rather than about a grep:
 
 1. exactly one crate declares `unsafe_code = "deny"` in its `Cargo.toml`, and
-   that crate is `automata-sandbox-exec` - applying a landlock ruleset is syscalls,
+   that crate is `replen-sandbox-exec` - applying a landlock ruleset is syscalls,
    so it is the one place the workspace allows the keyword;
 2. no other crate's Rust source uses `unsafe`.
 
@@ -43,7 +43,7 @@ from pathlib import Path
 CRATES = Path("crates")
 
 # The one crate the workspace exempts, and the declaration that grants it.
-EXEMPT_CRATE = "automata-sandbox-exec"
+EXEMPT_CRATE = "replen-sandbox-exec"
 DENY = re.compile(r'^\s*unsafe_code\s*=\s*"deny"\s*(?:#.*)?$')
 
 # `\b` keeps `unsafe_code` and `unsafe_impl` out; `unsafe {`, `unsafe fn` and

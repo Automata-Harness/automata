@@ -32,4 +32,4 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-allow-git = ["https://github.com/Automata-Harness/automata-base.git"]
+allow-git = ["https://github.com/replen-harness/replen-base.git"]

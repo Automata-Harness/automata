@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 
 WORKSPACE = Path(__file__).resolve().parents[3]
-GIT_PACKAGE = WORKSPACE / "automata-repl-tool-git"
-KNOWLEDGE_PACKAGE = WORKSPACE / "automata-repl-tool-knowledge"
+GIT_PACKAGE = WORKSPACE / "replen-tool-git"
+KNOWLEDGE_PACKAGE = WORKSPACE / "replen-tool-knowledge"
 
 CALC = """def parse(value):
     return _normalize(value)
@@ -115,7 +115,7 @@ def _descriptor() -> str:
                 "permissions": {
                     "filesystem": [
                         {"access": "read", "path": "."},
-                        {"access": "write", "path": ".automata/knowledge"},
+                        {"access": "write", "path": ".replen/knowledge"},
                     ],
                     "network": False,
                     "subprocess": False,
@@ -157,7 +157,7 @@ def _make_repo(tmp_path: Path) -> Path:
 def test_harness_selects_changed_added_and_unattributed_tests(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from automata_runtime.repl_tools import install
+    from replen_runtime.repl_tools import install
 
     repo = _make_repo(tmp_path)
     _git(repo, "checkout", "-q", "-b", "feature")
@@ -167,10 +167,10 @@ def test_harness_selects_changed_added_and_unattributed_tests(
     _write(repo, "pkg/calc.py", modified)
     _write(repo, "tests/test_new.py", "def test_new():\n    assert True\n")
     _commit(repo, "feature change")
-    (repo / ".automata" / "knowledge").mkdir(parents=True, exist_ok=True)
+    (repo / ".replen" / "knowledge").mkdir(parents=True, exist_ok=True)
     monkeypatch.chdir(repo)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
-    monkeypatch.setenv("AUTOMATA_REPL_TOOLS", _descriptor())
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
+    monkeypatch.setenv("REPLEN_REPL_TOOLS", _descriptor())
     root = install()
     changes = root.git.changes(from_rev="main", to_rev="feature")
     assert changes["merge_base"] is not None
@@ -196,16 +196,16 @@ def test_harness_selects_changed_added_and_unattributed_tests(
 def test_harness_falls_back_for_config_changes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from automata_runtime.repl_tools import install
+    from replen_runtime.repl_tools import install
 
     repo = _make_repo(tmp_path)
     _git(repo, "checkout", "-q", "-b", "config-change")
     _write(repo, "settings.toml", "value = 2\n")
     _commit(repo, "config change")
-    (repo / ".automata" / "knowledge").mkdir(parents=True, exist_ok=True)
+    (repo / ".replen" / "knowledge").mkdir(parents=True, exist_ok=True)
     monkeypatch.chdir(repo)
-    monkeypatch.delenv("AUTOMATA_WORKSPACE_ROOT", raising=False)
-    monkeypatch.setenv("AUTOMATA_REPL_TOOLS", _descriptor())
+    monkeypatch.delenv("REPLEN_WORKSPACE_ROOT", raising=False)
+    monkeypatch.setenv("REPLEN_REPL_TOOLS", _descriptor())
     root = install()
     changes = root.git.changes(from_rev="main", to_rev="config-change")
     assert [item["path"] for item in changes["changes"]] == ["settings.toml"]

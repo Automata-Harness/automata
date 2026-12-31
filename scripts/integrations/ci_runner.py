@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""GitHub Action / GitLab CI integration runner for headless automata runs.
+"""GitHub Action / GitLab CI integration runner for headless replen runs.
 
 The runner parses a forge event payload, applies organization policy and
 budget limits, runs the headless CLI in an isolated worktree, and performs
@@ -116,7 +116,7 @@ def _comment_command(body: str, default_command: str) -> str | None:
     if not lines:
         return None
     tokens = lines[0].split()
-    if not tokens or tokens[0].lower() not in ("/automata", "@automata"):
+    if not tokens or tokens[0].lower() not in ("/replen", "@replen"):
         return None
     if len(tokens) == 1:
         return default_command
@@ -261,7 +261,7 @@ def _parse_github(
         command = _comment_command(body, "review" if is_pr else "fix")
         if command is None:
             return _ignored(
-                "github", repo, target_branch, "comment is not an automata command"
+                "github", repo, target_branch, "comment is not an replen command"
             )
         comment_id = str(comment.get("id", ""))
         user = _dict(comment.get("user"))
@@ -396,7 +396,7 @@ def _parse_gitlab(
         command = _comment_command(body, "review" if is_pr else "fix")
         if command is None:
             return _ignored(
-                "gitlab", repo, target_branch, "note is not an automata command"
+                "gitlab", repo, target_branch, "note is not an replen command"
             )
         comment_id = str(attrs.get("id", ""))
         user = _dict(payload.get("user"))
@@ -471,7 +471,7 @@ def _parse_gitlab(
 
 @dataclasses.dataclass(frozen=True)
 class RunSettings:
-    automata_bin: str
+    replen_bin: str
     llm_provider: str
     model: str | None
     max_turns: int
@@ -479,11 +479,11 @@ class RunSettings:
     max_time_ms: int
     max_tool_calls: int
     permission_profile: str = "standard"
-    audit_dir: Path = Path(".automata/integrations")
+    audit_dir: Path = Path(".replen/integrations")
 
 
 class AgentError(RuntimeError):
-    """The headless automata run failed or produced an invalid result."""
+    """The headless replen run failed or produced an invalid result."""
 
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -528,17 +528,17 @@ def append_audit(
 def sanitized_environment(secrets: tuple[str, ...]) -> dict[str, str]:
     """Remove forge tokens and app keys before starting the agent process."""
     blocked = {
-        "AUTOMATA_FORGE_TOKEN",
+        "REPLEN_FORGE_TOKEN",
         "GITHUB_TOKEN",
         "GH_TOKEN",
         "GITLAB_TOKEN",
         "GL_TOKEN",
         "CI_JOB_TOKEN",
-        "AUTOMATA_GH_APP_PRIVATE_KEY",
-        "AUTOMATA_GITHUB_APP_PRIVATE_KEY",
+        "REPLEN_GH_APP_PRIVATE_KEY",
+        "REPLEN_GITHUB_APP_PRIVATE_KEY",
         "GH_APP_PRIVATE_KEY",
-        "AUTOMATA_GH_APP_ID",
-        "AUTOMATA_GH_INSTALLATION_ID",
+        "REPLEN_GH_APP_ID",
+        "REPLEN_GH_INSTALLATION_ID",
     }
     env: dict[str, str] = {}
     for name, value in os.environ.items():
@@ -547,7 +547,7 @@ def sanitized_environment(secrets: tuple[str, ...]) -> dict[str, str]:
         if any(secret and secret in value for secret in secrets):
             continue
         env[name] = value
-    env["AUTOMATA_CI"] = "1"
+    env["REPLEN_CI"] = "1"
     return env
 
 
@@ -557,16 +557,16 @@ def run_agent(
     settings: RunSettings,
     secrets: tuple[str, ...],
 ) -> dict[str, Any]:
-    """Invoke automata run in JSON mode with bounded limits and secret-free env."""
+    """Invoke replen run in JSON mode with bounded limits and secret-free env."""
     if (
-        shutil.which(settings.automata_bin) is None
-        and not Path(settings.automata_bin).is_file()
+        shutil.which(settings.replen_bin) is None
+        and not Path(settings.replen_bin).is_file()
     ):
         raise AgentError(
-            "agent.missing", f"automata binary not found: {settings.automata_bin}"
+            "agent.missing", f"replen binary not found: {settings.replen_bin}"
         )
     command = [
-        settings.automata_bin,
+        settings.replen_bin,
         "run",
         task,
         "--root",
@@ -602,7 +602,7 @@ def run_agent(
     except (OSError, subprocess.TimeoutExpired) as error:
         raise AgentError(
             "agent.failed",
-            redact_text(f"automata run could not complete: {error}", secrets),
+            redact_text(f"replen run could not complete: {error}", secrets),
         ) from error
     stdout = completed.stdout.strip()
     result: Any = None
@@ -622,12 +622,12 @@ def run_agent(
         )
         raise AgentError(
             "agent.invalid_output",
-            f"automata run produced no JSON result: {message[:512]}",
+            f"replen run produced no JSON result: {message[:512]}",
         )
     error_obj = result.get("error")
     if (
         completed.returncode != 0
-        or result.get("schema") != "automata.run.result.v1"
+        or result.get("schema") != "replen.run.result.v1"
         or result.get("ok") is not True
     ):
         code = (
@@ -754,14 +754,14 @@ def pr_body(trigger: Trigger, run_result: dict[str, Any]) -> str:
     source = trigger.issue_number or trigger.run_id or trigger.number or "event"
     kind = "issue" if trigger.mode == "issue" else "ci failure"
     return (
-        f"Automata opened this draft for {kind} {source}.\n\n"
+        f"Replen opened this draft for {kind} {source}.\n\n"
         f"Summary:\n\n{summary}\n\n"
         f"Run: {run_result.get('run', '')} turns={run_result.get('turns', 0)} "
         f"weighted_tokens={run_result.get('weighted_tokens', 0)} "
         f"cost_micros={cost.get('amount_micros')} \n\n"
-        "A human must review and merge this pull request; Automata never "
+        "A human must review and merge this pull request; Replen never "
         "pushes to or merges into the target branch.\n\n"
-        f"<!-- automata:idempotency:{trigger.idempotency_key} -->\n"
+        f"<!-- replen:idempotency:{trigger.idempotency_key} -->\n"
         f"{run_marker(run_marker_key(trigger))}"
     )
 
@@ -773,7 +773,7 @@ def review_idempotency_marker(trigger: Trigger) -> str:
 
 def comment_done_marker(trigger: Trigger) -> str:
     """Marker posted after a manual comment trigger completes."""
-    return f"<!-- automata:comment-run:{run_marker_key(trigger)} -->"
+    return f"<!-- replen:comment-run:{run_marker_key(trigger)} -->"
 
 
 def _pr_title(trigger: Trigger) -> str:
@@ -782,7 +782,7 @@ def _pr_title(trigger: Trigger) -> str:
     elif trigger.issue_number or trigger.number:
         title = f"Fix #{trigger.issue_number or trigger.number}: {trigger.title}"
     else:
-        title = f"Automata change: {trigger.title}"
+        title = f"Replen change: {trigger.title}"
     return title[:240]
 
 
@@ -855,7 +855,7 @@ def _check_policy(trigger: Trigger, policy: Policy, forge: ForgeClient) -> None:
         if not policy.comment_author_allowed(trigger.author_association):
             raise RefusedError(
                 "permission.comment_author",
-                "comment author association is not allowed to trigger automata",
+                "comment author association is not allowed to trigger replen",
             )
         if (
             trigger.mode == "review"
@@ -896,7 +896,7 @@ def build_settings(
 ) -> RunSettings:
     """Combine CLI inputs and org policy, never widening policy caps."""
     return RunSettings(
-        automata_bin=args.automata,
+        replen_bin=args.replen,
         llm_provider=args.llm_provider,
         model=args.model,
         max_turns=_effective(args.max_turns, policy.max_turns, "--max-turns"),
@@ -922,7 +922,7 @@ def _publish_fix(
     worktree_parent: Path | None,
     remote: str,
 ) -> dict[str, Any]:
-    marker = f"<!-- automata:idempotency:{trigger.idempotency_key} -->"
+    marker = f"<!-- replen:idempotency:{trigger.idempotency_key} -->"
     comment_marker = (
         comment_done_marker(trigger) if trigger.action == "comment" else None
     )
@@ -962,7 +962,7 @@ def _publish_fix(
         if has_changes(worktree):
             commit_sha = commit_all(
                 worktree,
-                f"automata: {trigger.mode} {trigger.idempotency_key[:12]}",
+                f"replen: {trigger.mode} {trigger.idempotency_key[:12]}",
             )
             push_branch(worktree, branch, remote)
     finally:
@@ -974,7 +974,7 @@ def _publish_fix(
             and trigger.number is not None
             and comment_marker
         ):
-            ack = f"Automata ran and found no changes to publish.\n\n{comment_marker}"
+            ack = f"Replen ran and found no changes to publish.\n\n{comment_marker}"
             _post_comment(trigger, forge, ack)
         return {
             "status": "no_changes",
@@ -991,7 +991,7 @@ def _publish_fix(
     )
     if trigger.action == "comment" and trigger.number is not None and comment_marker:
         ack = (
-            f"Automata processed the comment and opened or updated {pr['url']}."
+            f"Replen processed the comment and opened or updated {pr['url']}."
             f"\n\n{comment_marker}"
         )
         _post_comment(trigger, forge, ack)
@@ -1085,14 +1085,14 @@ def _review_trigger(
 
 def _secrets_from_env(env: dict[str, str]) -> list[str]:
     names = (
-        "AUTOMATA_FORGE_TOKEN",
+        "REPLEN_FORGE_TOKEN",
         "GITHUB_TOKEN",
         "GH_TOKEN",
         "GITLAB_TOKEN",
         "GL_TOKEN",
         "CI_JOB_TOKEN",
-        "AUTOMATA_GH_APP_PRIVATE_KEY",
-        "AUTOMATA_GITHUB_APP_PRIVATE_KEY",
+        "REPLEN_GH_APP_PRIVATE_KEY",
+        "REPLEN_GITHUB_APP_PRIVATE_KEY",
         "GH_APP_PRIVATE_KEY",
     )
     return [value for name in names if (value := env.get(name))]
@@ -1114,7 +1114,7 @@ def _verify_webhook(
             "webhook.secret_missing",
             f"webhook secret environment variable {secret_env} is not set",
         )
-    supplied = signature or env.get("AUTOMATA_WEBHOOK_SIGNATURE", "")
+    supplied = signature or env.get("REPLEN_WEBHOOK_SIGNATURE", "")
     if not supplied:
         raise RefusedError("webhook.signature_missing", "webhook signature is missing")
     if provider == "github":
@@ -1167,12 +1167,10 @@ def handle(
     audit_dir = (
         Path(args.audit_dir).resolve()
         if args.audit_dir
-        else root / ".automata" / "integrations"
+        else root / ".replen" / "integrations"
     )
-    args.automata = args.automata or environment.get("AUTOMATA_BIN", "automata")
-    args.llm_provider = args.llm_provider or environment.get(
-        "AUTOMATA_PROVIDER", "mock"
-    )
+    args.replen = args.replen or environment.get("REPLEN_BIN", "replen")
+    args.llm_provider = args.llm_provider or environment.get("REPLEN_PROVIDER", "mock")
     provider = args.provider
     event_name = args.event_name or environment.get("GITHUB_EVENT_NAME", "")
     secrets_list = _secrets_from_env(environment)
@@ -1197,7 +1195,7 @@ def handle(
         try:
             append_audit(audit_dir, record, tuple(secrets_list))
         except Exception as audit_error:  # noqa: BLE001
-            print(f"automata-ci: {audit_error}", file=sys.stderr)
+            print(f"replen-ci: {audit_error}", file=sys.stderr)
             return 2
         keys = (
             "provider",
@@ -1226,7 +1224,7 @@ def handle(
         )
         if exit_code != 0 and message:
             print(
-                f"automata-ci: {redact_text(message, tuple(secrets_list))}",
+                f"replen-ci: {redact_text(message, tuple(secrets_list))}",
                 file=sys.stderr,
             )
         return exit_code
@@ -1240,7 +1238,7 @@ def handle(
             secret_env=args.webhook_secret_env,
             signature=args.webhook_signature,
         )
-        policy_path = args.policy or environment.get("AUTOMATA_ORG_POLICY") or None
+        policy_path = args.policy or environment.get("REPLEN_ORG_POLICY") or None
         policy = load_policy(policy_path)
         if args.branch_prefix is not None:
             prefix = args.branch_prefix.strip()
@@ -1362,8 +1360,8 @@ def handle(
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build the CLI parser for automata_ci.py."""
-    parser = argparse.ArgumentParser(prog="automata-ci")
+    """Build the CLI parser for replen_ci.py."""
+    parser = argparse.ArgumentParser(prog="replen-ci")
     sub = parser.add_subparsers(dest="command", required=True)
     handle_parser = sub.add_parser("handle", help="handle one forge event payload")
     handle_parser.add_argument(
@@ -1374,7 +1372,7 @@ def build_parser() -> argparse.ArgumentParser:
     handle_parser.add_argument("--repository", default=None)
     handle_parser.add_argument("--api-base", default=None)
     handle_parser.add_argument("--root", default=None)
-    handle_parser.add_argument("--automata", default=None)
+    handle_parser.add_argument("--replen", default=None)
     handle_parser.add_argument("--llm-provider", default=None)
     handle_parser.add_argument("--model", default=None)
     handle_parser.add_argument("--max-turns", type=int, default=None)

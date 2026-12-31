@@ -10,10 +10,10 @@ session transcript and, when available, live terminal events:
 - `terminals`: per-terminal summaries with `id`, `purpose`, `state`
   (idle/running/exited/interrupted/terminated), `read_only`, `cursor`,
   `unread`, `runs` and ordered `events`.
-- `terminal_snapshot`: closed `automata.terminal-snapshot.v1` envelope with
+- `terminal_snapshot`: closed `replen.terminal-snapshot.v1` envelope with
   sequence, read-only flag, terminals, tombstones, subscriptions, pending
   notifications and budget.
-- `terminal_deltas`: ordered `automata.terminal-delta.v1` records carrying
+- `terminal_deltas`: ordered `replen.terminal-delta.v1` records carrying
   events with durable cursor/seq; `rebuild_from_snapshot` applies deltas
   idempotently so reconnect from a snapshot/cursor rebuilds an identical
   transcript.
@@ -42,16 +42,16 @@ context.
 
 ## Evidence and residual risks
 
-- Protocol tests: `automata-web/tests/terminal_protocol.rs` (projection,
+- Protocol tests: `replen-web/tests/terminal_protocol.rs` (projection,
   delta reconnect, run boundary, semantic cell, unknown fallback, observer
   read-only).
-- TUI golden/state tests: `automata-tui/crates/automata-tui/tests/terminal_view.rs`
+- TUI golden/state tests: `replen-tui/crates/replen-tui/tests/terminal_view.rs`
   plus golden frame `tests/golden/terminal-view-120x48.txt`; MCP-driven
-  screenshots/checks in `automata-tui/tests/tui/mcp_terminal.py`.
+  screenshots/checks in `replen-tui/tests/tui/mcp_terminal.py`.
 - Web Playwright owner/observer/live-output/read-only reload checks and
-  screenshots in `automata-daemon/tests/web/run.mjs` (artifacts
+  screenshots in `replen-daemon/tests/web/run.mjs` (artifacts
   `terminal-owner.png`, `terminal-observer.png`).
-- Sanitization unit tests in both `automata-web` and `automata-ui-web`.
+- Sanitization unit tests in both `replen-web` and `replen-ui-web`.
 
 Residual: terminal UI edits for program terminals and full visual rework remain
 T-14/T-30..T-37; the protocol projection currently derives demo/daemon cells

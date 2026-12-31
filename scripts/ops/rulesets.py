@@ -13,19 +13,19 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 REPOS = [
-    "automata",
-    "automata-base",
-    "automata-daemon",
-    "automata-tui",
-    "automata-gui",
-    "automata-plugin-sdk",
-    "automata-plugin-goal",
-    "automata-plugin-todo",
-    "automata-plugin-ui-panels",
-    "automata-repl-tool-git",
-    "automata-repl-tool-knowledge",
-    "automata-repl-tool-todo",
-    "automata-repl-tool-workspace",
+    "replen",
+    "replen-base",
+    "replen-daemon",
+    "replen-tui",
+    "replen-gui",
+    "replen-plugin-sdk",
+    "replen-plugin-goal",
+    "replen-plugin-todo",
+    "replen-plugin-ui-panels",
+    "replen-tool-git",
+    "replen-tool-knowledge",
+    "replen-tool-todo",
+    "replen-tool-workspace",
 ]
 
 
@@ -89,7 +89,7 @@ def build_ruleset(policy: dict, name: str) -> dict:
         if data["block_deletion"]:
             rules.append({"type": "deletion"})
     return {
-        "name": f"automata-{name}",
+        "name": f"replen-{name}",
         "target": data["target"],
         "enforcement": data["enforcement"],
         "conditions": conditions,

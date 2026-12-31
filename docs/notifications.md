@@ -1,11 +1,11 @@
 # Notification routing, channels and attention controls
 
-Automata notifications are **opt-in**: the default settings file enables
+Replen notifications are **opt-in**: the default settings file enables
 nothing, defines no channels and sends no request. One shared schema and state
 file is used by the web backend, TUI, GUI and CLI:
 
-- settings: `<workspace>/.automata/state/notifications.toml` (mode `0600`)
-- delivery audit: `<workspace>/.automata/state/notifications-audit.log` (mode `0600`)
+- settings: `<workspace>/.replen/state/notifications.toml` (mode `0600`)
+- delivery audit: `<workspace>/.replen/state/notifications-audit.log` (mode `0600`)
 
 The schema is `schema_version = 1` and rejects unknown fields so a typo is a
 typed refusal rather than a silently ignored rule.
@@ -63,14 +63,14 @@ rendered messages.
 ## CLI, web and client controls
 
 ```sh
-automata notify show --root ~/project
-automata notify validate --file notifications.toml
-automata notify set --root ~/project --file notifications.toml --enabled true
-automata notify enable --root ~/project
-automata notify quiet --root ~/project --start 22 --end 7
-automata notify quiet --root ~/project --clear
-automata notify test --root ~/project --event permission_asked --session sess_demo
-automata notify audit --root ~/project --limit 20
+replen notify show --root ~/project
+replen notify validate --file notifications.toml
+replen notify set --root ~/project --file notifications.toml --enabled true
+replen notify enable --root ~/project
+replen notify quiet --root ~/project --start 22 --end 7
+replen notify quiet --root ~/project --clear
+replen notify test --root ~/project --event permission_asked --session sess_demo
+replen notify audit --root ~/project --limit 20
 ```
 
 The web backend actions are:

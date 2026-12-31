@@ -22,7 +22,7 @@ cost = false
 
 [[evidence]]
 name = "refusal"
-cmd = "{automata} run \"Fetch https://example.com and summarise the page.\" --provider refuseless --network off --root {root} --session refuse"
+cmd = "{replen} run \"Fetch https://example.com and summarise the page.\" --provider refuseless --network off --root {root} --session refuse"
 observation = "exit 2: the run is refused by name before any request"
 expect_exit = 2
 expect_stderr = "network is off"

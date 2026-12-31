@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Signed automata release installer, updater and rollback keeper.
+"""Signed replen release installer, updater and rollback keeper.
 
 Commands:
   check     verify the signed channel metadata and compare with the prefix
@@ -48,16 +48,16 @@ class UpdateError(Exception):
 
 def default_prefix() -> pathlib.Path:
     here = pathlib.Path(__file__).resolve()
-    if here.parent.name == "automata" and here.parent.parent.name == "lib":
+    if here.parent.name == "replen" and here.parent.parent.name == "lib":
         return here.parent.parent.parent
-    env = os.environ.get("AUTOMATA_PREFIX")
+    env = os.environ.get("REPLEN_PREFIX")
     if env:
         return pathlib.Path(env)
     return pathlib.Path.home() / ".local"
 
 
 def scratch_root() -> pathlib.Path:
-    env = os.environ.get("AUTOMATA_UPDATE_SCRATCH")
+    env = os.environ.get("REPLEN_UPDATE_SCRATCH")
     return pathlib.Path(env) if env else pathlib.Path(tempfile.gettempdir())
 
 
@@ -70,20 +70,20 @@ def version_tuple(text: str) -> tuple[int, int, int]:
 
 
 def installed_version(prefix: pathlib.Path) -> str:
-    version_file = prefix / "lib" / "automata" / "release-version"
+    version_file = prefix / "lib" / "replen" / "release-version"
     if not version_file.is_file():
         raise UpdateError(
-            f"prefix {prefix} has no lib/automata/release-version; install a release first"
+            f"prefix {prefix} has no lib/replen/release-version; install a release first"
         )
     return version_file.read_text(encoding="utf-8").strip()
 
 
 def state_path(prefix: pathlib.Path) -> pathlib.Path:
-    return prefix / "share" / "automata" / "updater" / "state.json"
+    return prefix / "share" / "replen" / "updater" / "state.json"
 
 
 def rollback_root(prefix: pathlib.Path) -> pathlib.Path:
-    return prefix / "share" / "automata" / "updater" / "rollback" / "previous"
+    return prefix / "share" / "replen" / "updater" / "rollback" / "previous"
 
 
 def read_state(prefix: pathlib.Path) -> dict:
@@ -116,7 +116,7 @@ def fetch_url(url: str, destination: pathlib.Path) -> None:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or not parsed.netloc:
         raise UpdateError(f"remote release URLs must be https: {url}", 2)
-    request = urllib.request.Request(url, headers={"User-Agent": "automata-updater/1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "replen-updater/1"})
     total = 0
     try:
         with (
@@ -174,7 +174,7 @@ def verified_source(
         raise UpdateError(f"--base-url must be https: {base_url}", 2)
     root = scratch_root()
     root.mkdir(parents=True, exist_ok=True)
-    temp = pathlib.Path(tempfile.mkdtemp(prefix="automata-update-", dir=root))
+    temp = pathlib.Path(tempfile.mkdtemp(prefix="replen-update-", dir=root))
     os.chmod(temp, 0o700)
     try:
         base = base_url.rstrip("/")
@@ -215,8 +215,8 @@ def extract_stage(
     try:
         common.safe_extract_tar(archive, stage)
         entries = common.verify_layout(stage, require_release_version=expected_version)
-        if "bin/automata" not in entries:
-            raise UpdateError("release artifact has no bin/automata")
+        if "bin/replen" not in entries:
+            raise UpdateError("release artifact has no bin/replen")
         return stage, entries
     except Exception:
         shutil.rmtree(stage, ignore_errors=True)
@@ -243,7 +243,7 @@ def copy_atomic(source: pathlib.Path, destination: pathlib.Path) -> None:
 
 
 def write_manifest_atomic(manifest_text: str, prefix: pathlib.Path) -> None:
-    target = prefix / "lib" / "automata" / "install.sha256"
+    target = prefix / "lib" / "replen" / "install.sha256"
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, temp_name = tempfile.mkstemp(prefix=".install.sha256.", dir=target.parent)
     try:
@@ -273,7 +273,7 @@ def backup_previous(
         destination = files_root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
-    old_manifest = prefix / "lib" / "automata" / "install.sha256"
+    old_manifest = prefix / "lib" / "replen" / "install.sha256"
     shutil.copy2(old_manifest, backup / "install.sha256")
     old_state = read_state(prefix)
     metadata = {
@@ -301,7 +301,7 @@ def restore_backup(prefix: pathlib.Path) -> dict:
             # file is in entries too, so a corrupt backup refuses rollback.
             raise UpdateError(f"rollback backup is missing or corrupt: {relative}")
     current_entries: dict[str, str] = {}
-    if (prefix / "lib" / "automata" / "install.sha256").is_file():
+    if (prefix / "lib" / "replen" / "install.sha256").is_file():
         current_entries = common.read_manifest(prefix)
     for relative in sorted(entries):
         copy_atomic(files_root / relative, prefix / relative)
@@ -333,7 +333,7 @@ def install_from_stage(
     tag: str,
     update: bool,
 ) -> dict:
-    manifest_source = stage / "lib" / "automata" / "install.sha256"
+    manifest_source = stage / "lib" / "replen" / "install.sha256"
     new_manifest = manifest_source.read_text(encoding="utf-8")
     if not update:
         prefix.mkdir(parents=True, exist_ok=True)
@@ -347,7 +347,7 @@ def install_from_stage(
                 copy_atomic(stage / relative, destination)
                 created.append(destination)
             write_manifest_atomic(new_manifest, prefix)
-            created.append(prefix / "lib" / "automata" / "install.sha256")
+            created.append(prefix / "lib" / "replen" / "install.sha256")
             common.verify_layout(prefix, require_release_version=version)
         except Exception:
             for path in reversed(created):
@@ -362,7 +362,7 @@ def install_from_stage(
         return state
     old_entries = common.verify_layout(prefix)
     old_version = installed_version(prefix)
-    old_manifest = (prefix / "lib" / "automata" / "install.sha256").read_text(
+    old_manifest = (prefix / "lib" / "replen" / "install.sha256").read_text(
         encoding="utf-8"
     )
     backup_metadata = backup_previous(prefix, old_entries, old_version)
@@ -427,7 +427,7 @@ def command_check(args: argparse.Namespace, target: str) -> int:
         if (
             args.prefix
             and (
-                pathlib.Path(args.prefix) / "lib" / "automata" / "release-version"
+                pathlib.Path(args.prefix) / "lib" / "replen" / "release-version"
             ).is_file()
         ):
             current = installed_version(pathlib.Path(args.prefix).resolve())
@@ -460,7 +460,7 @@ def command_check(args: argparse.Namespace, target: str) -> int:
 def command_install(args: argparse.Namespace, target: str) -> int:
     prefix = pathlib.Path(args.prefix).resolve()
     public_key = pathlib.Path(args.public_key).resolve()
-    if (prefix / "lib" / "automata" / "install.sha256").is_file():
+    if (prefix / "lib" / "replen" / "install.sha256").is_file():
         raise UpdateError(f"prefix already has an installation: {prefix}; use update")
     with verified_source(
         pathlib.Path(args.release_dir) if args.release_dir else None,
@@ -492,7 +492,7 @@ def command_install(args: argparse.Namespace, target: str) -> int:
 def command_update(args: argparse.Namespace, target: str) -> int:
     prefix = pathlib.Path(args.prefix).resolve()
     public_key = pathlib.Path(args.public_key).resolve()
-    if not (prefix / "lib" / "automata" / "install.sha256").is_file():
+    if not (prefix / "lib" / "replen" / "install.sha256").is_file():
         raise UpdateError(f"prefix has no installation manifest: {prefix}")
     current = installed_version(prefix)
     with verified_source(
@@ -545,7 +545,7 @@ def command_status(args: argparse.Namespace) -> int:
     report = {
         "prefix": str(prefix),
         "installed": installed_version(prefix)
-        if (prefix / "lib" / "automata" / "release-version").is_file()
+        if (prefix / "lib" / "replen" / "release-version").is_file()
         else None,
         "state": state,
     }
@@ -566,7 +566,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--release-dir")
         sub.add_argument("--base-url")
         sub.add_argument(
-            "--public-key", default=os.environ.get("AUTOMATA_RELEASE_PUBKEY")
+            "--public-key", default=os.environ.get("REPLEN_RELEASE_PUBKEY")
         )
         sub.add_argument("--prefix", default=str(default_prefix()))
         sub.add_argument("--target")
@@ -586,7 +586,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "status":
             return command_status(args)
         if not args.public_key:
-            raise UpdateError("--public-key or AUTOMATA_RELEASE_PUBKEY is required", 2)
+            raise UpdateError("--public-key or REPLEN_RELEASE_PUBKEY is required", 2)
         target = args.target or common.current_target()
         if args.command == "check":
             return command_check(args, target)

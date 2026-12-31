@@ -21,7 +21,7 @@ def main() -> int:
         return 1
     with tempfile.TemporaryDirectory(dir="/tmp/opencode") as temp:
         workspace = pathlib.Path(temp)
-        target = workspace / "automata-base"
+        target = workspace / "replen-base"
         target.mkdir()
         problems = community_check.check_consistency(community_check.ROOT, workspace)
         if not any(problem.endswith("SECURITY.md: missing") for problem in problems):

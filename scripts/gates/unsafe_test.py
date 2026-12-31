@@ -3,7 +3,7 @@
 
 A census that only ever ran over a clean tree proves that it can print `ok`, not
 that it can refuse anything. This test builds a small tree per case - a
-`crates/automata-sandbox-exec` manifest with the exemption, a demo crate whose source
+`crates/replen-sandbox-exec` manifest with the exemption, a demo crate whose source
 the case controls - and runs the real script against it. Nothing is mocked: the
 script under test is the one the gate runs.
 
@@ -22,7 +22,7 @@ The cases are the two directions the census has to get right:
 - a missing `crates/` directory, an unreadable source or an unreadable crate
   manifest is a cannot-run (exit 2), never a clean tree.
 
-The fixture root follows the harness's scratch helper: `AUTOMATA_TEST_TMPDIR` when it
+The fixture root follows the harness's scratch helper: `REPLEN_TEST_TMPDIR` when it
 is set (and it must exist), `/tmp/opencode` otherwise, never the checkout and
 never the process temporary directory, which honours `TMPDIR`. Each case gets
 its own `mkdtemp` under that root, and every fixture is removed; a cleanup that
@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 
 HERE = Path(__file__).resolve().parent
 UNSAFE = HERE / "unsafe.py"
-SCRATCH_NAME = "automata-unsafe-test"
+SCRATCH_NAME = "replen-unsafe-test"
 
 DENY = '[lints.rust]\nunsafe_code = "deny"\n'
 CLEAN = "pub fn open() {}\n"
@@ -70,7 +70,7 @@ def case(name: str) -> Callable[[Callable[[Path], None]], Callable[[Path], None]
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
 
     The same rule `deps_test.py` and `skills_test.py` follow, so one variable
     moves every suite. A configured root must already exist: the variable names
@@ -78,12 +78,12 @@ def scratch_root() -> Path:
     a new tree in a place nobody named. The default is created when missing. A
     root that cannot be created tested nothing, so it is also exit 2.
     """
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -103,7 +103,7 @@ def make_fixture() -> Path:
         root = Path(tempfile.mkdtemp(prefix="fixture-", dir=scratch_root()))
     except OSError as error:
         raise CannotRunError(f"the fixture could not be created: {error}") from error
-    sandbox = root / "crates" / "automata-sandbox-exec"
+    sandbox = root / "crates" / "replen-sandbox-exec"
     (sandbox / "src").mkdir(parents=True)
     (sandbox / "Cargo.toml").write_text(DENY, encoding="utf-8")
     (sandbox / "src" / "lib.rs").write_text("pub fn rules() {}\n", encoding="utf-8")
@@ -237,7 +237,7 @@ def _(root: Path) -> None:
 
 @case("an exemption in the wrong crate reds")
 def _(root: Path) -> None:
-    (root / "crates" / "automata-sandbox-exec" / "Cargo.toml").write_text(
+    (root / "crates" / "replen-sandbox-exec" / "Cargo.toml").write_text(
         '[lints.rust]\nunsafe_code = "warn"\n', encoding="utf-8"
     )
     other = root / "crates" / "other"
@@ -245,7 +245,7 @@ def _(root: Path) -> None:
     (other / "Cargo.toml").write_text(DENY, encoding="utf-8")
     result = run(root)
     check(result, 1)
-    assert "is not automata-sandbox-exec" in result.stderr, result.stderr
+    assert "is not replen-sandbox-exec" in result.stderr, result.stderr
 
 
 @case("a duplicate exemption reds")

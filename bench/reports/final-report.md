@@ -85,7 +85,7 @@ failed attempts; tokens/success in the headline is the fair cost comparison.
 - `sym-bridge-call`: query is ambiguous across kernel, transport and Python
   bridge `answer`/`call`/`send` functions; both tools fail.
 - `doc-context-fusion`: expected `fusion.rs`; top knowledge symbol is
-  `reciprocal` in automata-labels, and both tools miss the expected path.
+  `reciprocal` in replen-labels, and both tools miss the expected path.
 - On three literal top-hit tasks (`sym-parse-file`, `sym-retrieve`,
   `ori-repl-tools`) naive_db stays slightly cheaper in tokens.
 

@@ -40,24 +40,24 @@ def check(root: pathlib.Path) -> list[str]:
     present = {path.name for path in automations_dir.glob("*.json")}
     for missing in sorted(AUTOMATIONS - present):
         problems.append(f"examples/automations: missing {missing}")
-    policy_path = root / "examples" / "integrations" / "automata-policy.json"
+    policy_path = root / "examples" / "integrations" / "replen-policy.json"
     try:
         policy = json.loads(policy_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        problems.append(f"examples/integrations/automata-policy.json: {error}")
+        problems.append(f"examples/integrations/replen-policy.json: {error}")
     else:
         if not isinstance(policy, dict):
-            problems.append("examples/integrations/automata-policy.json: not an object")
+            problems.append("examples/integrations/replen-policy.json: not an object")
         else:
             missing = POLICY_FIELDS - set(policy)
             if missing:
                 problems.append(
-                    "examples/integrations/automata-policy.json: missing "
+                    "examples/integrations/replen-policy.json: missing "
                     + ", ".join(sorted(missing))
                 )
             if policy.get("allowed_repositories") != ["my-org/*"]:
                 problems.append(
-                    "examples/integrations/automata-policy.json: broad example scope changed"
+                    "examples/integrations/replen-policy.json: broad example scope changed"
                 )
     for name in sorted(GITHUB_TEMPLATES):
         path = root / "examples" / "integrations" / name
@@ -69,7 +69,7 @@ def check(root: pathlib.Path) -> list[str]:
             problems.append(f"examples/integrations/{name}: tab character")
         if "permissions:" not in text or "jobs:" not in text:
             problems.append(f"examples/integrations/{name}: missing workflow keys")
-        if "Automata-Harness/automata@v0.1.0" not in text:
+        if "replen-harness/replen@v0.1.0" not in text:
             problems.append(f"examples/integrations/{name}: missing pinned action")
     gitlab = root / "examples" / "integrations" / "gitlab-ci.yml"
     if not gitlab.is_file():
@@ -77,8 +77,8 @@ def check(root: pathlib.Path) -> list[str]:
     else:
         text = gitlab.read_text(encoding="utf-8")
         if (
-            "AUTOMATA_EVENT_FILE" not in text
-            or "scripts/integrations/automata_ci.py" not in text
+            "REPLEN_EVENT_FILE" not in text
+            or "scripts/integrations/replen_ci.py" not in text
         ):
             problems.append(
                 "examples/integrations/gitlab-ci.yml: missing runner command"

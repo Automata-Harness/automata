@@ -1,8 +1,8 @@
 # The corpus's one live cell: the proof that a provider answered, not the mock.
 #
 # Its provider is the registered `refuseless` entry (owner ruling, AGENTS.md
-# "Model order"), so `automata run` resolves the endpoint the owner ruled on and the
-# credential `automata auth set refuseless --from-env AUTOMATA_REFUSELESS_KEY` stored under
+# "Model order"), so `replen run` resolves the endpoint the owner ruled on and the
+# credential `replen auth set refuseless --from-env REPLEN_REFUSELESS_KEY` stored under
 # the isolated HOME. The name is the credentials file's key, which is why the
 # cell names the provider itself rather than a role: a cell that named a role
 # would resolve no credential and reach no provider.

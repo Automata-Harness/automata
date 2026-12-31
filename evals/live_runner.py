@@ -141,7 +141,7 @@ def run_cell(
             text=True,
             capture_output=True,
             timeout=int(cell.get("timeout_ms", timeout_default * 1000)) / 1000,
-            env={**os.environ, "AUTOMATA_NETWORK": "on"},
+            env={**os.environ, "REPLEN_NETWORK": "on"},
         )
         stdout, stderr, code = proc.stdout, proc.stderr, proc.returncode
     except subprocess.TimeoutExpired as exc:
@@ -218,7 +218,7 @@ def run_live(args: argparse.Namespace) -> int:
             result[key] = redact(result.get(key, ""), secrets_seen)
         results.append(result)
     report = {
-        "schema": "automata.live-eval.report.v1",
+        "schema": "replen.live-eval.report.v1",
         "generated_at_unix": int(time.time()),
         "matrix_sha256": hashlib.sha256(Path(args.matrix).read_bytes()).hexdigest(),
         "runner": str(runner),
@@ -338,7 +338,7 @@ def promote(args: argparse.Namespace) -> int:
         print("live-eval promote: approver is required", file=sys.stderr)
         return 1
     fixture = {
-        "schema": "automata.live-eval.fixture.v1",
+        "schema": "replen.live-eval.fixture.v1",
         "cell_id": cell["id"],
         "provider": cell["provider"],
         "model": cell["model"],
@@ -371,7 +371,7 @@ def promote(args: argparse.Namespace) -> int:
 
 def validate_fixture(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schema") != "automata.live-eval.fixture.v1":
+    if data.get("schema") != "replen.live-eval.fixture.v1":
         raise ValueError("unsupported fixture schema")
     if not data.get("approval", {}).get("approver"):
         raise ValueError("fixture has no approval record")
@@ -395,7 +395,7 @@ def main() -> int:
     parser.add_argument(
         "--matrix", default=str(Path(__file__).with_name("live_matrix.toml"))
     )
-    parser.add_argument("--runner", default=shutil.which("automata") or "automata")
+    parser.add_argument("--runner", default=shutil.which("replen") or "replen")
     parser.add_argument("--out", default="/tmp/opencode/live-evals")
     parser.add_argument("--workspace")
     parser.add_argument(

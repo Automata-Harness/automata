@@ -5,7 +5,7 @@ Date: 2026-12-25. Status: implemented and verified by T-11.
 ## Journal model
 
 The Chat Session action journal is append-only. Every record is a closed
-`automata.terminal-journal.v1` object validated against
+`replen.terminal-journal.v1` object validated against
 `fixtures/repl-terminals/journal.schema.json` (unknown fields, missing required
 fields, invalid enum values, bad digests and invalid patterns are rejected with
 `journal.invalid_schema`). Records are immutable once appended; every action
@@ -22,7 +22,7 @@ Layers:
 2. Terminal runs and program starts with exact code/argv (redacted where
    secret-bearing), terminal/environment/image/package digests and the initial
    workspace snapshot reference.
-3. Every in-Python `automata.<module>.<tool>` call as a child span with
+3. Every in-Python `replen.<module>.<tool>` call as a child span with
    canonical name, arguments, result/artifact/diff hashes and policy decision.
 4. Artifact records with content SHA-256, byte count, name, secret references
    and parent outcome link.

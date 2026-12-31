@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The decision records' numbering and their citations, as a gate step.
 
-`automata records check` reads one record at a time: its front matter, its sections
+`replen records check` reads one record at a time: its front matter, its sections
 and its `supersedes` links. It cannot see the questions that are about the
 *directory* rather than a file in it, and it cannot see the tree that cites it.
 Two lanes wrote `0015` on the same day - `0015-a-detached-workflow-child-is-
@@ -25,8 +25,8 @@ So this check owns the set and the references:
    citation without a record is the same lie as a duplicate number, one hop
    further out.
 
-Why here and not in the crate: `automata records check` is given a root and reads
-`.automata/records/adr`; the citation half has to read `docs/` and `crates/`, which is
+Why here and not in the crate: `replen records check` is given a root and reads
+`.replen/records/adr`; the citation half has to read `docs/` and `crates/`, which is
 the tree the gate judges and not the records command's business. Keeping the
 two halves in one place - the set is checked where the tree is - is what stops
 the numbering rule from being written twice and drifting.
@@ -57,11 +57,11 @@ import sys
 from pathlib import Path
 
 # The three roots this check reads, relative to the workspace root.
-RECORDS = Path(".automata/records/adr")
+RECORDS = Path(".replen/records/adr")
 DOCS = Path("docs")
 CRATES = Path("crates")
 
-# `NNNN-<slug>.md`. A file outside this shape is `automata records check`'s defect,
+# `NNNN-<slug>.md`. A file outside this shape is `replen records check`'s defect,
 # not this check's: it is refused there, by name, and refusing it twice would
 # report one mistake as two.
 NAME = re.compile(r"^(?P<number>\d{4})-(?P<slug>.+)\.md$")
@@ -103,7 +103,7 @@ def records() -> tuple[list[Path], list[str]] | int:
 def numbered(files: list[Path]) -> tuple[dict[int, list[str]], list[str]]:
     """Read the number each record claims, and the defects that claim produces.
 
-    A name outside `NNNN-<slug>.md` is skipped here: `automata records check` refuses
+    A name outside `NNNN-<slug>.md` is skipped here: `replen records check` refuses
     it by name, and this check is about the numbers the rest of the set runs
     through.
     """

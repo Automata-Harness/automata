@@ -23,7 +23,7 @@ fixture to change its answer, so each refusal belongs to the guard and not to
 the fixture: the anonymisation, the key-file separation, the absent-not-zero
 rule, the held-out disjointness and the per-axis gap.
 
-The fixture root follows the harness's scratch helper: `AUTOMATA_TEST_TMPDIR` when
+The fixture root follows the harness's scratch helper: `REPLEN_TEST_TMPDIR` when
 it is set (and it must exist), `/tmp/opencode` otherwise, never the checkout and
 never the process temporary directory. Each case gets its own `mkdtemp` under
 that root, and every fixture is removed; a cleanup that cannot remove its
@@ -50,7 +50,7 @@ if TYPE_CHECKING:
 
 HERE = Path(__file__).resolve().parent
 JURY = HERE / "jury.py"
-SCRATCH_NAME = "automata-jury-test"
+SCRATCH_NAME = "replen-jury-test"
 
 VISIBLE_NAMES = (
     "empty-80x24.txt",
@@ -98,13 +98,13 @@ def case(name: str) -> Callable[[Callable[[Path], None]], Callable[[Path], None]
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -141,11 +141,11 @@ def make_source(root: Path) -> tuple[Path, Path]:
 def run(*args: str, script: Path = JURY) -> subprocess.CompletedProcess[str]:
     """Run the real script, or a mutated copy of it, with the given arguments.
 
-    `AUTOMATA_JURY_ROOT` pins the tree the script reads its frames and documents
+    `REPLEN_JURY_ROOT` pins the tree the script reads its frames and documents
     from, so a mutated copy living under the fixture root still finds them.
     """
     env = dict(os.environ)
-    env["AUTOMATA_JURY_ROOT"] = str(JURY.resolve().parents[2])
+    env["REPLEN_JURY_ROOT"] = str(JURY.resolve().parents[2])
     return subprocess.run(
         [sys.executable, str(script), *args],
         capture_output=True,

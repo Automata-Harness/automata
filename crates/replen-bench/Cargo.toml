@@ -1,0 +1,23 @@
+[package]
+name = "replen-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Benchmark tasks, their acceptance checks and the four-number report."
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+replen-core = { git = "https://github.com/replen-harness/replen-base.git", rev = "a00eb073ac18a50478f04bf7c4f853b721a13119" }
+replen-budget = { git = "https://github.com/replen-harness/replen-base.git", rev = "a00eb073ac18a50478f04bf7c4f853b721a13119" }
+replen-events = { git = "https://github.com/replen-harness/replen-base.git", rev = "a00eb073ac18a50478f04bf7c4f853b721a13119" }
+replen-store = { git = "https://github.com/replen-harness/replen-base.git", rev = "a00eb073ac18a50478f04bf7c4f853b721a13119" }
+replen-telemetry = { git = "https://github.com/replen-harness/replen-base.git", rev = "a00eb073ac18a50478f04bf7c4f853b721a13119" }
+replen-testkit = { git = "https://github.com/replen-harness/replen-base.git", rev = "a00eb073ac18a50478f04bf7c4f853b721a13119" }
+
+[lints]
+workspace = true

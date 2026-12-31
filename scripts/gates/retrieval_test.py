@@ -27,14 +27,14 @@ Cases:
 11. a log with no totals line at all is 1, naming the missing totals: a run
     that printed nothing is a violation, not a quiet pass.
 
-The fixture is a throwaway tree outside the checkout, under `AUTOMATA_TEST_TMPDIR`
+The fixture is a throwaway tree outside the checkout, under `REPLEN_TEST_TMPDIR`
 when set and `/tmp/opencode` otherwise, the same rule `skills_test.py` and
 `prompts_test.py` follow. It holds byte-identical copies of `lib.sh` and
 `retrieval.sh`, a real git repository with one commit, and a `PATH` reduced to a
 shim of symlinks plus a `cargo` stand-in.
 
 The `cargo` stand-in is the one place this test departs from "run the real
-thing". The gate's step is `cargo test -p automata-knowledge --test golden`, which
+thing". The gate's step is `cargo test -p replen-knowledge --test golden`, which
 would build the workspace for every case and make the exit-code contract depend
 on the host's toolchain cache; the guards under test read `git status` and the
 step log, so a stand-in that writes a canned log exercises every one of them.
@@ -122,8 +122,8 @@ def host(tool: str) -> str:
 
 
 def scratch_root() -> Path:
-    """Return the fixture root: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    base = Path(os.environ.get("AUTOMATA_TEST_TMPDIR") or "/tmp/opencode")
+    """Return the fixture root: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    base = Path(os.environ.get("REPLEN_TEST_TMPDIR") or "/tmp/opencode")
     base.mkdir(parents=True, exist_ok=True)
     return base
 

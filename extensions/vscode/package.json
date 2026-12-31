@@ -1,9 +1,9 @@
 {
-  "name": "automata-vscode",
-  "displayName": "Automata",
-  "description": "Run Automata coding sessions in VS Code with streaming output, diff review, file context and host approvals.",
+  "name": "replen-vscode",
+  "displayName": "Replen",
+  "description": "Run Replen coding sessions in VS Code with streaming output, diff review, file context and host approvals.",
   "version": "0.1.0",
-  "publisher": "Automata-Harness",
+  "publisher": "replen-harness",
   "license": "MIT OR Apache-2.0",
   "engines": {
     "vscode": "^1.90.0"
@@ -14,62 +14,62 @@
   ],
   "main": "./src/extension.js",
   "activationEvents": [
-    "onCommand:automata.openPanel",
-    "onCommand:automata.sendPrompt",
-    "onCommand:automata.askSelection",
-    "onCommand:automata.runInTerminal"
+    "onCommand:replen.openPanel",
+    "onCommand:replen.sendPrompt",
+    "onCommand:replen.askSelection",
+    "onCommand:replen.runInTerminal"
   ],
   "contributes": {
     "commands": [
       {
-        "command": "automata.openPanel",
-        "title": "Automata: Open Panel"
+        "command": "replen.openPanel",
+        "title": "Replen: Open Panel"
       },
       {
-        "command": "automata.sendPrompt",
-        "title": "Automata: Send Prompt"
+        "command": "replen.sendPrompt",
+        "title": "Replen: Send Prompt"
       },
       {
-        "command": "automata.askSelection",
-        "title": "Automata: Ask About Selection"
+        "command": "replen.askSelection",
+        "title": "Replen: Ask About Selection"
       },
       {
-        "command": "automata.cancelRun",
-        "title": "Automata: Cancel Run"
+        "command": "replen.cancelRun",
+        "title": "Replen: Cancel Run"
       },
       {
-        "command": "automata.openDiff",
-        "title": "Automata: Open Diff View"
+        "command": "replen.openDiff",
+        "title": "Replen: Open Diff View"
       },
       {
-        "command": "automata.reviewTrust",
-        "title": "Automata: Review Workspace Trust"
+        "command": "replen.reviewTrust",
+        "title": "Replen: Review Workspace Trust"
       },
       {
-        "command": "automata.runInTerminal",
-        "title": "Automata: Run Task in Terminal"
+        "command": "replen.runInTerminal",
+        "title": "Replen: Run Task in Terminal"
       },
       {
-        "command": "automata.showDiagnostics",
-        "title": "Automata: Show Diagnostics"
+        "command": "replen.showDiagnostics",
+        "title": "Replen: Show Diagnostics"
       }
     ],
     "configuration": {
-      "title": "Automata",
+      "title": "Replen",
       "properties": {
-        "automata.socketPath": {
+        "replen.socketPath": {
           "type": "string",
           "default": "",
           "description": "Explicit daemon Unix socket path. Empty discovers from workspace config."
         },
-        "automata.session": {
+        "replen.session": {
           "type": "string",
           "default": "",
           "description": "Session id to resume; empty uses session.ensure."
         },
-        "automata.executable": {
+        "replen.executable": {
           "type": "string",
-          "default": "automata",
+          "default": "replen",
           "description": "CLI executable used by Run Task in Terminal."
         }
       }
@@ -77,14 +77,14 @@
     "menus": {
       "editor/context": [
         {
-          "command": "automata.askSelection",
+          "command": "replen.askSelection",
           "when": "editorHasSelection",
-          "group": "automata@1"
+          "group": "replen@1"
         }
       ],
       "editor/title": [
         {
-          "command": "automata.askSelection",
+          "command": "replen.askSelection",
           "when": "editorHasSelection",
           "group": "navigation@9"
         }

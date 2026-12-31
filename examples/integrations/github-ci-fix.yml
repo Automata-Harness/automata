@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-name: Automata CI failure fix
+name: Replen CI failure fix
 
 on:
   workflow_run:
@@ -20,11 +20,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: Automata-Harness/automata@v0.1.0
+      - uses: replen-harness/replen@v0.1.0
         with:
           token: ${{ github.token }}
           llm-provider: mock
-          policy: .github/automata-policy.json
-          trigger-label: automata
+          policy: .github/replen-policy.json
+          trigger-label: replen
           max-turns: '8'
           max-tokens: '200000'

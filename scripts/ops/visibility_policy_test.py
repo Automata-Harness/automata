@@ -13,7 +13,7 @@ import visibility_policy as policy
 
 def clean() -> dict[str, str]:
     """Return a small policy that is expected to pass."""
-    return {"automata": "public", "automata-staging": "private"}
+    return {"replen": "public", "replen-staging": "private"}
 
 
 def check(name: str, problems: list[str], expected: int) -> int:
@@ -30,19 +30,19 @@ def main() -> int:
     if check("clean", policy.evaluate(expected, dict(expected)), 0):
         return 1
     drifted = dict(expected)
-    drifted["automata"] = "private"
+    drifted["replen"] = "private"
     if check("visibility drift", policy.evaluate(expected, drifted), 1):
         return 1
     missing = dict(expected)
-    del missing["automata"]
+    del missing["replen"]
     if check("missing repository", policy.evaluate(expected, missing), 1):
         return 1
     extra = dict(expected)
-    extra["automata-extra"] = "public"
+    extra["replen-extra"] = "public"
     if check("unexpected repository", policy.evaluate(expected, extra), 1):
         return 1
-    normalized = policy.normalize([{"name": "automata", "isPrivate": False}])
-    if normalized != {"automata": "public"}:
+    normalized = policy.normalize([{"name": "replen", "isPrivate": False}])
+    if normalized != {"replen": "public"}:
         print("visibility-policy self-test: normalize failed", file=sys.stderr)
         return 1
     loaded = policy.load_policy()

@@ -4,7 +4,7 @@
 
 The earlier direct-tool benchmark called `tools.knowledge` directly from a
 Python loop. This benchmark runs the real headless harness
-(`automata run`) with the model writing cells, choosing tools, reading source,
+(`replen run`) with the model writing cells, choosing tools, reading source,
 and failing or recovering. Three arms use the same task text, model, effort,
 turn budget and Linux 6.12 workspace:
 
@@ -84,10 +84,10 @@ Root causes found:
    `target_calls` table with caller-aware search.
 3. **REPL-Tool read-only audit bug.** The policy hook treated `os.listdir` and
    `os.scandir` as write events and refused read-only REPL-Tools in their own
-   workspace. Fixed in `python/automata_runtime/policy/audit.py`.
-4. **Knowledge config collided with Automata settings.** A config file at
-   `.automata/knowledge.toml` was parsed as layered Automata config and refused
-   the run; moved to `.automata/knowledge/config.toml`.
+   workspace. Fixed in `python/replen_runtime/policy/audit.py`.
+4. **Knowledge config collided with Replen settings.** A config file at
+   `.replen/knowledge.toml` was parsed as layered Replen config and refused
+   the run; moved to `.replen/knowledge/config.toml`.
 5. **Long natural-language prompts were scored badly.** A 4 KB bug report
    diluted coverage below threshold and broad file docs outranked symbols.
    Fixed with instruction stopwords, compound tokens (`tx`+`power` ->
@@ -219,7 +219,7 @@ graph links.
 Reproduce direct checks with:
 
 ```sh
-AUTOMATA_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
+REPLEN_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
   python3 bench/harness/eval_batch_resolve.py
 ```
 
@@ -530,7 +530,7 @@ The pass used the OpenCode V2 skill mechanics (on-demand `SKILL.md` bodies,
 description-only catalog, compaction and bounded tool responses from
 https://opencode.ai/docs/skills/ and /compaction/, accessed 2026-12-22), the
 locally activated skills `opencode`, `prompt-engineering`,
-`automata-module-authoring`, `development-contracts` and
+`replen-module-authoring`, `development-contracts` and
 `python-testing-patterns`, and the tool-writing guidance from Anthropic
 (_Writing effective tools for AI agents_) and arXiv:2607.06906v2 (_The Harness
 Effect_). The applied rules: keep always-on instructions small, make decision
@@ -635,20 +635,20 @@ python3 bench/harness/run_harness_benchmark.py --label harness-iteration6 --reps
 python3 bench/harness/analyze_iterations.py harness-iteration5 harness-iteration6
 
 # direct calibration table (16 tasks, Linux 6.12 workspace)
-AUTOMATA_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
+REPLEN_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
   python3 bench/harness/eval_calibration.py --limit 10 --budget-tokens 2000 \
   --out bench/reports/knowledge-calibration.json
 
-AUTOMATA_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
+REPLEN_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
   python3 bench/harness/eval_calibration.py --report-mode --limit 10 \
   --budget-tokens 2000 --out bench/reports/knowledge-calibration-report.json
 
 # direct knowledge search check for one task
-AUTOMATA_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
+REPLEN_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
   python3 bench/harness/eval_search_quality.py --arm knowledge --limit 10 --tasks fl-43286,fl-4249
 
 # one-call batch symbol resolution
-AUTOMATA_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
+REPLEN_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
   python3 bench/harness/eval_batch_resolve.py
 
 # tests

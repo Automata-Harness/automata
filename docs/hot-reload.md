@@ -11,7 +11,7 @@ for a recorded generation during replay.
 
 1. Hash watched inputs (config/permission layers, provider and credential
    artifacts, trust records, plugin directories, REPL-Tool packages and
-   `.automata/environments.toml`), ignoring runtime/cache/self-write noise.
+   `.replen/environments.toml`), ignoring runtime/cache/self-write noise.
 2. Stage an immutable generation: resolved config, permission evaluator, provider
    catalogue/transports, trust state, extension config and environment metadata.
    Validate TOML/resolver/trust pins, instantiate changed transports/credentials,
@@ -37,17 +37,17 @@ live-set refusal and require restart.
 Run these from the umbrella or the named component repository:
 
 - Config, provider, credential, permission and staging pipeline:
-  `cd components/daemon && cargo test --locked -p automata-daemon --bin automatad generation::tests::`
+  `cd components/daemon && cargo test --locked -p replen-daemon --bin replend generation::tests::`
   covers valid reload typed events, invalid TOML/resolver refusal, untrusted
   provider change, staging failure naming the component, provider swap keeping
   an active lease on the old transport/draining after, permission tightening
   inside an existing run, plugin reload event audit and reload-under-load.
 - Go plugin hot swap, health failure rollback and drain:
-  `cd components/base && cargo test --locked -p automata-plugins --test staged_reload`
+  `cd components/base && cargo test --locked -p replen-plugins --test staged_reload`
   covers live swap keeping an in-flight call on the old process, failed health
   check keeping the old instance serving, stuck-call drain and repeated swaps
   leaving no old process.
-- REPL-Tool reload and dynamic `automata` proxies:
+- REPL-Tool reload and dynamic `replen` proxies:
   `cd components/base && uv run --frozen pytest python/tests/test_repl_tools_generation.py`
   covers added/changed/removed tools, signature errors, invalid manifest/syntax/
   import rollback, existing Python terminal use without restart, same-second

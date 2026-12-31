@@ -2,7 +2,7 @@
 
 ## Install (owner)
 
-1. Install the Mend Renovate app on the `Automata-Harness` organization and
+1. Install the Mend Renovate app on the `replen-harness` organization and
    grant it all 13 repositories.
 2. Merge the onboarding PR into `dev`.
 3. Keep the dependency dashboard issue; it is the queue for blocked updates.
@@ -18,7 +18,7 @@
   3 days for ordinary updates; vulnerability alerts bypass it.
 - External dependencies are grouped by manager (`cargo`, `go`, `python`,
   `github-actions`).
-- `automata-*` internal packages are disabled: internal pins are updated by
+- `replen-*` internal packages are disabled: internal pins are updated by
   `bump-component-pins` (C3.4), which also refreshes `Cargo.lock`,
   `versions.toml` and the umbrella gitlinks.
 - Dependabot version PRs are disabled; GitHub vulnerability alerts stay on.
@@ -34,11 +34,11 @@ pushes branch `bump-component-pins` and opens or updates a pull request into
 `dev`; it never pushes directly to `dev` or `main` and the PR is never
 auto-merged.
 
-The workflow authenticates as the Automata-Harness GitHub App using
+The workflow authenticates as the replen-harness GitHub App using
 `AUTOMATA_APP_ID` and `AUTOMATA_APP_PRIVATE_KEY`. This is owner-gated: the
 App needs `contents: read` on the component repositories and
-`contents: write` plus `pull_requests: write` on `automata` to push the
-bump branch and open the PR. The current `automata-ci-reader` installation is
+`contents: write` plus `pull_requests: write` on `replen` to push the
+bump branch and open the PR. The current `replen-ci-reader` installation is
 read-only; without those write permissions the workflow stops at push or PR
 creation and an owner must grant them.
 

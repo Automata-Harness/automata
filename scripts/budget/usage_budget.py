@@ -11,7 +11,7 @@ LOCK = threading.Lock()
 
 def default_state() -> dict:
     return {
-        "schema": "automata.usage-budget.v1",
+        "schema": "replen.usage-budget.v1",
         "budgets": {},
         "reservations": {},
         "usage": {},
@@ -25,7 +25,7 @@ def load(path: Path) -> dict:
     if not path.is_file():
         return default_state()
     data = json.loads(path.read_text())
-    if data.get("schema") != "automata.usage-budget.v1":
+    if data.get("schema") != "replen.usage-budget.v1":
         raise ValueError("unsupported usage budget schema")
     return data
 

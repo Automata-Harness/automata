@@ -62,39 +62,39 @@ sys.exit(2)
 
 PACKAGES = {
     "base": [
-        ("automata-core", []),
-        ("automata-zeta", []),
-        ("automata-alpha", [("automata-zeta", None), ("automata-core", None)]),
-        ("automata-beta", [("automata-alpha", None)]),
+        ("replen-core", []),
+        ("replen-zeta", []),
+        ("replen-alpha", [("replen-zeta", None), ("replen-core", None)]),
+        ("replen-beta", [("replen-alpha", None)]),
     ],
     "daemon": [
-        ("automata-cli", [("automata-alpha", None)]),
-        ("automata-daemon", []),
-        ("automata-web", []),
-        ("automata-ui-web", []),
+        ("replen-cli", [("replen-alpha", None)]),
+        ("replen-daemon", []),
+        ("replen-web", []),
+        ("replen-ui-web", []),
     ],
     "tui": [
-        ("automata-tui", [("automata-core", None), ("automata-web", "dev")]),
-        ("automata-tui-mcp", [("automata-core", None)]),
+        ("replen-tui", [("replen-core", None), ("replen-web", "dev")]),
+        ("replen-tui-mcp", [("replen-core", None)]),
     ],
 }
 EXPECTED_ORDER = [
-    "automata-core",
-    "automata-zeta",
-    "automata-alpha",
-    "automata-beta",
-    "automata-cli",
-    "automata-tui",
-    "automata-tui-mcp",
+    "replen-core",
+    "replen-zeta",
+    "replen-alpha",
+    "replen-beta",
+    "replen-cli",
+    "replen-tui",
+    "replen-tui-mcp",
 ]
 WORKSPACE_GROUPS = {
-    "automata-core": "base",
-    "automata-zeta": "base",
-    "automata-alpha": "base",
-    "automata-beta": "base",
-    "automata-cli": "daemon",
-    "automata-tui": "tui",
-    "automata-tui-mcp": "tui",
+    "replen-core": "base",
+    "replen-zeta": "base",
+    "replen-alpha": "base",
+    "replen-beta": "base",
+    "replen-cli": "daemon",
+    "replen-tui": "tui",
+    "replen-tui-mcp": "tui",
 }
 
 
@@ -103,7 +103,7 @@ class PublishWorkspaceTest(unittest.TestCase):
         base = pathlib.Path("/tmp/opencode")
         base.mkdir(parents=True, exist_ok=True)
         self.temp = pathlib.Path(
-            tempfile.mkdtemp(prefix="automata-publish-test-", dir=base)
+            tempfile.mkdtemp(prefix="replen-publish-test-", dir=base)
         )
         self.addCleanup(lambda: shutil.rmtree(self.temp, ignore_errors=True))
         self.bin = self.temp / "bin"
@@ -230,17 +230,17 @@ class PublishWorkspaceTest(unittest.TestCase):
         positions = [result.stdout.index(crate) for crate in EXPECTED_ORDER]
         self.assertEqual(positions, sorted(positions))
 
-    def test_canary_selects_only_automata_core(self) -> None:
+    def test_canary_selects_only_replen_core(self) -> None:
         dry = self.run_script("--canary", "--dry-run", token=False)
         self.assertEqual(dry.returncode, 0, dry.stderr)
         self.assertIn("1 crate(s)", dry.stdout)
-        self.assertIn("automata-core", dry.stdout)
-        self.assertNotIn("automata-cli", dry.stdout)
+        self.assertIn("replen-core", dry.stdout)
+        self.assertNotIn("replen-cli", dry.stdout)
         result = self.run_script("--canary")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.published_crates(), ["automata-core"])
+        self.assertEqual(self.published_crates(), ["replen-core"])
         data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
-        self.assertEqual(sorted(data["crates"]), ["automata-core"])
+        self.assertEqual(sorted(data["crates"]), ["replen-core"])
 
     def test_checkpoint_resume_skips_completed_crates(self) -> None:
         self.checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -249,8 +249,8 @@ class PublishWorkspaceTest(unittest.TestCase):
                 {
                     "schema": publisher.SCHEMA,
                     "crates": {
-                        "automata-core": {"status": "published", "version": "0.1.0"},
-                        "automata-zeta": {
+                        "replen-core": {"status": "published", "version": "0.1.0"},
+                        "replen-zeta": {
                             "status": "already-exists",
                             "version": "0.1.0",
                         },
@@ -264,33 +264,33 @@ class PublishWorkspaceTest(unittest.TestCase):
         self.assertEqual(self.published_crates(), EXPECTED_ORDER[2:])
         data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
         self.assertEqual(sorted(data["crates"]), sorted(EXPECTED_ORDER))
-        self.assertEqual(data["crates"]["automata-zeta"]["status"], "already-exists")
+        self.assertEqual(data["crates"]["replen-zeta"]["status"], "already-exists")
         leftovers = list(self.checkpoint.parent.glob("*.tmp"))
         self.assertEqual(leftovers, [])
         self.reset_log()
         again = self.run_script()
         self.assertEqual(again.returncode, 0, again.stderr)
         self.assertEqual(self.publishes(), [])
-        self.assertIn("skip automata-core", again.stdout)
+        self.assertIn("skip replen-core", again.stdout)
 
     def test_from_starts_at_requested_crate(self) -> None:
-        result = self.run_script("--from", "automata-alpha")
+        result = self.run_script("--from", "replen-alpha")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             self.published_crates(),
             [
-                "automata-alpha",
-                "automata-beta",
-                "automata-cli",
-                "automata-tui",
-                "automata-tui-mcp",
+                "replen-alpha",
+                "replen-beta",
+                "replen-cli",
+                "replen-tui",
+                "replen-tui-mcp",
             ],
         )
         self.reset_log()
-        unknown = self.run_script("--from", "automata-missing")
+        unknown = self.run_script("--from", "replen-missing")
         self.assertEqual(unknown.returncode, 2)
         self.assertEqual(self.publishes(), [])
-        self.assertIn("automata-missing", unknown.stderr)
+        self.assertIn("replen-missing", unknown.stderr)
 
     def test_rate_limit_parsers(self) -> None:
         self.assertTrue(
@@ -311,7 +311,7 @@ class PublishWorkspaceTest(unittest.TestCase):
         self.assertEqual(publisher.retry_delay("no header here", 2, 60.0), 240.0)
         self.assertTrue(
             publisher.is_already_exists(
-                "error: crate `automata-core@0.1.0` already exists on crates.io index"
+                "error: crate `replen-core@0.1.0` already exists on crates.io index"
             )
         )
         self.assertFalse(
@@ -321,7 +321,7 @@ class PublishWorkspaceTest(unittest.TestCase):
     def test_429_retries_then_succeeds(self) -> None:
         self.set_behavior(
             {
-                "automata-core": [
+                "replen-core": [
                     {
                         "exit": 101,
                         "stderr": "error: failed to publish to registry at https://crates.io\n"
@@ -334,16 +334,16 @@ class PublishWorkspaceTest(unittest.TestCase):
         )
         result = self.run_script("--canary", "--backoff-seconds", "0")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.published_crates(), ["automata-core", "automata-core"])
+        self.assertEqual(self.published_crates(), ["replen-core", "replen-core"])
         self.assertIn("HTTP 429", result.stdout)
         self.assertIn("waiting 0s", result.stdout)
         data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
-        self.assertEqual(data["crates"]["automata-core"]["status"], "published")
+        self.assertEqual(data["crates"]["replen-core"]["status"], "published")
 
     def test_429_retries_are_bounded(self) -> None:
         self.set_behavior(
             {
-                "automata-core": [
+                "replen-core": [
                     {
                         "exit": 101,
                         "stderr": "HTTP 429 Too Many Requests\nRetry-After: 0\n",
@@ -355,14 +355,14 @@ class PublishWorkspaceTest(unittest.TestCase):
             "--canary", "--max-attempts", "2", "--backoff-seconds", "0"
         )
         self.assertEqual(result.returncode, 1)
-        self.assertEqual(self.published_crates(), ["automata-core", "automata-core"])
+        self.assertEqual(self.published_crates(), ["replen-core", "replen-core"])
         self.assertIn("rate limited (HTTP 429) after 2 attempt(s)", result.stderr)
         self.assertFalse(self.checkpoint.exists())
 
     def test_non_429_failure_stops_and_preserves_checkpoint(self) -> None:
         self.set_behavior(
             {
-                "automata-zeta": [
+                "replen-zeta": [
                     {"exit": 101, "stderr": "error: failed to verify package tarball\n"}
                 ]
             }
@@ -371,20 +371,20 @@ class PublishWorkspaceTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(
             self.published_crates(),
-            ["automata-core", "automata-zeta"],
+            ["replen-core", "replen-zeta"],
         )
-        self.assertIn("automata-zeta", result.stderr)
+        self.assertIn("replen-zeta", result.stderr)
         self.assertIn("cargo publish failed", result.stderr)
         data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
-        self.assertEqual(sorted(data["crates"]), ["automata-core"])
+        self.assertEqual(sorted(data["crates"]), ["replen-core"])
 
     def test_already_exists_is_idempotent(self) -> None:
         self.set_behavior(
             {
-                "automata-core": [
+                "replen-core": [
                     {
                         "exit": 101,
-                        "stderr": "error: crate `automata-core@0.1.0` already exists "
+                        "stderr": "error: crate `replen-core@0.1.0` already exists "
                         "on crates.io index\n",
                     }
                 ]
@@ -394,8 +394,8 @@ class PublishWorkspaceTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.published_crates(), EXPECTED_ORDER)
         data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
-        self.assertEqual(data["crates"]["automata-core"]["status"], "already-exists")
-        self.assertEqual(data["crates"]["automata-zeta"]["status"], "published")
+        self.assertEqual(data["crates"]["replen-core"]["status"], "already-exists")
+        self.assertEqual(data["crates"]["replen-zeta"]["status"], "published")
         self.assertIn("already exists on crates.io", result.stdout)
 
     def test_missing_token_exits_2(self) -> None:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Repeatable scale/soak benchmarks and threshold gate for Automata."""
+"""Repeatable scale/soak benchmarks and threshold gate for Replen."""
 
 from __future__ import annotations
 import argparse, hashlib, json, os, re, shutil, socket, statistics, subprocess, sys, tempfile, time, urllib.request
@@ -58,7 +58,7 @@ def post_action(base: str, payload: dict) -> tuple[int, bytes]:
     request = urllib.request.Request(
         base + "/api/action",
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "X-Automata-UI": "1"},
+        headers={"Content-Type": "application/json", "X-Replen-UI": "1"},
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=10) as response:
@@ -69,7 +69,7 @@ def measure_tui_feed(base: str) -> dict:
     """A TUI signal must be a compact revision tick, not a full snapshot."""
     request = urllib.request.Request(
         base + "/api/tui/events",
-        headers={"Accept": "text/event-stream", "X-Automata-Surface": "tui"},
+        headers={"Accept": "text/event-stream", "X-Replen-Surface": "tui"},
     )
     with urllib.request.urlopen(request, timeout=10) as response:
 
@@ -101,7 +101,7 @@ def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
     web_bin = web_bin.resolve()
     if not web_bin.is_file():
         raise RuntimeError(f"web binary missing: {web_bin}")
-    work = Path(tempfile.mkdtemp(prefix="automata-perf-web-", dir="/tmp/opencode"))
+    work = Path(tempfile.mkdtemp(prefix="replen-perf-web-", dir="/tmp/opencode"))
     log_path = work / "web.log"
     log = open(log_path, "wb")
     proc = subprocess.Popen(
@@ -116,8 +116,7 @@ def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
             if proc.poll() is not None:
                 log.flush()
                 raise RuntimeError(
-                    "automata-web exited: "
-                    + log_path.read_text(errors="replace")[-2000:]
+                    "replen-web exited: " + log_path.read_text(errors="replace")[-2000:]
                 )
             text = log_path.read_text(errors="replace")
             match = re.search(r"listening on (http://127\.0\.0\.1:\d+)", text)
@@ -133,7 +132,7 @@ def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
         else:
             log.flush()
             raise RuntimeError(
-                "automata-web did not become healthy: "
+                "replen-web did not become healthy: "
                 + log_path.read_text(errors="replace")[-2000:]
             )
         status, _ = post_action(base, {"type": "reset", "scenario": "long"})
@@ -174,7 +173,7 @@ def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
             "rss_growth_kib": max(0, rss_kib(proc.pid) - before_rss),
             "fd_count": fd_count(proc.pid),
             "fd_growth": max(0, fd_count(proc.pid) - before_fd),
-            "disk_bytes": tree_bytes(work / ".automata"),
+            "disk_bytes": tree_bytes(work / ".replen"),
             "soak_iterations": soak_iterations,
         }
         return results
@@ -263,8 +262,8 @@ def main() -> int:
     parser.add_argument(
         "--web-bin",
         default=os.environ.get(
-            "AUTOMATA_WEB_BIN",
-            str(ROOT.parent / "automata-daemon/target/debug/automata-web"),
+            "REPLEN_WEB_BIN",
+            str(ROOT.parent / "replen-daemon/target/debug/replen-web"),
         ),
     )
     parser.add_argument(
@@ -285,7 +284,7 @@ def main() -> int:
         return 2
     replay = measure_event_replay(args.reps)
     metrics = {
-        "schema": "automata.perf.report.v1",
+        "schema": "replen.perf.report.v1",
         "generated_at_unix": int(time.time()),
         "mode": args.mode,
         "reps": args.reps,

@@ -60,30 +60,28 @@ def generate_key(root: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
 def make_prefix(root: pathlib.Path, version: str) -> pathlib.Path:
     root.mkdir(parents=True)
     (root / "bin").mkdir()
-    (root / "lib" / "automata" / "licenses").mkdir(parents=True)
-    automata = root / "bin" / "automata"
-    automata.write_text(
-        f"#!/usr/bin/env sh\necho 'automata {version}'\n", encoding="utf-8"
-    )
-    automata.chmod(0o755)
-    shutil.copy2(PACKAGING / "updater.py", root / "lib" / "automata" / "updater.py")
+    (root / "lib" / "replen" / "licenses").mkdir(parents=True)
+    replen = root / "bin" / "replen"
+    replen.write_text(f"#!/usr/bin/env sh\necho 'replen {version}'\n", encoding="utf-8")
+    replen.chmod(0o755)
+    shutil.copy2(PACKAGING / "updater.py", root / "lib" / "replen" / "updater.py")
     shutil.copy2(
-        PACKAGING / "release_common.py", root / "lib" / "automata" / "release_common.py"
+        PACKAGING / "release_common.py", root / "lib" / "replen" / "release_common.py"
     )
-    (root / "lib" / "automata" / "licenses" / "LICENSE-MIT").write_text(
+    (root / "lib" / "replen" / "licenses" / "LICENSE-MIT").write_text(
         "MIT test fixture\n", encoding="utf-8"
     )
-    (root / "lib" / "automata" / "license.txt").write_text(
+    (root / "lib" / "replen" / "license.txt").write_text(
         "MIT OR Apache-2.0 fixture\n", encoding="utf-8"
     )
-    (root / "lib" / "automata" / "release-version").write_text(
+    (root / "lib" / "replen" / "release-version").write_text(
         f"{version}\n", encoding="utf-8"
     )
-    wrapper = root / "bin" / "automata-update"
+    wrapper = root / "bin" / "replen-update"
     wrapper.write_text(
         "#!/usr/bin/env sh\n"
         'here=$(CDPATH=\'\' cd -- "$(dirname -- "$0")" && pwd)\n'
-        'PYTHONDONTWRITEBYTECODE=1 exec python3 "$here/../lib/automata/updater.py" "$@"\n',
+        'PYTHONDONTWRITEBYTECODE=1 exec python3 "$here/../lib/replen/updater.py" "$@"\n',
         encoding="utf-8",
     )
     wrapper.chmod(0o755)
@@ -97,7 +95,7 @@ class ReleaseTest(unittest.TestCase):
         base = pathlib.Path("/tmp/opencode")
         base.mkdir(parents=True, exist_ok=True)
         self.temp = pathlib.Path(
-            tempfile.mkdtemp(prefix="automata-release-test-", dir=base)
+            tempfile.mkdtemp(prefix="replen-release-test-", dir=base)
         )
         self.addCleanup(lambda: shutil.rmtree(self.temp, ignore_errors=True))
 
@@ -187,9 +185,9 @@ class ReleaseTest(unittest.TestCase):
             "release.json",
             "SHA256SUMS",
             "SHA256SUMS.sig",
-            "automata-v0.1.0-linux-x86_64.tar.gz",
-            "automata-v0.1.0-linux-x86_64.cdx.json",
-            "automata-v0.1.0-linux-x86_64.provenance.json",
+            "replen-v0.1.0-linux-x86_64.tar.gz",
+            "replen-v0.1.0-linux-x86_64.cdx.json",
+            "replen-v0.1.0-linux-x86_64.provenance.json",
         ]:
             self.assertEqual(
                 (rel_a / name).read_bytes(),
@@ -201,8 +199,8 @@ class ReleaseTest(unittest.TestCase):
         sbom = json.loads((rel_a / entry["sbom"]).read_text(encoding="utf-8"))
         self.assertEqual(sbom["bomFormat"], "CycloneDX")
         names = {component["name"] for component in sbom["components"]}
-        self.assertIn("bin/automata", names)
-        self.assertIn("lib/automata/release-version", names)
+        self.assertIn("bin/replen", names)
+        self.assertIn("lib/replen/release-version", names)
         provenance = json.loads(
             (rel_a / entry["provenance"]).read_text(encoding="utf-8")
         )
@@ -275,7 +273,7 @@ class ReleaseTest(unittest.TestCase):
             built = self.build_release(tag, version, prefix, out, private)
             self.assertEqual(built.returncode, 0, built.stderr)
         prefix = work / "prefix"
-        env = {"AUTOMATA_UPDATE_SCRATCH": str(scratch)}
+        env = {"REPLEN_UPDATE_SCRATCH": str(scratch)}
         installed = run(
             [
                 "bash",
@@ -293,10 +291,10 @@ class ReleaseTest(unittest.TestCase):
         )
         self.assertEqual(installed.returncode, 0, installed.stderr)
         self.assertEqual(
-            run([str(prefix / "bin" / "automata")]).stdout.strip(), "automata 0.1.0"
+            run([str(prefix / "bin" / "replen")]).stdout.strip(), "replen 0.1.0"
         )
         self.assertEqual(
-            (prefix / "lib" / "automata" / "release-version").read_text().strip(),
+            (prefix / "lib" / "replen" / "release-version").read_text().strip(),
             "0.1.0",
         )
         self.assertEqual(
@@ -305,7 +303,7 @@ class ReleaseTest(unittest.TestCase):
             ).returncode,
             0,
         )
-        wrapper = prefix / "bin" / "automata-update"
+        wrapper = prefix / "bin" / "replen-update"
         check = run(
             [
                 str(wrapper),
@@ -363,7 +361,7 @@ class ReleaseTest(unittest.TestCase):
         )
         self.assertEqual(bad_update.returncode, 1)
         self.assertEqual(
-            (prefix / "lib" / "automata" / "release-version").read_text().strip(),
+            (prefix / "lib" / "replen" / "release-version").read_text().strip(),
             "0.1.0",
         )
         self.assertEqual(
@@ -388,11 +386,11 @@ class ReleaseTest(unittest.TestCase):
         )
         self.assertEqual(updated.returncode, 0, updated.stderr)
         self.assertEqual(
-            (prefix / "lib" / "automata" / "release-version").read_text().strip(),
+            (prefix / "lib" / "replen" / "release-version").read_text().strip(),
             "0.2.0",
         )
         self.assertEqual(
-            run([str(prefix / "bin" / "automata")]).stdout.strip(), "automata 0.2.0"
+            run([str(prefix / "bin" / "replen")]).stdout.strip(), "replen 0.2.0"
         )
         self.assertEqual(
             run(
@@ -403,11 +401,11 @@ class ReleaseTest(unittest.TestCase):
         rolled = run([str(wrapper), "rollback"], env=env)
         self.assertEqual(rolled.returncode, 0, rolled.stderr)
         self.assertEqual(
-            (prefix / "lib" / "automata" / "release-version").read_text().strip(),
+            (prefix / "lib" / "replen" / "release-version").read_text().strip(),
             "0.1.0",
         )
         self.assertEqual(
-            run([str(prefix / "bin" / "automata")]).stdout.strip(), "automata 0.1.0"
+            run([str(prefix / "bin" / "replen")]).stdout.strip(), "replen 0.1.0"
         )
         self.assertEqual(
             run(
@@ -480,7 +478,7 @@ class ReleaseTest(unittest.TestCase):
         unrelated.chmod(0o755)
         updated = run(
             [
-                str(prefix / "bin" / "automata-update"),
+                str(prefix / "bin" / "replen-update"),
                 "update",
                 "--release-dir",
                 str(rel2),
@@ -493,7 +491,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(updated.returncode, 0, updated.stderr)
         self.assertEqual(unrelated.read_text(encoding="utf-8"), "keep me\n")
         self.assertEqual(
-            run([str(prefix / "bin" / "automata")]).stdout.strip(), "automata 0.2.0"
+            run([str(prefix / "bin" / "replen")]).stdout.strip(), "replen 0.2.0"
         )
 
     def test_remote_download_verifies_and_removes_scratch(self) -> None:
@@ -517,7 +515,7 @@ class ReleaseTest(unittest.TestCase):
                 str(public),
                 "--json",
             ],
-            env={"AUTOMATA_UPDATE_SCRATCH": str(scratch)},
+            env={"REPLEN_UPDATE_SCRATCH": str(scratch)},
         )
         self.assertEqual(result.returncode, 2)
         self.assertEqual(list(scratch.iterdir()), [])
@@ -543,8 +541,8 @@ class ReleaseTest(unittest.TestCase):
             return FakeResponse((rel / name).read_bytes())
 
         prefix = self.temp / "remote-prefix"
-        old_scratch = os.environ.get("AUTOMATA_UPDATE_SCRATCH")
-        os.environ["AUTOMATA_UPDATE_SCRATCH"] = str(scratch)
+        old_scratch = os.environ.get("REPLEN_UPDATE_SCRATCH")
+        os.environ["REPLEN_UPDATE_SCRATCH"] = str(scratch)
         try:
             with mock.patch.object(
                 updater_module.urllib.request, "urlopen", side_effect=fake_urlopen
@@ -564,12 +562,12 @@ class ReleaseTest(unittest.TestCase):
                 )
         finally:
             if old_scratch is None:
-                os.environ.pop("AUTOMATA_UPDATE_SCRATCH", None)
+                os.environ.pop("REPLEN_UPDATE_SCRATCH", None)
             else:
-                os.environ["AUTOMATA_UPDATE_SCRATCH"] = old_scratch
+                os.environ["REPLEN_UPDATE_SCRATCH"] = old_scratch
         self.assertEqual(code, 0)
         self.assertEqual(
-            (prefix / "lib" / "automata" / "release-version").read_text().strip(),
+            (prefix / "lib" / "replen" / "release-version").read_text().strip(),
             "0.1.0",
         )
         self.assertEqual(list(scratch.iterdir()), [])

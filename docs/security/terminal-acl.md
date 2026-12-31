@@ -36,7 +36,7 @@ runs keep their bounded output and daemon-side artifacts.
 
 ## Secret redaction
 
-`components/base/python/automata_runtime/redaction.py` redacts configured
+`components/base/python/replen_runtime/redaction.py` redacts configured
 secret values and known token shapes (`sk-`, GitHub tokens, `atm_`, `pair_`,
 Bearer headers) before storage and before digesting persistable payloads.
 Redaction applies at the tool boundary, streaming events, run results, program

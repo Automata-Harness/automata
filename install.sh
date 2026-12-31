@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Install the automata binaries and the Python kernel runtime into a prefix.
+# Install the replen binaries and the Python kernel runtime into a prefix.
 #
 # The script is deliberately a script and not a packaging system. It:
 #
 #   * builds the five binaries from this checkout with `cargo build --release`;
 #   * copies them to <prefix>/bin;
-#   * copies python/automata_runtime and python/automata to <prefix>/lib/automata/python, excluding caches;
-#   * copies bundled Python REPL-Tools to <prefix>/lib/automata/repl-tools;
-#   * builds and installs bundled Go plugins to <prefix>/lib/automata/plugins when Go is available;
+#   * copies python/replen_runtime and python/replen to <prefix>/lib/replen/python, excluding caches;
+#   * copies bundled Python REPL-Tools to <prefix>/lib/replen/repl-tools;
+#   * builds and installs bundled Go plugins to <prefix>/lib/replen/plugins when Go is available;
 #   * installs the pinned `dill` next to it with `uv` when `uv` is available;
 #   * copies licenses, the signed-update helper and the release version;
-#   * writes <prefix>/lib/automata/install.sha256, a hash for every installed file;
+#   * writes <prefix>/lib/replen/install.sha256, a hash for every installed file;
 #   * prints the shell entry the operator adds to their profile. It does not
-#     write that entry, and it never writes into a project: no `.automata/`, no
+#     write that entry, and it never writes into a project: no `.replen/`, no
 #     `workspace.toml`, no trust record, no skill.
 #
 # `--verify` re-hashes the installed files against that manifest. `--uninstall`
@@ -25,7 +25,7 @@
 #
 # The runtime is copied into the prefix rather than installed into the system
 # interpreter: the kernel starts `python3` by name and refuses a runtime under
-# the workspace, so `AUTOMATA_PYTHON_PATH` names the prefix copy and the operator's
+# the workspace, so `REPLEN_PYTHON_PATH` names the prefix copy and the operator's
 # `python3` must be the tree's floor (3.14). Both facts are checked below and
 # printed in the config entry.
 
@@ -42,27 +42,27 @@ Modes (the default is install):
   --uninstall      verify, then remove the files the manifest lists
 
 options:
-  --prefix <dir>   install under <dir> (default: $AUTOMATA_PREFIX, else ~/.local)
+  --prefix <dir>   install under <dir> (default: $REPLEN_PREFIX, else ~/.local)
   --force          with --uninstall, remove files whose hash changed
   -h, --help       this text
 
 The install builds six binaries from this checkout:
-  automata  automatad  automata-tui  automata-gui  automata-coord  automata-sandbox-exec
+  replen  replend  replen-tui  replen-gui  replen-coord  replen-sandbox-exec
 
 It writes only under <prefix> (and cargo's own target/ build output in the
 checkout):
   <prefix>/bin/<binary>
-  <prefix>/lib/automata/python/automata_runtime/**
-  <prefix>/lib/automata/python/automata/**
-  <prefix>/lib/automata/repl-tools/<name>/tool.toml and *.py
-  <prefix>/lib/automata/plugins/<name>/plugin.toml and built executable (when Go is available)
-  <prefix>/lib/automata/licenses/LICENSE-MIT and LICENSE-APACHE
-  <prefix>/lib/automata/updater.py, release_common.py and <prefix>/bin/automata-update
-  <prefix>/lib/automata/release-version
-  <prefix>/lib/automata/install.sha256
+  <prefix>/lib/replen/python/replen_runtime/**
+  <prefix>/lib/replen/python/replen/**
+  <prefix>/lib/replen/repl-tools/<name>/tool.toml and *.py
+  <prefix>/lib/replen/plugins/<name>/plugin.toml and built executable (when Go is available)
+  <prefix>/lib/replen/licenses/LICENSE-MIT and LICENSE-APACHE
+  <prefix>/lib/replen/updater.py, release_common.py and <prefix>/bin/replen-update
+  <prefix>/lib/replen/release-version
+  <prefix>/lib/replen/install.sha256
 
-It does not write a project's `.automata/` and does not edit a shell profile. The
-config entry it prints names AUTOMATA_PYTHON_PATH and, when needed, the PATH entry
+It does not write a project's `.replen/` and does not edit a shell profile. The
+config entry it prints names REPLEN_PYTHON_PATH and, when needed, the PATH entry
 that puts a Python 3.14 `python3` and the installed launcher in front.
 
 exit codes:
@@ -97,17 +97,17 @@ script_dir() {
 }
 
 REPO=$(script_dir)
-[ -f "$REPO/Cargo.toml" ] || die 2 "$REPO is not the automata checkout: no Cargo.toml"
+[ -f "$REPO/Cargo.toml" ] || die 2 "$REPO is not the replen checkout: no Cargo.toml"
 
 MODE=install
 MODE_SET=0
-PREFIX=${AUTOMATA_PREFIX:-$HOME/.local}
+PREFIX=${REPLEN_PREFIX:-$HOME/.local}
 FORCE=0
-VERSION=${AUTOMATA_VERSION:-}
+VERSION=${REPLEN_VERSION:-}
 if [ -z "$VERSION" ]; then
     VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' "$REPO/Cargo.toml" | head -n 1)
 fi
-[ -n "$VERSION" ] || die 2 "cannot determine the release version from Cargo.toml; set AUTOMATA_VERSION"
+[ -n "$VERSION" ] || die 2 "cannot determine the release version from Cargo.toml; set REPLEN_VERSION"
 
 # Exactly one mode flag is allowed, and `--install` is the default spelled out.
 set_mode() {
@@ -157,15 +157,15 @@ PREFIX=${PREFIX%/}
 [ -n "$PREFIX" ] || die 2 "the prefix cannot be /"
 
 BIN=$PREFIX/bin
-LIB=$PREFIX/lib/automata
+LIB=$PREFIX/lib/replen
 RUNTIME=$LIB/python
 TOOLS=$LIB/repl-tools
 PLUGINS=$LIB/plugins
 MANIFEST=$LIB/install.sha256
 
-BINARIES=(automata automatad automata-tui automata-gui automata-coord automata-sandbox-exec)
+BINARIES=(replen replend replen-tui replen-gui replen-coord replen-sandbox-exec)
 # Binaries are built from their owning component workspaces.
-BUILD_SPEC="daemon:automata-cli,automata-daemon,tui:automata-tui,gui:automata-gui,base:automata-sandbox-exec,umbrella:automata-coord"
+BUILD_SPEC="daemon:replen-cli,replen-daemon,tui:replen-tui,gui:replen-gui,base:replen-sandbox-exec,umbrella:replen-coord"
 : "$BUILD_SPEC"
 
 # Cargo's output directory. `CARGO_TARGET_DIR` lets a caller keep a release
@@ -182,12 +182,12 @@ fi
 RELEASE=$TARGET_DIR/release
 
 # A prefix inside a workspace is a write into a project by another name. The
-# install refuses one rather than creating `.automata/`-adjacent files an operator
+# install refuses one rather than creating `.replen/`-adjacent files an operator
 # then has to find.
 inside_workspace() {
     local directory=$1
     while :; do
-        [ -d "$directory/.automata" ] && return 0
+        [ -d "$directory/.replen" ] && return 0
         [ "$directory" = / ] && return 1
         directory=$(dirname -- "$directory")
     done
@@ -243,8 +243,8 @@ find_python() {
 }
 
 require_checkout() {
-    [ -d "$REPO/components/base/python/automata_runtime" ] || die 2 "$REPO/components/base/python/automata_runtime is missing (initialize submodules)"
-    [ -d "$REPO/components/base/python/automata" ] || die 2 "$REPO/components/base/python/automata is missing (initialize submodules)"
+    [ -d "$REPO/components/base/python/replen_runtime" ] || die 2 "$REPO/components/base/python/replen_runtime is missing (initialize submodules)"
+    [ -d "$REPO/components/base/python/replen" ] || die 2 "$REPO/components/base/python/replen is missing (initialize submodules)"
 }
 
 require_tools() {
@@ -253,33 +253,33 @@ require_tools() {
     command -v uv >/dev/null 2>&1 || warn "uv is not on PATH; the pinned dill will not be installed"
 }
 
-# The shell entry the operator adds. AUTOMATA_PYTHON_PATH names the prefix runtime;
+# The shell entry the operator adds. REPLEN_PYTHON_PATH names the prefix runtime;
 # PATH carries the installed launcher and, only when the host's python3 is too
 # old, a directory whose python3 is 3.14.
 print_config_entry() {
     say ""
     say "Config entry (add it to your shell profile; install.sh did not):"
     say ""
-    say "  export AUTOMATA_PYTHON_PATH=\"$RUNTIME\""
+    say "  export REPLEN_PYTHON_PATH=\"$RUNTIME\""
     if [ -n "$PYTHON_PATH_ENTRY" ]; then
         say "  export PATH=\"$BIN:$PYTHON_PATH_ENTRY:\$PATH\""
     else
         say "  export PATH=\"$BIN:\$PATH\""
     fi
     say ""
-    say "AUTOMATA_SANDBOX_EXEC=$BIN/automata-sandbox-exec is found on that PATH; name it"
+    say "REPLEN_SANDBOX_EXEC=$BIN/replen-sandbox-exec is found on that PATH; name it"
     say "explicitly instead when the prefix is not on PATH."
     say ""
     say "No project file was written. In a project, run:"
-    say "  automata init --root <project> && automata doctor --root <project>"
+    say "  replen init --root <project> && replen doctor --root <project>"
 }
 
 print_plan() {
-    say "automata install plan"
+    say "replen install plan"
     say "  checkout  $REPO"
     say "  prefix    $PREFIX"
     say "  binaries  ${BINARIES[*]} -> $BIN"
-    say "  runtime   $REPO/components/base/python/automata_runtime -> $RUNTIME"
+    say "  runtime   $REPO/components/base/python/replen_runtime -> $RUNTIME"
     say "  tools     $REPO/repl-tools -> $TOOLS"
     if command -v go >/dev/null 2>&1; then
         say "  plugins   $REPO/plugins -> $PLUGINS (go build ui-panels todo goal)"
@@ -287,7 +287,7 @@ print_plan() {
         say "  plugins   skipped (go is not on PATH)"
     fi
     say "  version   $VERSION"
-    say "  extras    licenses, updater.py, release_common.py, bin/automata-update, release-version"
+    say "  extras    licenses, updater.py, release_common.py, bin/replen-update, release-version"
     say "  manifest  $MANIFEST"
     say "  build     cargo build --release --locked across component workspaces"
     if command -v uv >/dev/null 2>&1; then
@@ -339,7 +339,7 @@ verify_manifest() {
         }
     done < <(
         find "$LIB" -type f ! -name install.sha256 -print0 2>/dev/null
-        for name in "${BINARIES[@]}" automata-update; do [ -f "$BIN/$name" ] && printf '%s\0' "$BIN/$name"; done
+        for name in "${BINARIES[@]}" replen-update; do [ -f "$BIN/$name" ] && printf '%s\0' "$BIN/$name"; done
     )
 
     [ "$failed" -eq 0 ] || return 1
@@ -350,11 +350,11 @@ verify_manifest() {
 build_binaries() {
     say "building: cargo build --release --locked across component workspaces"
     export CARGO_TARGET_DIR="$TARGET_DIR"
-    (cd "$REPO/components/daemon" && scripts/build-web.sh && cargo build --release --locked -p automata-cli -p automata-daemon -p automata-web)
-    (cd "$REPO/components/tui" && cargo build --release --locked -p automata-tui)
-    (cd "$REPO/components/gui" && cargo build --release --locked -p automata-gui)
-    (cd "$REPO/components/base" && cargo build --release --locked -p automata-sandbox-exec)
-    (cd "$REPO" && cargo build --release --locked -p automata-coord)
+    (cd "$REPO/components/daemon" && scripts/build-web.sh && cargo build --release --locked -p replen-cli -p replen-daemon -p replen-web)
+    (cd "$REPO/components/tui" && cargo build --release --locked -p replen-tui)
+    (cd "$REPO/components/gui" && cargo build --release --locked -p replen-gui)
+    (cd "$REPO/components/base" && cargo build --release --locked -p replen-sandbox-exec)
+    (cd "$REPO" && cargo build --release --locked -p replen-coord)
     local name
     for name in "${BINARIES[@]}"; do
         [ -x "$RELEASE/$name" ] || die 2 "cargo reported success but $RELEASE/$name is missing"
@@ -364,7 +364,7 @@ build_binaries() {
 copy_runtime() {
     rm -rf -- "$RUNTIME"
     mkdir -p -- "$RUNTIME"
-    (cd "$REPO/components/base/python" && find automata_runtime automata -type f ! -name '*.pyc' ! -path '*/__pycache__/*' -print0) |
+    (cd "$REPO/components/base/python" && find replen_runtime replen -type f ! -name '*.pyc' ! -path '*/__pycache__/*' -print0) |
         while IFS= read -r -d '' relative; do
             install -D -m 0644 -- "$REPO/components/base/python/$relative" "$RUNTIME/$relative"
         done
@@ -399,7 +399,7 @@ install_plugins() {
     fi
     rm -rf -- "$PLUGINS"
     local name binary source
-    for spec in automata-ui:automata-plugin-ui-panels:ui-panels automata-todo:automata-plugin-todo:todo automata-goal:automata-plugin-goal:goal; do
+    for spec in replen-ui:replen-plugin-ui-panels:ui-panels replen-todo:replen-plugin-todo:todo replen-goal:replen-plugin-goal:goal; do
         name=${spec%%:*}
         rest=${spec#*:}
         binary=${rest%%:*}
@@ -423,24 +423,24 @@ copy_extras() {
         install -m 0644 -- "$REPO/packaging/release_common.py" "$LIB/release_common.py"
     fi
     printf '%s\n' "$VERSION" >"$LIB/release-version"
-    cat >"$BIN/automata-update" <<'WRAPPER'
+    cat >"$BIN/replen-update" <<'WRAPPER'
 #!/usr/bin/env sh
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Delegates to the installed signed-update helper beside this launcher.
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-exec python3 "$here/../lib/automata/updater.py" "$@"
+exec python3 "$here/../lib/replen/updater.py" "$@"
 WRAPPER
-    chmod 0755 -- "$BIN/automata-update"
+    chmod 0755 -- "$BIN/replen-update"
 }
 
 write_manifest() {
     local temporary=$MANIFEST.tmp
     mkdir -p -- "$LIB"
     {
-        printf '# automata install manifest, format 1\n'
+        printf '# replen install manifest, format 1\n'
         printf '# <sha256>  <path relative to the prefix>\n'
         local name
-        for name in "${BINARIES[@]}" automata-update; do
+        for name in "${BINARIES[@]}" replen-update; do
             [ -f "$BIN/$name" ] || continue
             printf '%s  %s\n' "$(hash_file "$BIN/$name")" "bin/$name"
         done
@@ -471,14 +471,14 @@ uninstall() {
     for name in "${BINARIES[@]}"; do
         rm -f -- "$BIN/$name"
     done
-    rm -f -- "$BIN/automata-update" "$MANIFEST"
-    rm -rf -- "$PREFIX/share/automata/updater"
-    rmdir -- "$PREFIX/share/automata" "$PREFIX/share" 2>/dev/null || true
+    rm -f -- "$BIN/replen-update" "$MANIFEST"
+    rm -rf -- "$PREFIX/share/replen/updater"
+    rmdir -- "$PREFIX/share/replen" "$PREFIX/share" 2>/dev/null || true
     # Only empty directories this install created are removed. Something else
     # in the prefix is not ours to delete.
     find "$LIB" -depth -type d -empty -delete 2>/dev/null || true
     rmdir -- "$BIN" 2>/dev/null || true
-    say "removed the automata files from $PREFIX"
+    say "removed the replen files from $PREFIX"
     say "The shell profile entry is yours to remove; install.sh never wrote it."
 }
 
@@ -517,7 +517,7 @@ install)
     copy_extras
     write_manifest
     verify_manifest "$MANIFEST" >/dev/null || die 1 "the install manifest does not verify"
-    say "installed automata under $PREFIX"
+    say "installed replen under $PREFIX"
     print_config_entry
     exit 0
     ;;

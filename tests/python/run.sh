@@ -11,9 +11,9 @@ BASE="$ROOT/components/base"
 }
 TARGET="${CARGO_TARGET_DIR:-$ROOT/target}"
 export CARGO_TARGET_DIR="$TARGET"
-cargo build -q --manifest-path "$BASE/Cargo.toml" --locked -p automata-pybindings
-TMP="$(mktemp -d /tmp/opencode/automata-python-boundary-XXXXXX)"
+cargo build -q --manifest-path "$BASE/Cargo.toml" --locked -p replen-pybindings
+TMP="$(mktemp -d /tmp/opencode/replen-python-boundary-XXXXXX)"
 cleanup() { rm -rf "$TMP"; }
 trap cleanup EXIT
-cp "$TARGET/debug/libautomata_pybindings.so" "$TMP/automata_native.so"
+cp "$TARGET/debug/libreplen_pybindings.so" "$TMP/replen_native.so"
 PYTHONPATH="$TMP:$ROOT" python3 tests/python/check_bindings.py

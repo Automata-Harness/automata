@@ -1,16 +1,16 @@
 # Contributing
 
-All repositories in this project are **private**. Do not publish source,
-packages, release assets, mirrors or documentation publicly without owner
-approval. Follow [GOVERNANCE.md](GOVERNANCE.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-and [SECURITY.md](SECURITY.md).
+All repositories in this project are public. Follow
+[GOVERNANCE.md](GOVERNANCE.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and
+[SECURITY.md](SECURITY.md); publish releases only through the documented
+release PR on `main`.
 
 ## Dev bootstrap and architecture map
 
 From a checkout with the pinned toolchains (Rust 1.100, Python 3.14, optional
 Go 1.22, Node 22 for web tests):
 
-    AUTOMATA_SUBMODULE_TOKEN=<read-only-token> bash scripts/ci/checkout-submodules.sh
+    bash scripts/ci/checkout-submodules.sh
     bash scripts/bootstrap-dev.sh
 
 The umbrella owns docs, examples, release pins and integration tests. Component
@@ -71,7 +71,7 @@ link evidence, and never commit secrets, sessions, runtime state or binaries.
   behavior from proposed/owner-gated behavior; keep examples executable and
   links relative; run <code>python3 scripts/ci/check_docs_links.py</code> and
   the docs site checks in the umbrella docs/docs-site.md.
-- Ownership/review: CODEOWNERS routes every change to <code>@Automata-Harness/owners</code> and <code>@Automata-Harness/maintainers</code>; one approval is required.
+- Ownership/review: CODEOWNERS routes every change to <code>@replen-harness/owners</code> and <code>@replen-harness/maintainers</code>; one approval is required.
   Maintainer rotation, triage cadence and response targets are in
   [MAINTAINERS.md](MAINTAINERS.md) and the umbrella docs/community/triage.md.
 - Release process: merge `dev` into `main` through a release PR, tag

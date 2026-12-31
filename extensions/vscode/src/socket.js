@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const SOCKET_NAME = 'automata.sock';
+const SOCKET_NAME = 'replen.sock';
 const SOCKET_PATH_LIMIT = 107;
 
 /** Expand a leading ~/ using the supplied home directory. */
@@ -45,37 +45,35 @@ function parseStateDir(text) {
 
 function candidateLayers(workspaceRoot, home, env) {
   const layers = [];
-  const globalDir = env.AUTOMATA_HOME
-    ? path.resolve(env.AUTOMATA_HOME)
-    : path.join(home, '.automata');
+  const globalDir = env.REPLEN_HOME ? path.resolve(env.REPLEN_HOME) : path.join(home, '.replen');
   layers.push(path.join(globalDir, 'config.toml'));
   if (workspaceRoot) {
     const root = path.resolve(workspaceRoot);
     const ancestors = [];
     let current = path.dirname(root);
     while (true) {
-      ancestors.push(path.join(current, '.automata', 'config.toml'));
+      ancestors.push(path.join(current, '.replen', 'config.toml'));
       const parent = path.dirname(current);
       if (parent === current) break;
       current = parent;
     }
     ancestors.reverse();
     layers.push(...ancestors);
-    layers.push(path.join(root, '.automata', 'config.toml'));
+    layers.push(path.join(root, '.replen', 'config.toml'));
   }
   return layers;
 }
 
 /**
  * Resolve the daemon socket for a workspace.
- * Precedence: explicit override, AUTOMATA_SOCKET, workspace/ancestor/global
+ * Precedence: explicit override, REPLEN_SOCKET, workspace/ancestor/global
  * [workspace] state_dir layers, then the daemon default state directory.
  */
 function discoverSocketPath(options = {}) {
   const env = options.env || process.env;
   const home = options.homedir || env.HOME || os.homedir();
   const workspaceRoot = options.workspaceRoot || '';
-  const override = options.override || env.AUTOMATA_SOCKET || '';
+  const override = options.override || env.REPLEN_SOCKET || '';
   if (override) {
     return { socketPath: path.resolve(expandTilde(override, home)), source: 'override' };
   }
@@ -94,12 +92,12 @@ function discoverSocketPath(options = {}) {
       source = layerPath;
     }
   }
-  if (!stateDir && env.AUTOMATA_STATE_DIR) {
-    stateDir = env.AUTOMATA_STATE_DIR;
-    source = 'AUTOMATA_STATE_DIR';
+  if (!stateDir && env.REPLEN_STATE_DIR) {
+    stateDir = env.REPLEN_STATE_DIR;
+    source = 'REPLEN_STATE_DIR';
   }
   if (!stateDir) {
-    stateDir = path.join('~', '.local', 'state', 'automata');
+    stateDir = path.join('~', '.local', 'state', 'replen');
   }
   const expanded = expandTilde(stateDir, home);
   const base = path.isAbsolute(expanded)
@@ -116,7 +114,7 @@ function validateSocketPath(socketPath) {
         bytes +
         ' bytes, over the kernel ' +
         SOCKET_PATH_LIMIT +
-        '-byte limit: pass automata.socketPath or move workspace.state_dir',
+        '-byte limit: pass replen.socketPath or move workspace.state_dir',
     );
   }
   return socketPath;

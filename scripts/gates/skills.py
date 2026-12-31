@@ -329,7 +329,7 @@ def main() -> int:
     if workspace is None:
         print(
             f"skills: no workspace directory under {ROOT}; run this from the "
-            "repository root that holds .automata",
+            "repository root that holds .replen",
             file=sys.stderr,
         )
         return 2

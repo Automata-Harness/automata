@@ -67,18 +67,18 @@ class CannotRunError(Exception):
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             message = (
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
             raise CannotRunError(message)
     else:
         base = Path("/tmp/opencode")
-    root = base / "automata-preflight-test"
+    root = base / "replen-preflight-test"
     try:
         root.mkdir(parents=True, exist_ok=True)
     except OSError as error:
@@ -150,18 +150,18 @@ def format_failure_names_crate() -> None:
     root = make_root("preflight-format-")
     try:
         (root / "Cargo.toml").write_text("[workspace]\n", encoding="utf-8")
-        (root / "crates" / "automata-alpha" / "src").mkdir(parents=True)
-        (root / "crates" / "automata-alpha" / "src" / "lib.rs").write_text(
+        (root / "crates" / "replen-alpha" / "src").mkdir(parents=True)
+        (root / "crates" / "replen-alpha" / "src" / "lib.rs").write_text(
             "// changed\n", encoding="utf-8"
         )
         bin_dir = install_cargo_shim(
             root,
             fmt_status=1,
-            fmt_diagnostic="Diff in crates/automata-alpha/src/lib.rs at line 1:\n",
+            fmt_diagnostic="Diff in crates/replen-alpha/src/lib.rs at line 1:\n",
         )
         proc = run_preflight(root, bin_dir)
         assert proc.returncode == 1, proc.stdout + proc.stderr
-        assert "crates/automata-alpha/src/lib.rs" in proc.stdout, proc.stdout
+        assert "crates/replen-alpha/src/lib.rs" in proc.stdout, proc.stdout
         skeleton = root / "target" / "evidence" / "preflight-fix.md"
         assert skeleton.is_file(), f"no skeleton at {skeleton}"
         text = skeleton.read_text(encoding="utf-8")
@@ -178,7 +178,7 @@ def assert_scope_names_paths(root: Path, skeleton_text: str) -> None:
     """Assert every scope glob names a real path and carries no stray character.
 
     The first pattern captured the `)` from cargo's `Checking ... (/path)`
-    line and wrote `crates/automata-delegates)/**`: a glob that names nothing. A
+    line and wrote `crates/replen-delegates)/**`: a glob that names nothing. A
     test that only checks the keyword would pass over it, so the path itself is
     resolved.
     """
@@ -201,22 +201,22 @@ def clippy_failure_names_crate() -> None:
     root = make_root("preflight-clippy-")
     try:
         (root / "Cargo.toml").write_text("[workspace]\n", encoding="utf-8")
-        (root / "crates" / "automata-delegates" / "src").mkdir(parents=True)
-        (root / "crates" / "automata-delegates" / "src" / "lib.rs").write_text(
+        (root / "crates" / "replen-delegates" / "src").mkdir(parents=True)
+        (root / "crates" / "replen-delegates" / "src" / "lib.rs").write_text(
             "// untouched\n", encoding="utf-8"
         )
         bin_dir = install_cargo_shim(
             root,
             clippy_status=1,
             clippy_diagnostic=(
-                "    Checking automata-delegates v0.1.0 (/checkout/crates/automata-delegates)\n"
+                "    Checking replen-delegates v0.1.0 (/checkout/crates/replen-delegates)\n"
                 "error: unused variable: `planted`\n"
-                " --> crates/automata-delegates/src/lib.rs:4:5\n"
+                " --> crates/replen-delegates/src/lib.rs:4:5\n"
             ),
         )
         proc = run_preflight(root, bin_dir)
         assert proc.returncode == 1, proc.stdout + proc.stderr
-        assert "preflight: failing crates: crates/automata-delegates" in proc.stdout, (
+        assert "preflight: failing crates: crates/replen-delegates" in proc.stdout, (
             proc.stdout
         )
         skeleton = root / "target" / "evidence" / "preflight-fix.md"
@@ -235,20 +235,20 @@ def merge_preflights_already_landed() -> None:
         bin_dir = install_cargo_shim(
             fixture.root,
             clippy_status=1,
-            clippy_diagnostic=" --> crates/automata-alpha/src/lib.rs:1:1\n",
+            clippy_diagnostic=" --> crates/replen-alpha/src/lib.rs:1:1\n",
         )
         fixture.ok("start", "A")
         sha = fixture.commit_in(
             dispatch_test.worktree_rel("A"), "work.txt", "feat: work"
         )
-        # Land the lane on automata/dev without the board recording it. `merge` then
+        # Land the lane on replen/dev without the board recording it. `merge` then
         # takes its already-landed path, which must run the same preflight.
         fixture.git(
             "-C",
             dispatch_test.worktree_rel("coord"),
             "merge",
             "--ff-only",
-            "automata/dev-A",
+            "replen/dev-A",
         )
         fixture.ok("report", "A", "--commit", sha)
         fixture.ok("review", "A", "--verdict", "pass", "--reviewer", "ses_test")
@@ -308,7 +308,7 @@ def merge_refuses_before_gate() -> None:
         bin_dir = install_cargo_shim(
             fixture.root,
             clippy_status=1,
-            clippy_diagnostic=" --> crates/automata-alpha/src/lib.rs:1:1\n",
+            clippy_diagnostic=" --> crates/replen-alpha/src/lib.rs:1:1\n",
         )
         fixture.ok("start", "A")
         sha = fixture.commit_in(

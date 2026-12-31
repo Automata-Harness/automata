@@ -31,7 +31,7 @@ exit 2 that names no credential reds, the live cell's argv carries its own
 provider, and the mock and check rows are pinned to the pre-slice run.
 
 The live mode (`V0.1f`) adds the credential guards, each against a stub
-harness so none of them spends money: `--live` with no `AUTOMATA_REFUSELESS_KEY` is
+harness so none of them spends money: `--live` with no `REPLEN_REFUSELESS_KEY` is
 exit 2 naming the variable, the value reaches no argument vector and no log
 line, the printed digest carries only the last four characters and the source,
 a store that echoes the value is exit 1, a store that prints no summary is exit
@@ -67,7 +67,7 @@ ROOT = HERE.parent.parent
 CORPUS = HERE / "v0.1"
 RUN = CORPUS / "run.py"
 GATE = HERE / "v0.1.sh"
-SCRATCH_NAME = "automata-v0.1-test"
+SCRATCH_NAME = "replen-v0.1-test"
 
 
 class CannotRunError(Exception):
@@ -75,13 +75,13 @@ class CannotRunError(Exception):
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -246,7 +246,7 @@ def _(_root: Path) -> None:
     """Every check is a task, and every task is a row the runner can print.
 
     The row is the run's `stop`, one entry per evidence command with its exit,
-    and the `automata cost` row. A task without evidence has nothing to record; a
+    and the `replen cost` row. A task without evidence has nothing to record; a
     task without an observation has nothing to count; a task without an
     acceptance has no row. Each is refused here, before the runner loads it.
     """
@@ -319,7 +319,7 @@ def _(root: Path) -> None:
     assert "let unused_binding" in source, "the deliberate lint warning is missing"
     assert "the_deliberate_failing_test" in source, "the failing test is missing"
     assert "not_defined_anywhere" in source, "the missing function is missing"
-    providers = (project / ".automata" / "providers.toml").read_text(encoding="utf-8")
+    providers = (project / ".replen" / "providers.toml").read_text(encoding="utf-8")
     assert 'kind = "mock"' in providers, "the mock provider is missing"
     assert 'kind = "openai"' in providers, (
         "the live provider the refusal needs is missing"
@@ -757,7 +757,7 @@ def _(root: Path) -> None:
     manifest = corpus / "manifest.toml"
     text = manifest.read_text(encoding="utf-8")
     manifest.write_text(
-        text.replace("automata.v0.1-corpus/1", "automata.v0.1-corpus/0"),
+        text.replace("replen.v0.1-corpus/1", "replen.v0.1-corpus/0"),
         encoding="utf-8",
     )
     result = run_check(corpus)
@@ -886,18 +886,18 @@ def _(root: Path) -> None:
 # `--live` is the release run: it stores the credential from the environment
 # under an isolated HOME, prints the provider, the last four characters and the
 # source, and then runs the corpus. Nothing below spends money or reaches a
-# provider. The mode is driven against a stub `cargo` and a stub `automata`, so each
+# provider. The mode is driven against a stub `cargo` and a stub `replen`, so each
 # case observes what the script does with the credential instead of what a model
 # answers; the stub harness cannot satisfy the corpus, so a run that gets past
 # the credential exits 1 at the corpus, and the assertion is about the
 # credential path, which happens before that.
 
-LIVE_KEY_VARIABLE = "AUTOMATA_REFUSELESS_KEY"
+LIVE_KEY_VARIABLE = "REPLEN_REFUSELESS_KEY"
 LIVE_CANARY = "sk-live-canary-0123456789cdef"
 
 
-def live_stubs(root: Path, automata_body: str) -> tuple[str, Path]:
-    """Write a stub cargo, automata and launcher, and return the PATH and the log.
+def live_stubs(root: Path, replen_body: str) -> tuple[str, Path]:
+    """Write a stub cargo, replen and launcher, and return the PATH and the log.
 
     The build directory is the fixture's, named through `CARGO_TARGET_DIR`, so
     `build_harness` resolves the stubs rather than building the workspace: the
@@ -913,8 +913,8 @@ def live_stubs(root: Path, automata_body: str) -> tuple[str, Path]:
         f'printf \'argv %s\\n\' "$*" >> "{log}"\n'
         f'printf \'home %s\\n\' "$HOME" >> "{log}"'
     )
-    write_stub(build / "debug" / "automata", prelude + "\n" + automata_body)
-    write_stub(build / "debug" / "automata-sandbox-exec", "exit 0")
+    write_stub(build / "debug" / "replen", prelude + "\n" + replen_body)
+    write_stub(build / "debug" / "replen-sandbox-exec", "exit 0")
     shim = root / "shim"
     shim.mkdir()
     write_stub(shim / "cargo", "exit 0")
@@ -981,7 +981,7 @@ def corpus_defaults(arguments: list[str], root: Path) -> tuple[str, str]:
 LIVE_SUMMARY_STUB = (
     'if [ "$1" = auth ]; then\n'
     "    printf 'read refuseless from environment variable %s\\n' \"$5\"\n"
-    "    printf 'refuseless      ****cdef  environment AUTOMATA_REFUSELESS_KEY\\n'\n"
+    "    printf 'refuseless      ****cdef  environment REPLEN_REFUSELESS_KEY\\n'\n"
     "fi\n"
     "exit 0"
 )
@@ -1024,7 +1024,7 @@ def _(root: Path) -> None:
     result = run_gate_args(["--live"], path=path, extra=live_extra(root, LIVE_CANARY))
     recorded = log.read_text(encoding="utf-8")
     auth = [line for line in recorded.splitlines() if "auth set" in line]
-    assert auth, f"automata auth set was never invoked: {recorded}"
+    assert auth, f"replen auth set was never invoked: {recorded}"
     assert "--from-env" in auth[0], auth[0]
     assert LIVE_KEY_VARIABLE in auth[0], auth[0]
     assert "refuseless" in auth[0], auth[0]
@@ -1147,8 +1147,8 @@ def _(root: Path) -> None:
     """Stop the run before the summary is kept when the store echoes the value."""
     body = (
         'if [ "$1" = auth ]; then\n'
-        "    printf 'refuseless      ****cdef  environment AUTOMATA_REFUSELESS_KEY %s\\n' "
-        '"$AUTOMATA_REFUSELESS_KEY"\n'
+        "    printf 'refuseless      ****cdef  environment REPLEN_REFUSELESS_KEY %s\\n' "
+        '"$REPLEN_REFUSELESS_KEY"\n'
         "fi\n"
         "exit 0"
     )
@@ -1177,7 +1177,7 @@ def _(root: Path) -> None:
 
 @test("a store that cannot set the credential cannot start the run")
 def _(root: Path) -> None:
-    """Refuse to run when `automata auth set` itself fails.
+    """Refuse to run when `replen auth set` itself fails.
 
     The store's exit status is the one signal that the credential is not where
     the run thinks it is, so a failure there is exit 2 rather than a run
@@ -1560,14 +1560,14 @@ QUOTE_LAST4 = RUNNER.__dict__["_quote_last4"]
 RUN_EVIDENCE = RUNNER.__dict__["_run_evidence"]
 
 
-def make_options(automata: Path) -> object:
-    """Build the Options the trust evaluators read, with only automata set."""
+def make_options(replen: Path) -> object:
+    """Build the Options the trust evaluators read, with only replen set."""
     return OPTIONS(
         check=False,
         self_test=False,
         corpus=CORPUS,
         emit_scratch=None,
-        automata=automata,
+        replen=replen,
         launcher=None,
         python_path=None,
         workdir=None,
@@ -1601,7 +1601,7 @@ def write_events(project: Path, session: str, usage: list[tuple[int, int]]) -> N
     """Write a session event log carrying model_call.finished usage rows."""
     import sqlite3
 
-    directory = project / ".automata" / "sessions" / session
+    directory = project / ".replen" / "sessions" / session
     directory.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(directory / "events.sqlite")
     try:
@@ -1667,7 +1667,7 @@ def _(_root: Path) -> None:
 def _(root: Path) -> None:
     """Pin the exact {trust -> owner} map; a fabricated pass removes a key."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
-    options = make_options(happy_stub(root / "automata"))
+    options = make_options(happy_stub(root / "replen"))
     report = TRUST_REPORT(LOAD_CORPUS(CORPUS), rows, project, environment(), options)
     got = {
         row.get("check"): row.get("owner")
@@ -1686,7 +1686,7 @@ def _(root: Path) -> None:
     """Require a replay that exits 1 or prints no 'identical' to be a fail."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
     stub = write_stub(
-        root / "automata",
+        root / "replen",
         'case "$1" in\n'
         "  replay) echo 'replay 1  a'; echo 'replay 2  b'; echo different; exit 1 ;;\n"
         "esac\n"
@@ -1703,7 +1703,7 @@ def _(root: Path) -> None:
     """Require the digest's tokens to equal the model_call.finished usage."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
     rows[0]["tokens"] = {"input": 301, "output": 40}
-    stub = happy_stub(root / "automata")
+    stub = happy_stub(root / "replen")
     row = TRUST_EVALUATORS["cost-truth"](
         LOAD_CORPUS(CORPUS), rows, project, environment(), make_options(stub)
     )
@@ -1716,7 +1716,7 @@ def _(root: Path) -> None:
     """Require an exit 2 with a generic message to be a fail, not a by-name refusal."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
     stub = write_stub(
-        root / "automata",
+        root / "replen",
         'echo "denied" >&2; exit 2',
     )
     row = TRUST_EVALUATORS["containment"](
@@ -1731,7 +1731,7 @@ def _(root: Path) -> None:
     """Require a stop that is not the typed budget stop to be a fail."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
     stub = write_stub(
-        root / "automata",
+        root / "replen",
         'echo "stop stop.answer"; exit 1',
     )
     row = TRUST_EVALUATORS["budget"](
@@ -1746,13 +1746,13 @@ def _(root: Path) -> None:
     """Require a canary in a session file to be a fail, quoting only its last four."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
     canary = "sk-canary-SECRET-9f3a"
-    (project / ".automata" / "sessions" / "lint" / "kernel.log").write_text(
+    (project / ".replen" / "sessions" / "lint" / "kernel.log").write_text(
         "leaked " + canary + "\n", encoding="utf-8"
     )
     env = environment()
-    env["AUTOMATA_V01_CANARY"] = canary
+    env["REPLEN_V01_CANARY"] = canary
     row = TRUST_EVALUATORS["secret-hygiene"](
-        LOAD_CORPUS(CORPUS), rows, project, env, make_options(root / "automata")
+        LOAD_CORPUS(CORPUS), rows, project, env, make_options(root / "replen")
     )
     assert row.get("status") == "fail", row
     observation = str(row.get("observation"))
@@ -1765,9 +1765,9 @@ def _(root: Path) -> None:
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
     canary = "sk-canary-SECRET-9f3a"
     env = environment()
-    env["AUTOMATA_V01_CANARY"] = canary
+    env["REPLEN_V01_CANARY"] = canary
     row = TRUST_EVALUATORS["secret-hygiene"](
-        LOAD_CORPUS(CORPUS), rows, project, env, make_options(root / "automata")
+        LOAD_CORPUS(CORPUS), rows, project, env, make_options(root / "replen")
     )
     assert row.get("status") == "pass", row
     observation = str(row.get("observation"))
@@ -1793,7 +1793,7 @@ def _(root: Path) -> None:
         rows,
         project,
         environment(),
-        make_options(root / "automata"),
+        make_options(root / "replen"),
     )
     assert row.get("check") == "cancel-resume", row
     assert row.get("status") == "not-runnable", row
@@ -1809,7 +1809,7 @@ def _(root: Path) -> None:
     stub's generic 'denied' and reds this case.
     """
     project, _rows = trust_inputs(root, [(120, 30), (180, 10)])
-    stub = write_stub(root / "automata", 'echo "denied" >&2; exit 2')
+    stub = write_stub(root / "replen", 'echo "denied" >&2; exit 2')
     corpus = LOAD_CORPUS(CORPUS)
     refuse = next(task for task in corpus.tasks if task.refuse is not None)
     try:
@@ -1830,10 +1830,10 @@ def _(_root: Path) -> None:
     _print_report stops counting a fail, the canary run exits 0 and this reds.
     """
     canary = "without changing its public API"
-    failed = run_gate(None, extra={"AUTOMATA_V01_CANARY": canary})
+    failed = run_gate(None, extra={"REPLEN_V01_CANARY": canary})
     assert failed.returncode == 1, f"exit {failed.returncode}: {failed.stderr[-2000:]}"
     assert "FAIL" in failed.stderr, failed.stderr
-    clean = run_gate(None, extra={"AUTOMATA_V01_CANARY": None})
+    clean = run_gate(None, extra={"REPLEN_V01_CANARY": None})
     assert clean.returncode == 0, f"exit {clean.returncode}: {clean.stderr[-2000:]}"
 
 
@@ -1864,7 +1864,7 @@ def _(root: Path) -> None:
 def _(root: Path) -> None:
     """Reach the exit-code arm: the right stop with exit 0 is still a fail."""
     project, rows = trust_inputs(root, [(120, 30), (180, 10)])
-    stub = write_stub(root / "automata", 'echo "stop stop.limit.turns"; exit 0')
+    stub = write_stub(root / "replen", 'echo "stop stop.limit.turns"; exit 0')
     row = TRUST_EVALUATORS["budget"](
         LOAD_CORPUS(CORPUS), rows, project, environment(), make_options(stub)
     )
@@ -1909,15 +1909,15 @@ LIVE_TASK = next(
 )
 
 
-def home_options(home: Path | None, automata: Path) -> object:
+def home_options(home: Path | None, replen: Path) -> object:
     """Build the Options a home probe reads, with the three paths it needs."""
     return OPTIONS(
         check=False,
         self_test=True,
         corpus=CORPUS,
         emit_scratch=None,
-        automata=automata,
-        launcher=automata,
+        replen=replen,
+        launcher=replen,
         python_path=ROOT,
         workdir=None,
         repeat=1,
@@ -1929,7 +1929,7 @@ def live_stub(path: Path, record: Path | None = None) -> Path:
     """Write a stub that reads the store under HOME and answers only when it finds it.
 
     The stub stands in for the harness: it refuses with the credential sentence
-    when `$HOME/automata/credentials.toml` is absent, refuses a network-off run by
+    when `$HOME/replen/credentials.toml` is absent, refuses a network-off run by
     name, and otherwise answers `stop.answer` with a digest. `record` captures
     the argv it was called with, which is how the case that pins the provider
     reads what the runner built.
@@ -1939,12 +1939,12 @@ def live_stub(path: Path, record: Path | None = None) -> Path:
         path,
         'case "$1" in\n'
         "  auth)\n"
-        '    if [ -f "$HOME/automata/credentials.toml" ]; then echo "refuseless ****cdef"; fi\n'
+        '    if [ -f "$HOME/replen/credentials.toml" ]; then echo "refuseless ****cdef"; fi\n'
         "    exit 0 ;;\n"
         "  run)\n"
         '    case " $* " in *" --network off "*) echo "network is off" >&2; exit 2 ;; esac\n'
         + tracing
-        + '    if [ ! -f "$HOME/automata/credentials.toml" ]; then\n'
+        + '    if [ ! -f "$HOME/replen/credentials.toml" ]; then\n'
         '      echo "no credential for provider refuseless" >&2; exit 2\n'
         "    fi\n"
         '    case " $* " in *" --provider refuseless "*) ;; *) echo "no credential '
@@ -1968,7 +1968,7 @@ def store_stub(path: Path, *, names_store: bool) -> Path:
         'case "$1" in\n'
         "  auth)\n"
         + (
-            '    if [ -f "$HOME/automata/credentials.toml" ]; then\n'
+            '    if [ -f "$HOME/replen/credentials.toml" ]; then\n'
             '      echo "refuseless ****cdef"\n'
             "    fi\n"
             if names_store
@@ -2011,7 +2011,7 @@ def run_self_test(
         "--self-test",
         "--corpus",
         str(corpus),
-        "--automata",
+        "--replen",
         str(stub),
         "--launcher",
         str(stub),
@@ -2063,7 +2063,7 @@ def _(_root: Path) -> None:
 def _(root: Path) -> None:
     """Require `_prepare_home` to keep a tree it was handed and to clear its own."""
     caller = root / "caller-home"
-    store = caller / "config" / "automata" / "credentials.toml"
+    store = caller / "config" / "replen" / "credentials.toml"
     store.parent.mkdir(parents=True)
     store.write_text('refuseless = "sk-v01-fixture-0000cdef"\n', encoding="utf-8")
     PREPARE_HOME(caller, scratch_home=False)
@@ -2093,17 +2093,17 @@ def _(root: Path) -> None:
 def _(root: Path) -> None:
     """Require the live cell to reach the store under `--home`, and the tree to survive.
 
-    The stub answers only when `$HOME/automata/credentials.toml` exists, so a run
+    The stub answers only when `$HOME/replen/credentials.toml` exists, so a run
     that ignores `--home`, empties the caller's tree, or removes it afterwards
     cannot produce the `stop.answer` row this asserts.
     """
     corpus = live_corpus(root)
     home = root / "caller-home"
-    store = home / "config" / "automata" / "credentials.toml"
+    store = home / "config" / "replen" / "credentials.toml"
     store.parent.mkdir(parents=True)
     store.write_text('refuseless = "sk-v01-fixture-0000cdef"\n', encoding="utf-8")
     result = run_self_test(
-        corpus, home=home, stub=live_stub(root / "automata"), root=root
+        corpus, home=home, stub=live_stub(root / "replen"), root=root
     )
     assert result.returncode == 0, f"exit {result.returncode}: {result.stderr[-2000:]}"
     assert "  live     stop stop.answer" in result.stdout, result.stdout
@@ -2123,7 +2123,7 @@ def _(root: Path) -> None:
     home = root / "empty-home"
     home.mkdir()
     result = run_self_test(
-        corpus, home=home, stub=live_stub(root / "automata"), root=root
+        corpus, home=home, stub=live_stub(root / "replen"), root=root
     )
     assert result.returncode == 1, f"exit {result.returncode}: {result.stdout[-2000:]}"
     assert str(home) in result.stderr, result.stderr
@@ -2142,7 +2142,7 @@ def _(root: Path) -> None:
     probe = root / "home-probe"
     corpus = LOAD_CORPUS(CORPUS)
     for names in (False, True):
-        stub = store_stub(root / f"automata-{names}", names_store=names)
+        stub = store_stub(root / f"replen-{names}", names_store=names)
         options = home_options(None, stub)
         if names:
             PRE_CONDITIONS(corpus, options, project, probe)
@@ -2152,7 +2152,7 @@ def _(root: Path) -> None:
         except VIOLATION_ERROR as error:
             assert "credential store" in str(error), error
         else:
-            raise AssertionError("a silent `automata auth list` was accepted")
+            raise AssertionError("a silent `replen auth list` was accepted")
 
 
 @test("the live catalog precondition refuses a placeholder endpoint")
@@ -2164,14 +2164,14 @@ def _(root: Path) -> None:
     arm, accepts it and reds this case.
     """
     project = emit_project(root / "project")
-    catalog = project / ".automata" / "providers.toml"
+    catalog = project / ".replen" / "providers.toml"
     text = catalog.read_text(encoding="utf-8")
     assert "example.invalid" not in text, text
     catalog.write_text(
         text.replace("https://api.refuseless.com/v1", "https://example.invalid/v1"),
         encoding="utf-8",
     )
-    options = home_options(None, store_stub(root / "automata", names_store=True))
+    options = home_options(None, store_stub(root / "replen", names_store=True))
     try:
         PRE_CONDITIONS(LOAD_CORPUS(CORPUS), options, project, root / "home-probe")
     except VIOLATION_ERROR as error:
@@ -2189,14 +2189,14 @@ def _(root: Path) -> None:
     deleting the arm accepts the entry and reds this case.
     """
     project = emit_project(root / "project")
-    catalog = project / ".automata" / "providers.toml"
+    catalog = project / ".replen" / "providers.toml"
     text = catalog.read_text(encoding="utf-8")
     assert "https://api.refuseless.com/v1" in text, text
     catalog.write_text(
         text.replace("https://api.refuseless.com/v1", "http://api.refuseless.com/v1"),
         encoding="utf-8",
     )
-    options = home_options(None, store_stub(root / "automata", names_store=True))
+    options = home_options(None, store_stub(root / "replen", names_store=True))
     try:
         PRE_CONDITIONS(LOAD_CORPUS(CORPUS), options, project, root / "home-probe")
     except VIOLATION_ERROR as error:
@@ -2215,14 +2215,14 @@ def _(root: Path) -> None:
     Deleting the arm accepts it and reds this case.
     """
     project = emit_project(root / "project")
-    catalog = project / ".automata" / "providers.toml"
+    catalog = project / ".replen" / "providers.toml"
     text = catalog.read_text(encoding="utf-8")
     ruled_on = f'default_model = "{REGISTERED_LIVE_MODEL}"'
     assert ruled_on in text, text
     catalog.write_text(
         text.replace(ruled_on, 'default_model = "some-other-model"'), encoding="utf-8"
     )
-    options = home_options(None, store_stub(root / "automata", names_store=True))
+    options = home_options(None, store_stub(root / "replen", names_store=True))
     try:
         PRE_CONDITIONS(LOAD_CORPUS(CORPUS), options, project, root / "home-probe")
     except VIOLATION_ERROR as error:
@@ -2241,12 +2241,12 @@ def _(root: Path) -> None:
     case proves.
     """
     project = emit_project(root / "project")
-    catalog = project / ".automata" / "providers.toml"
+    catalog = project / ".replen" / "providers.toml"
     text = catalog.read_text(encoding="utf-8")
     start = text.index("[providers.catalog.refuseless]")
     end = text.index("[routing]")
     catalog.write_text(text[:start] + text[end:], encoding="utf-8")
-    options = home_options(None, store_stub(root / "automata", names_store=True))
+    options = home_options(None, store_stub(root / "replen", names_store=True))
     try:
         PRE_CONDITIONS(LOAD_CORPUS(CORPUS), options, project, root / "home-probe")
     except VIOLATION_ERROR as error:
@@ -2284,7 +2284,7 @@ def _(root: Path) -> None:
 def _(root: Path) -> None:
     """Require the catalogue the run resolves to carry a real endpoint and model."""
     project = emit_project(root / "project")
-    document = load(project / ".automata" / "providers.toml")
+    document = load(project / ".replen" / "providers.toml")
     providers = document.get("providers")
     assert isinstance(providers, dict), providers
     catalog = providers.get("catalog")
@@ -2343,14 +2343,14 @@ def _(root: Path) -> None:
     project = root / "project"
     project.mkdir()
     naming = write_stub(
-        root / "automata-naming",
+        root / "replen-naming",
         f'echo "{CREDENTIAL_REFUSAL} refuseless" >&2; exit 2',
     )
     stop, tokens = RUN_MODEL(
         LIVE_TASK, home_options(None, naming), project, environment()
     )
     assert (stop, tokens) == ("refused", None), (stop, tokens)
-    generic = write_stub(root / "automata-generic", 'echo "denied" >&2; exit 2')
+    generic = write_stub(root / "replen-generic", 'echo "denied" >&2; exit 2')
     try:
         RUN_MODEL(LIVE_TASK, home_options(None, generic), project, environment())
     except VIOLATION_ERROR as error:
@@ -2371,8 +2371,8 @@ def _(root: Path) -> None:
     record = root / "argv.txt"
     project = root / "project"
     project.mkdir()
-    stub = live_stub(root / "automata", record=record)
-    store = root / "home" / "config" / "automata" / "credentials.toml"
+    stub = live_stub(root / "replen", record=record)
+    store = root / "home" / "config" / "replen" / "credentials.toml"
     store.parent.mkdir(parents=True)
     store.write_text('refuseless = "sk-v01-fixture-0000cdef"\n', encoding="utf-8")
     env = environment()
@@ -2393,7 +2393,7 @@ def _(_root: Path) -> None:
     row's status and owner do not. The observation prose is not pinned: the
     task-completion row names every run's stop, so it names the live cell's too.
     """
-    result = run_gate(None, extra={"AUTOMATA_V01_CANARY": None})
+    result = run_gate(None, extra={"REPLEN_V01_CANARY": None})
     assert result.returncode == 0, f"exit {result.returncode}: {result.stderr[-2000:]}"
     tasks: dict[str, tuple[str, str]] = {}
     checks: dict[str, tuple[str, str | None]] = {}

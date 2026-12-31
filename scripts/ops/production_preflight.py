@@ -87,8 +87,8 @@ def evaluate(
     check(
         checks,
         "secrets.submodule_token_absent",
-        "AUTOMATA_SUBMODULE_TOKEN" not in names,
-        "retired AUTOMATA_SUBMODULE_TOKEN is absent",
+        "REPLEN_SUBMODULE_TOKEN" not in names,
+        "retired REPLEN_SUBMODULE_TOKEN is absent",
     )
     security = repo.get("security_and_analysis")
     check(
@@ -108,12 +108,12 @@ def evaluate(
         "release environment exists",
     )
     manual = [
-        "Confirm AUTOMATA_SUBMODULE_TOKEN is removed and automation uses a least-privilege GitHub App.",
+        "Confirm REPLEN_SUBMODULE_TOKEN is removed and automation uses a least-privilege GitHub App.",
         "Confirm the ADR-0001 public visibility decision is recorded in /tmp/opencode/evidence/EX-01/owner-decision.md.",
         "Confirm the scoped CARGO_REGISTRY_TOKEN is stored in the release environment and revoked after trusted publishing is configured.",
     ]
     return {
-        "schema": "automata.production-preflight.v2",
+        "schema": "replen.production-preflight.v2",
         "scope": "read-only preflight; never mutates GitHub and never reads secret values",
         "checks": checks,
         "manual_owner_confirmations": manual,
@@ -147,25 +147,23 @@ def live(org: str) -> dict[str, object]:
     status, workflow, error = gh_api(f"orgs/{org}/actions/permissions/workflow")
     if status != 200 or not isinstance(workflow, dict):
         raise RuntimeError(error or "workflow permissions request failed")
-    ruleset_status, ruleset_data, ruleset_error = gh_api(
-        f"repos/{org}/automata/rulesets"
-    )
+    ruleset_status, ruleset_data, ruleset_error = gh_api(f"repos/{org}/replen/rulesets")
     if ruleset_status == 200 and isinstance(ruleset_data, list):
         rulesets = (200, f"{len(ruleset_data)} ruleset(s)")
     else:
         rulesets = (ruleset_status, str(ruleset_error or ruleset_data or ""))
-    status, repo, error = gh_api(f"repos/{org}/automata")
+    status, repo, error = gh_api(f"repos/{org}/replen")
     if status != 200 or not isinstance(repo, dict):
         raise RuntimeError(error or "repository request failed")
     status, workflow_data, error = gh_api(
-        f"repos/{org}/automata/actions/workflows?per_page=100"
+        f"repos/{org}/replen/actions/workflows?per_page=100"
     )
     if status != 200 or not isinstance(workflow_data, dict):
         raise RuntimeError(error or "workflows request failed")
-    status, secret_data, error = gh_api(f"repos/{org}/automata/actions/secrets")
+    status, secret_data, error = gh_api(f"repos/{org}/replen/actions/secrets")
     if status != 200 or not isinstance(secret_data, dict):
         raise RuntimeError(error or "secrets metadata request failed")
-    status, environment_data, error = gh_api(f"repos/{org}/automata/environments")
+    status, environment_data, error = gh_api(f"repos/{org}/replen/environments")
     if status != 200 or not isinstance(environment_data, dict):
         raise RuntimeError(error or "environments request failed")
     return evaluate(
@@ -183,7 +181,7 @@ def live(org: str) -> dict[str, object]:
 def main() -> int:
     """Run fixture evaluation or the read-only live preflight."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--org", default="Automata-Harness")
+    parser.add_argument("--org", default="replen-harness")
     parser.add_argument("--fixture", type=pathlib.Path)
     args = parser.parse_args()
     if args.fixture:

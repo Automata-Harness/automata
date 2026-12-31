@@ -9,7 +9,7 @@ Two more cases hold the edges: a clean tree is 0, and a tree with no corpus is
 2 rather than a clean 0, because a checker that read the wrong place must not
 report a clean tree.
 
-The fixture root is `AUTOMATA_TEST_TMPDIR` when set and `/tmp/opencode` otherwise,
+The fixture root is `REPLEN_TEST_TMPDIR` when set and `/tmp/opencode` otherwise,
 outside every repository, the same rule `skills_test.py` follows.
 
 Cases:
@@ -54,7 +54,7 @@ import prompts as gate
 
 REPO = Path(__file__).resolve().parents[2]
 
-CLEAN_PROMPT = """<!-- automata-prompt role=plan version=1 -->
+CLEAN_PROMPT = """<!-- replen-prompt role=plan version=1 -->
 
 # Plan
 
@@ -137,7 +137,7 @@ def run(root: Path) -> tuple[int, str]:
 
 
 def scratch_root() -> Path:
-    base = Path(os.environ.get("AUTOMATA_TEST_TMPDIR") or "/tmp/opencode")
+    base = Path(os.environ.get("REPLEN_TEST_TMPDIR") or "/tmp/opencode")
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -146,7 +146,7 @@ def over_budget_prompt() -> str:
     body = "\n".join(
         "A line of prose that costs tokens on every turn." for _ in range(300)
     )
-    return f"<!-- automata-prompt role=plan version=1 -->\n\n# Plan\n\n{body}\n"
+    return f"<!-- replen-prompt role=plan version=1 -->\n\n# Plan\n\n{body}\n"
 
 
 CASES: list[tuple[str, dict[str, str], int, str | None]] = [
@@ -154,8 +154,8 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "clean",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "python/automata_runtime/ai/x.py": CLEAN_MODULE,
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
+            "python/replen_runtime/ai/x.py": CLEAN_MODULE,
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
         },
         0,
         None,
@@ -164,8 +164,8 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "short description",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "python/automata_runtime/ai/x.py": SHORT_MODULE,
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
+            "python/replen_runtime/ai/x.py": SHORT_MODULE,
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
         },
         1,
         "description-too-short",
@@ -174,8 +174,8 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "no when-not-to",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "python/automata_runtime/ai/x.py": NO_WHEN_MODULE,
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
+            "python/replen_runtime/ai/x.py": NO_WHEN_MODULE,
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
         },
         1,
         "description-no-when-not-to",
@@ -184,8 +184,8 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "enum as string",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "python/automata_runtime/ai/x.py": ENUM_MODULE,
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
+            "python/replen_runtime/ai/x.py": ENUM_MODULE,
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
         },
         1,
         "parameter-enum-as-string",
@@ -194,8 +194,8 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "bare name",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "python/automata_runtime/ai/x.py": BARE_MODULE,
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
+            "python/replen_runtime/ai/x.py": BARE_MODULE,
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
         },
         1,
         "parameter-bare-name",
@@ -207,7 +207,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "banned phrase",
         {
             "prompts/plan.md": CLEAN_PROMPT + "\nBe thorough.\n",
-            "crates/automata-roles/src/prompt.rs": pin_of(
+            "crates/replen-roles/src/prompt.rs": pin_of(
                 CLEAN_PROMPT + "\nBe thorough.\n"
             ),
         },
@@ -218,7 +218,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "over budget",
         {
             "prompts/plan.md": over_budget_prompt(),
-            "crates/automata-roles/src/prompt.rs": pin_of(over_budget_prompt()),
+            "crates/replen-roles/src/prompt.rs": pin_of(over_budget_prompt()),
         },
         1,
         "prompt-over-budget",
@@ -227,9 +227,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "stale fingerprint",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "crates/automata-roles/src/prompt.rs": pin(
-                [("Plan", 1, "0000000000000000")]
-            ),
+            "crates/replen-roles/src/prompt.rs": pin([("Plan", 1, "0000000000000000")]),
         },
         1,
         "prompt-stale-pin",
@@ -241,7 +239,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "stale version",
         {
             "prompts/plan.md": CLEAN_PROMPT,
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT, version=2),
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT, version=2),
         },
         1,
         "the file declares version 1, the pin is 2",
@@ -255,7 +253,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         {
             "prompts/plan.md": CLEAN_PROMPT,
             "prompts/reviewer.md": CLEAN_PROMPT.replace("role=plan", "role=reviewer"),
-            "crates/automata-roles/src/prompt.rs": pin(
+            "crates/replen-roles/src/prompt.rs": pin(
                 [
                     ("Plan", 1, gate.fnv1a64(CLEAN_PROMPT.encode())),
                     ("Mentor", 1, "0000000000000000"),
@@ -271,7 +269,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         "unbudgeted prompt",
         {
             "prompts/x.md": CLEAN_PROMPT.replace("role=plan", "role=x"),
-            "crates/automata-roles/src/prompt.rs": pin_of(
+            "crates/replen-roles/src/prompt.rs": pin_of(
                 CLEAN_PROMPT.replace("role=plan", "role=x"), role="X"
             ),
         },
@@ -286,7 +284,7 @@ CASES: list[tuple[str, dict[str, str], int, str | None]] = [
         {
             "prompts/plan.md": CLEAN_PROMPT,
             "prompts/reviewer.md": CLEAN_PROMPT.replace("role=plan", "role=reviewer"),
-            "crates/automata-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
+            "crates/replen-roles/src/prompt.rs": pin_of(CLEAN_PROMPT),
         },
         2,
         "the pin is gone",

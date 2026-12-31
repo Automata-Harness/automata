@@ -12,8 +12,8 @@ it does not claim a production-hardened chart release or public availability.
   and mode 0600/0700 permissions; remote access defaults to an SSH tunnel.
 - Explicit TLS remote listener/token pairing is configured and audited per
   [../security.md](../security.md) and [../configuration.md](../configuration.md).
-- State lives under the workspace `.automata/` and optional global layer
-  `~/.automata` (override only with absolute `AUTOMATA_HOME`); keep it on
+- State lives under the workspace `.replen/` and optional global layer
+  `~/.replen` (override only with absolute `REPLEN_HOME`); keep it on
   durable, access-controlled storage and exclude it from source control.
 - The web UI/API is loopback-only by default. Put an authenticating reverse
   proxy in front if remote HTTP access is required; keep same-origin and
@@ -25,46 +25,46 @@ it does not claim a production-hardened chart release or public availability.
 Use a signed private release verified per [../../packaging/README.md](../../packaging/README.md)
 or install into a dedicated prefix with `install.sh`; pin Python 3.14+, Rust
 1.100.0 for source builds, Go 1.22 when building bundled plugins, and Node 22
-only for web asset builds. Set `AUTOMATA_PYTHON_PATH` to the prefix runtime
+only for web asset builds. Set `REPLEN_PYTHON_PATH` to the prefix runtime
 and put `<prefix>/bin` first on `PATH`. Run the service as an unprivileged
 account with a dedicated workspace group; never run it as root.
 
 ## systemd (single host)
 
-Example unit for a service account `automata` and workspace `/srv/automata/work`:
+Example unit for a service account `replen` and workspace `/srv/replen/work`:
 
     [Unit]
-    Description=Automata workspace daemon
+    Description=Replen workspace daemon
     After=network-online.target
     Wants=network-online.target
 
     [Service]
     Type=simple
-    User=automata
-    Group=automata
-    WorkingDirectory=/srv/automata/work
-    Environment=AUTOMATA_HOME=/srv/automata/home
-    Environment=AUTOMATA_PYTHON_PATH=/opt/automata/lib/automata/python
-    Environment=PATH=/opt/automata/bin:/usr/local/bin:/usr/bin
-    ExecStart=/opt/automata/bin/automata supervise --root /srv/automata/work --web-port 8787
+    User=replen
+    Group=replen
+    WorkingDirectory=/srv/replen/work
+    Environment=REPLEN_HOME=/srv/replen/home
+    Environment=REPLEN_PYTHON_PATH=/opt/replen/lib/replen/python
+    Environment=PATH=/opt/replen/bin:/usr/local/bin:/usr/bin
+    ExecStart=/opt/replen/bin/replen supervise --root /srv/replen/work --web-port 8787
     Restart=on-failure
     RestartSec=5s
     NoNewPrivileges=true
     PrivateTmp=true
     ProtectSystem=strict
     ProtectHome=true
-    ReadWritePaths=/srv/automata/work /srv/automata/home
+    ReadWritePaths=/srv/replen/work /srv/replen/home
     UMask=0077
 
     [Install]
     WantedBy=multi-user.target
 
-Create `/srv/automata/work/.automata` and `/srv/automata/home` owned by the
-service account. `automata supervise` applies bounded restart backoff and
+Create `/srv/replen/work/.replen` and `/srv/replen/home` owned by the
+service account. `replen supervise` applies bounded restart backoff and
 writes health JSON (see [../compatibility.md](../compatibility.md)); a clean
 exit stops and deterministic refusal exit 2 is not restarted. Harden further
 with host-supported sandbox features (user namespaces, Landlock/seccomp) and
-verify with `automata doctor`; degraded hosts have lower assurance.
+verify with `replen doctor`; degraded hosts have lower assurance.
 
 ## Kubernetes layout (private clusters)
 
@@ -76,16 +76,16 @@ Service/Ingress or Service proxy:
 - Run as a non-root fixed UID/GID, `readOnlyRootFilesystem: true`, drop all
   capabilities, disable service-account token automount unless needed, and set
   `securityContext.seccompProfile.type: RuntimeDefault`.
-- Mount the workspace PVC read-write at `/srv/automata/work`; do not share one
+- Mount the workspace PVC read-write at `/srv/replen/work`; do not share one
   workspace between replicas. Use `Recreate` strategy for single-writer safety.
-- Provide `AUTOMATA_HOME`, `AUTOMATA_PYTHON_PATH` and `PATH` as above. Keep
+- Provide `REPLEN_HOME`, `REPLEN_PYTHON_PATH` and `PATH` as above. Keep
   provider credentials in a Secret projected as files/read-only env via the
   supported credential store; never bake secrets into images or ConfigMaps.
-- Use `automata supervise --root /srv/automata/work --web-port 8787` as the
+- Use `replen supervise --root /srv/replen/work --web-port 8787` as the
   process command with liveness/readiness probes against the local daemon health
   endpoint and a startup grace period for plugin/kernel startup.
 - Restrict Ingress to authenticated users and TLS; keep Unix socket access
-  local to the pod. Back up the PVC with volume snapshots or `automata backup`
+  local to the pod. Back up the PVC with volume snapshots or `replen backup`
   plus object-storage copy, and test restore per the backup/DR runbook.
 - Kubernetes has no default sandbox for subprocesses; verify host kernel
   support inside the pod, or keep untrusted plugins/tools disabled until the
@@ -95,9 +95,9 @@ Service/Ingress or Service proxy:
 
 Monitor daemon health/supervisor JSON, crash loops, plugin failures, eval
 regressions and release install failures. Upgrade with the verified updater
-from a signed release; capture `automata backup` first, then follow
+from a signed release; capture `replen backup` first, then follow
 [backup-dr.md](backup-dr.md) to restore state or roll back binaries with
-`automata-update rollback`. Configuration migrations are forward-only and a
+`replen-update rollback`. Configuration migrations are forward-only and a
 newer schema is refused rather than downgraded. Evidence of any deployment,
 backup/restore or upgrade rehearsal belongs under the restricted launch evidence
 directory, not in public issues.

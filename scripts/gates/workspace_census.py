@@ -16,7 +16,7 @@ What it scans, and what it does not:
   vault note name the old tree as history, and history is not a reader.
 - The needle is a path, not a bare name. A hostname URL is green because the
   character before the dot is part of the host, and an identifier such as
-  `automata_runtime.ai` has no slash to match. The match requires the dot to begin
+  `replen_runtime.ai` has no slash to match. The match requires the dot to begin
   at a path boundary: the start of the line, or a character outside the
   hostname set, then the retired name and a slash.
 - A binary file - one holding a NUL byte, the test `grep -I` uses - is skipped
@@ -30,7 +30,7 @@ Exit codes follow the gate contract:
      index cannot be read, a tracked file cannot be read, or the index is
      empty (a scan that read nothing has proven nothing)
 
-`--self-test` builds small repositories under `AUTOMATA_TEST_TMPDIR` (or
+`--self-test` builds small repositories under `REPLEN_TEST_TMPDIR` (or
 `/tmp/opencode`) and drives `check` against them, because a guard nobody has
 watched refuse may be refusing nothing.
 """
@@ -61,9 +61,9 @@ OLD = "." + "ai"
 # boundary: a file named like a root is not inside it. The legacy board path and
 # its two retired helper scripts are historical checkout state, not live readers.
 EXEMPT = (
-    ".automata/todo/",
-    ".automata/records/",
-    ".automata/vault/",
+    ".replen/todo/",
+    ".replen/records/",
+    ".replen/vault/",
     OLD + "/todo/",
     "bin/board",
     "bin/gate.sh",
@@ -182,14 +182,13 @@ def check(root: Path, binary: str = "git") -> int:
 
 # A tracked file that names the retired name as a path. Assembled for the same
 # reason `OLD` is: the fixture content is data, but this file is tracked.
-PLANT = "the board moved from " + OLD + "/todo to .automata/todo\n"
+PLANT = "the board moved from " + OLD + "/todo to .replen/todo\n"
 
 
 def scratch_root() -> Path:
-    """Return the approved fixture root: `AUTOMATA_TEST_TMPDIR`, else `/tmp/opencode`."""
+    """Return the approved fixture root: `REPLEN_TEST_TMPDIR`, else `/tmp/opencode`."""
     base = Path(
-        os.environ.get("AUTOMATA_TEST_TMPDIR")
-        or Path(tempfile.gettempdir()) / "opencode"
+        os.environ.get("REPLEN_TEST_TMPDIR") or Path(tempfile.gettempdir()) / "opencode"
     )
     base.mkdir(parents=True, exist_ok=True)
     return base
@@ -254,7 +253,7 @@ def green_cases(base: Path) -> list[bool]:
     track(
         host,
         "notes.md",
-        "see https://opencode" + "." + "ai/docs/setup and automata_runtime.ai\n",
+        "see https://opencode" + "." + "ai/docs/setup and replen_runtime.ai\n",
     )
     code, output = capture(host)
     held.append(judge("hostname", code, EXIT_CLEAN, output, "name no path under"))
@@ -275,9 +274,9 @@ def green_cases(base: Path) -> list[bool]:
     # The three exempt roots name the old tree as history and stay green.
     exempt = make_repo(base, "exempt")
     for relative in (
-        ".automata/todo/H8.1.md",
-        ".automata/records/adr/0001-example.md",
-        ".automata/vault/note.md",
+        ".replen/todo/H8.1.md",
+        ".replen/records/adr/0001-example.md",
+        ".replen/vault/note.md",
     ):
         track(exempt, relative, PLANT)
     code, output = capture(exempt)
@@ -301,10 +300,10 @@ def red_cases(base: Path) -> list[bool]:
     # The exemption is a directory prefix, not a string prefix: a file named
     # like a root is outside it.
     near = make_repo(base, "near-exempt")
-    track(near, ".automata/todo.md", PLANT)
+    track(near, ".replen/todo.md", PLANT)
     code, output = capture(near)
     held.append(
-        judge("near-exempt", code, EXIT_VIOLATION, output, ".automata/todo.md:1:")
+        judge("near-exempt", code, EXIT_VIOLATION, output, ".replen/todo.md:1:")
     )
 
     # The cannot-run arms: no repository is a question this check cannot

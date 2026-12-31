@@ -1,6 +1,6 @@
 # Managed enterprise policy runbook
 
-This runbook deploys organization-managed Automata policy above every user,
+This runbook deploys organization-managed Replen policy above every user,
 workspace, project and session layer. The managed layer is read last and its
 values win over lower layers; permissions remain meet-only so no lower layer
 can widen a managed deny.
@@ -10,11 +10,11 @@ can widen a managed deny.
 The path is fixed by the operating system and cannot be redirected by an
 environment variable, repository file or CLI flag.
 
-| OS      | Directory                                       |
-| ------- | ----------------------------------------------- |
-| Linux   | `/etc/automata/managed`                         |
-| macOS   | `/Library/Application Support/Automata/managed` |
-| Windows | `%ProgramData%\Automata\managed`                |
+| OS      | Directory                                     |
+| ------- | --------------------------------------------- |
+| Linux   | `/etc/replen/managed`                         |
+| macOS   | `/Library/Application Support/Replen/managed` |
+| Windows | `%ProgramData%\Replen\managed`                |
 
 A working copy may use `Layers::with_managed` in an embedding; the command
 line and daemon always read the OS location. A missing production directory
@@ -26,7 +26,7 @@ The directory and files must be regular (not symlinks), not group/other
 writable, and in the production location owned by root on Unix. Recommended
 modes: directory `0555`, files `0444` owned by root:root. Delivery
 packages should be signed by the organization's endpoint-management pipeline;
-Automata rejects tampered permissions and malformed TOML before starting a run.
+Replen rejects tampered permissions and malformed TOML before starting a run.
 
 ## Example managed policy
 
@@ -36,7 +36,7 @@ Automata rejects tampered permissions and malformed TOML before starting a run.
 allowed_providers = ["azure-gateway", "approved-local"]
 allowed_models = ["gpt-4.1", "gpt-4.1-mini"]
 allowed_tools = ["repl", "search"]
-allowed_plugins = ["automata-ui", "automata-goal", "automata-todo"]
+allowed_plugins = ["replen-ui", "replen-goal", "replen-todo"]
 allowed_mcp_servers = ["notes"]
 blocked_interceptors = ["prompt_augmentation", "plugin_command_routing"]
 allow_bypass = false
@@ -54,7 +54,7 @@ allow = []
 [browser]
 net_allow = []
 
-[extensions.plugins.automata-goal]
+[extensions.plugins.replen-goal]
 enabled = false
 ```
 
@@ -84,8 +84,8 @@ never run.
 
 ## Effects enforced by hosts
 
-- Providers and models: headless `automata run`, daemon provider admission and
-  session model switching, and `automata models discover/probe` refuse names
+- Providers and models: headless `replen run`, daemon provider admission and
+  session model switching, and `replen models discover/probe` refuse names
   outside `allowed_providers` / `allowed_models` before a request is built.
 - Tools/MCP/plugins: configured tool backends and extension tools are pruned;
   plugin loading and MCP server mounting skip names outside their allowlists.
@@ -94,8 +94,8 @@ never run.
 - Modes: `allow_bypass = false` refuses daemon `--answer` operator
   auto-answer; `allow_auto_build = false` forces source plugins to a
   prebuilt executable (never automatic build); `require_sandbox` refuses
-  `AUTOMATA_SANDBOX_EXEC` launcher overrides; `require_audit` refuses
-  `AUTOMATA_GUARDRAILS=off`; `allow_telemetry` is reserved for opt-in
+  `REPLEN_SANDBOX_EXEC` launcher overrides; `require_audit` refuses
+  `REPLEN_GUARDRAILS=off`; `allow_telemetry` is reserved for opt-in
   telemetry hosts.
 - Network/sandbox: managed `[providers] network = "off"`, empty `[network]
 allow` / `[browser] net_allow` and permission denies are effective values
@@ -103,11 +103,11 @@ allow` / `[browser] net_allow` and permission denies are effective values
 
 ## Verification and diagnostics
 
-1. Validate files: `automata config check --root <workspace>` resolves the managed
+1. Validate files: `replen config check --root <workspace>` resolves the managed
    layer and fails closed naming the file, line and key on any error.
-2. Explain a value: `automata config explain git.history` prints the winning
+2. Explain a value: `replen config explain git.history` prints the winning
    source as `[managed policy <path>]` and lists overridden lower-layer values.
-3. Explain a decision: `automata permissions explain fs.write secrets/key` lists
+3. Explain a decision: `replen permissions explain fs.write secrets/key` lists
    the managed policy layer and winning rule.
 4. Refusals: headless runs exit 2 with the managed source path and allowed list;
    daemon prompts return `permission.denied` or `provider.not_admitted` in
@@ -121,6 +121,6 @@ allow` / `[browser] net_allow` and permission denies are effective values
 ## Rollback
 
 The managed layer is an ordinary read-only directory; remove or replace it
-with the validated previous generation and restart `automatad`. Do not make the
+with the validated previous generation and restart `replend`. Do not make the
 directory writable by non-admins as a workaround. A malformed or unreadable
 policy refuses resolution, so rollback is the recovery path.

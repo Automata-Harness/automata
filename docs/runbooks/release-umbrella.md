@@ -10,7 +10,7 @@
    runners with locked toolchains, producing deterministic archives, CycloneDX
    SBOMs, SLSA provenance, optional Linux `.deb` packages and fragments.
 4. The protected `release` environment job assembles the fragments, signs
-   `SHA256SUMS` with `AUTOMATA_RELEASE_SIGNING_KEY`, verifies the directory
+   `SHA256SUMS` with `REPLEN_RELEASE_SIGNING_KEY`, verifies the directory
    with `packaging/verify_release.py` and attaches GitHub build provenance.
    Tag pushes and `workflow_dispatch` default to `dry_run: true` (no GitHub
    Release). Creating a GitHub Release requires an explicit owner
@@ -23,8 +23,8 @@
    `python3 packaging/verify_release.py --release-dir dist
 --public-key dist/release-pubkey.pem --allow-dry-run`.
 6. Post-release: verify with the pinned public key, install into a scratch prefix
-   with `packaging/install-release.sh`, run `automata --version` and
-   `automata doctor`, exercise `automata-update check` / `rollback`, uninstall,
+   with `packaging/install-release.sh`, run `replen --version` and
+   `replen doctor`, exercise `replen-update check` / `rollback`, uninstall,
    and run `scripts/ops/visibility_policy.py`.
 
 ## Publishing the 68 crates (owner-gated)
@@ -35,11 +35,11 @@ The first crates.io publication is owner-gated: create the scoped bootstrap
 publish script. No crates are published yet; this section documents the
 intended procedure only.
 
-The script publishes the 65 `automata-base` crates in Cargo dependency order,
-starting with the `automata-core` canary, then `automata-cli`, `automata-tui`
-and `automata-tui-mcp`. It runs `cargo publish -p <crate> --locked` one crate
+The script publishes the 65 `replen-base` crates in Cargo dependency order,
+starting with the `replen-core` canary, then `replen-cli`, `replen-tui`
+and `replen-tui-mcp`. It runs `cargo publish -p <crate> --locked` one crate
 at a time and writes a checkpoint atomically after each success (default
-`~/.cache/automata/publish-checkpoint.json`, or `--checkpoint PATH`). An HTTP
+`~/.cache/replen/publish-checkpoint.json`, or `--checkpoint PATH`). An HTTP
 429 response is retried after `Retry-After`, or a bounded exponential backoff
 when the header is absent. A crate version that already exists on crates.io is
 recorded as an idempotent success; any other failure stops the run. The token
@@ -50,11 +50,11 @@ bash scripts/release/publish-workspace.sh --help
 bash scripts/release/publish-workspace.sh --dry-run
 CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh --canary
 CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh
-CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh --from automata-errors
+CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh --from replen-errors
 ```
 
-Use `--workspace PATH` (repeatable) to point at sibling `automata-base`,
-`automata-daemon` and `automata-tui` checkouts instead of the umbrella
+Use `--workspace PATH` (repeatable) to point at sibling `replen-base`,
+`replen-daemon` and `replen-tui` checkouts instead of the umbrella
 submodules. crates.io allows 5 new crates in a burst and then 1 new crate per
 10 minutes, so the full 68-crate run is expected to take roughly 10-12 hours;
 rerunning the same command resumes from the checkpoint after an interruption.

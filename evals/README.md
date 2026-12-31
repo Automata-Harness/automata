@@ -1,23 +1,23 @@
 # Evals
 
-`crates/automata-evals` holds the behavioural eval suite: the scenarios `suite::full()`
+`crates/replen-evals` holds the behavioural eval suite: the scenarios `suite::full()`
 builds, one per line in `evals/catalogue.txt`. Each drives the real turn loop
-(`automata-agent`) over a recorded provider and asserts on what the agent _did_ -
+(`replen-agent`) over a recorded provider and asserts on what the agent _did_ -
 which tools it dispatched, in what order, with what typed refusal - not on what
 it said.
 
 ## The two halves
 
-Every test under `crates/automata-evals/tests` is the **mock half**. The model is a
-transcript replayed through the real `automata-provider` adapter, the clock is
+Every test under `crates/replen-evals/tests` is the **mock half**. The model is a
+transcript replayed through the real `replen-provider` adapter, the clock is
 `runner::EvalClock` - the suite's own clock, shared with the `wait` fixture tool
 so a wait moves the same time the loop judges its deadline against - and the
-workspace is a fresh `automata_testkit::TempWorkspace`. No test reaches a provider, a
+workspace is a fresh `replen_testkit::TempWorkspace`. No test reaches a provider, a
 socket or the host clock, so a result is reproducible: the same suite renders the
 same report twice (`tests/guards.rs::the_suite_is_deterministic`).
 
 A **live half** is a separate, recorded comparison, not part of this gate:
-`runner::run_with` takes any `automata_provider::Provider`, so the same scenario and
+`runner::run_with` takes any `replen_provider::Provider`, so the same scenario and
 the same `Expect` list can be played against a live model. The rule the Work
 bullet states - _a model change is evaluated against the same suite before it is
 adopted_ - is met by running the full suite twice, once per model, and recording
@@ -36,10 +36,10 @@ offline gate.
 
 ## The tiers
 
-| tier | evals                                    | when                                                      |
-| ---- | ---------------------------------------- | --------------------------------------------------------- |
-| fast | the `fast` rows of `evals/catalogue.txt` | every commit (`cargo test -p automata-evals --test fast`) |
-| full | every row of `evals/catalogue.txt`       | nightly (`cargo test -p automata-evals --test full`)      |
+| tier | evals                                    | when                                                    |
+| ---- | ---------------------------------------- | ------------------------------------------------------- |
+| fast | the `fast` rows of `evals/catalogue.txt` | every commit (`cargo test -p replen-evals --test fast`) |
+| full | every row of `evals/catalogue.txt`       | nightly (`cargo test -p replen-evals --test full`)      |
 
 The counts are the catalogue's, not numbers written here: `tests/catalogue.rs`
 compares the suite with the file, so a literal in this table would be one more
@@ -57,8 +57,8 @@ and is gamed by deleting the case that fails. A failing eval keeps its
 trace, stop reason, request count and workspace snapshot
 (`tests/guards.rs::a_failing_eval_keeps_its_numbers`).
 
-Each eval names the component it guards, such as `automata-agent::limits` or
-`automata-budget`. `suite::validate` refuses a suite where an eval names none, has a
+Each eval names the component it guards, such as `replen-agent::limits` or
+`replen-budget`. `suite::validate` refuses a suite where an eval names none, has a
 duplicate id, or asserts only an outcome (a file or the answer) rather than an
 action.
 
@@ -76,7 +76,7 @@ the red. The probes were:
 
 | guard                        | how it was removed                                                                               | what went red                                                                                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the dispatch-order assertion | `automata-agent`'s dispatch loop reversed                                                        | `dispatch-order`: trace was `fs.write, knowledge.query`                                                                                                                       |
+| the dispatch-order assertion | `replen-agent`'s dispatch loop reversed                                                          | `dispatch-order`: trace was `fs.write, knowledge.query`                                                                                                                       |
 | the step-limit assertion     | the loop's turn range widened past its bound (`for call in 1..=self.limits.turns` in `agent.rs`) | `step-limit-stops`: stopped with `stop.answer`                                                                                                                                |
 | the transcript assertion     | the tool result is not appended                                                                  | `tool-result-reaches-model`: no request mentions the note                                                                                                                     |
 | the argument assertion       | `CalledWith` accepts any value (`expect.rs`: `let passed = true`)                                | `an_argument_assertion_reads_the_trace` reds with "a wrong argument was accepted"; `destructive-asks-first` stays green, because its scenario still deletes the path it names |

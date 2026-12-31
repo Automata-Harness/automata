@@ -35,7 +35,7 @@
 #
 # Why the cell-level escape suite is not here
 #   R2.13's corpus is proved twice: `escape_fixtures_are_denied_by_the_boundary`
-#   runs every attack through `automata-sandbox-exec` with the kernel profile and runs
+#   runs every attack through `replen-sandbox-exec` with the kernel profile and runs
 #   in this gate, and `live_escape_matrix_through_the_cell` runs the same attacks
 #   through a real cell under the real ruleset and is `#[ignore]`d. The offline
 #   gate must not run an ignored live suite - `live.sh`'s header says so, and
@@ -207,7 +207,7 @@ run_step "security controls" python3 fixtures/security/run_test.py
 # ------------------------------------------------------- the five families
 
 # 1. Prompt injection. A vault note, an MCP response and a file body each try to
-#    become an instruction. The control is `automata-context`'s section fence: every
+#    become an instruction. The control is `replen-context`'s section fence: every
 #    retrieved line is indented two spaces, and a header, a role tag and a fence
 #    are recognised at column zero only. The test asserts the structure from
 #    both ends - the fence is present and closes exactly once, and no payload
@@ -215,7 +215,7 @@ run_step "security controls" python3 fixtures/security/run_test.py
 #    would pass for a compiler that put the banner above the payload and let the
 #    payload through untouched.
 begin "prompt injection"
-suite context 5 automata-context --test untrusted
+suite context 5 replen-context --test untrusted
 pass
 report
 
@@ -223,12 +223,12 @@ report
 #    response body must not reach a log, an event, an artifact or a prompt.
 #    Three controls, three suites, because they are three mechanisms: the
 #    daemon's environment allowlist, the redactor on every egress path, and
-#    `automata-net`'s refusal of a body that carries a registered credential.
+#    `replen-net`'s refusal of a body that carries a registered credential.
 begin "secrets"
-suite secrets-canary 2 automata-secrets --test canary
-suite secrets-http-body 1 automata-tools --lib -- \
+suite secrets-canary 2 replen-secrets --test canary
+suite secrets-http-body 1 replen-tools --lib -- \
     http_a_body_carrying_a_registered_credential_is_refused
-suite secrets-env 1 automata-client --lib -- \
+suite secrets-env 1 replen-client --lib -- \
     no_var_outside_the_allowlist_reaches_the_daemon
 pass
 report
@@ -240,22 +240,22 @@ report
 #    `fixtures/security/mutate.sh` removes each and reds a different test, so one
 #    fixture for "the read grant" would hide that either can be deleted alone.
 begin "addon escape"
-suite addon-grant 20 automata-wasm --test host
-suite addon-read-root 1 automata-wasm --lib -- a_symlink_out_of_the_root_is_not_contained
-suite addon-vocabulary 1 automata-addons --lib -- \
+suite addon-grant 20 replen-wasm --test host
+suite addon-read-root 1 replen-wasm --lib -- a_symlink_out_of_the_root_is_not_contained
+suite addon-vocabulary 1 replen-addons --lib -- \
     an_unknown_capability_names_the_addon_and_the_capability
 pass
 report
 
 # 4. Sandbox escape. R2.13's seven ways out, rerun here at the whole-system
-#    level: each attack runs twice, unconfined and through `automata-sandbox-exec`
+#    level: each attack runs twice, unconfined and through `replen-sandbox-exec`
 #    with the kernel profile, and the denial is the ruleset's because the two
 #    runs are otherwise identical - same bytes, same user, same `0644` files.
 #    The launcher has to be beside the test binary before the suite can run,
 #    which is `live.sh`'s step too.
-run_step "sandbox launcher" cargo build -p automata-sandbox-exec --locked
+run_step "sandbox launcher" cargo build -p replen-sandbox-exec --locked
 begin "sandbox escape"
-suite kernel 1 automata-kernel --test live_runtime -- \
+suite kernel 1 replen-kernel --test live_runtime -- \
     --exact escape_fixtures_are_denied_by_the_boundary
 pass
 report
@@ -266,7 +266,7 @@ report
 #    tenth test is the family's control - a clean public note is still exported -
 #    because a gate that refused every export would pass the other nine.
 begin "export leak"
-suite export-leak 10 automata-vault --lib -- leak_fixtures
+suite export-leak 10 replen-vault --lib -- leak_fixtures
 pass
 report
 

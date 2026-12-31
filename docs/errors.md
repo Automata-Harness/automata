@@ -1,6 +1,6 @@
 # Errors
 
-`automata-errors` is the closed set of refusal codes. Every refusal carries one of the 63 codes below, one sentence, structured detail, whether a retry can help, and the catalog hint and next actions.
+`replen-errors` is the closed set of refusal codes. Every refusal carries one of the 63 codes below, one sentence, structured detail, whether a retry can help, and the catalog hint and next actions.
 
 A model-facing refusal is rendered as:
 
@@ -62,7 +62,7 @@ A code not in this set is reported as `internal.unexpected` rather than guessed.
 | code                    | class    | retryable | hint                                                                                                    | next actions                                                                                                  |
 | ----------------------- | -------- | --------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `tool.unknown`          | terminal | no        | the capability is not one this host declares; the detail lists the ones it does                         | call `ai.capability.list` and use a name from it; check the namespace and member spelling                     |
-| `tool.removed`          | terminal | no        | the capability was removed or moved to a canonical replacement; the detail names the replacement        | use `automata.<module>.<tool>` or `automata.terminal.run` / terminal tools instead of the removed name        |
+| `tool.removed`          | terminal | no        | the capability was removed or moved to a canonical replacement; the detail names the replacement        | use `replen.<module>.<tool>` or `replen.terminal.run` / terminal tools instead of the removed name            |
 | `tool.invalid_argument` | terminal | no        | an argument is missing, unexpected, or not the type the schema declares; the detail names the parameter | fix the named parameter and retry once; call `ai.capability.describe` for its type and whether it is required |
 | `tool.failed`           | terminal | no        | the capability ran and failed; its own message is the detail                                            | read the message and correct the input; do not retry; report the message                                      |
 | `tool.cancelled`        | terminal | no        | the call was cancelled before it finished, so nothing ran to an answer; the run it belonged to is over  | do not retry in this run; start a new run to call it again                                                    |
@@ -102,9 +102,9 @@ A code not in this set is reported as `internal.unexpected` rather than guessed.
 
 ## trust
 
-| code                 | class       | retryable | hint                                                                                                                               | next actions                                                                                                                                                                                                                           |
-| -------------------- | ----------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `trust.not_accepted` | needs-human | no        | a checkout workflow or prompt is not accepted, or the trust request's window closed before a person answered; silence never grants | run `automata trust list` and accept the artifact with `automata trust accept <artifact>`; a checkout skill with a tools section stays refused until S5.6; do not read this as a malformed request: the artifact or the window changed |
+| code                 | class       | retryable | hint                                                                                                                               | next actions                                                                                                                                                                                                                       |
+| -------------------- | ----------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `trust.not_accepted` | needs-human | no        | a checkout workflow or prompt is not accepted, or the trust request's window closed before a person answered; silence never grants | run `replen trust list` and accept the artifact with `replen trust accept <artifact>`; a checkout skill with a tools section stays refused until S5.6; do not read this as a malformed request: the artifact or the window changed |
 
 ## budget
 
@@ -121,9 +121,9 @@ A code not in this set is reported as `internal.unexpected` rather than guessed.
 
 ## config
 
-| code             | class       | retryable | hint                                                                                                                                                           | next actions                                                                                                              |
-| ---------------- | ----------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `config.invalid` | needs-human | no        | the workspace's configuration layers could not be resolved, so the launch was refused before a kernel started; the detail names the file, the line and the key | fix the configuration file the detail names, then retry the run; `automata config explain` names the layer that set a key |
+| code             | class       | retryable | hint                                                                                                                                                           | next actions                                                                                                            |
+| ---------------- | ----------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `config.invalid` | needs-human | no        | the workspace's configuration layers could not be resolved, so the launch was refused before a kernel started; the detail names the file, the line and the key | fix the configuration file the detail names, then retry the run; `replen config explain` names the layer that set a key |
 
 ## state
 

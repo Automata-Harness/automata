@@ -6,7 +6,7 @@
       "category": "symbol",
       "query": ["read a tool package manifest file into its validated package representation"],
       "expected": {
-        "path": "crates/automata-repl-tools/src/lib.rs",
+        "path": "crates/replen-repl-tools/src/lib.rs",
         "name": "parse_file"
       },
       "needs_read": true
@@ -16,7 +16,7 @@
       "category": "symbol",
       "query": ["answer a corpus query using the recorded revision and token budget"],
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_retrieve.rs",
+        "path": "crates/replen-knowledge/src/absorb_retrieve.rs",
         "name": "retrieve"
       },
       "needs_read": true
@@ -26,7 +26,7 @@
       "category": "symbol",
       "query": ["send one capability call frame and return the host answer"],
       "expected": {
-        "path": "python/automata_runtime/ai/_bridge.py",
+        "path": "python/replen_runtime/ai/_bridge.py",
         "name": "call"
       },
       "needs_read": true
@@ -36,7 +36,7 @@
       "category": "symbol",
       "query": ["wrap MCP list and call verbs into per server namespaces"],
       "expected": {
-        "path": "python/automata_runtime/ai/repl_mcp.py",
+        "path": "python/replen_runtime/ai/repl_mcp.py",
         "name": "wrap"
       },
       "needs_read": true
@@ -46,7 +46,7 @@
       "category": "symbol",
       "query": ["parse a filesystem access grant declaration from a manifest"],
       "expected": {
-        "path": "crates/automata-repl-tools/src/lib.rs",
+        "path": "crates/replen-repl-tools/src/lib.rs",
         "name": "parse_grant"
       },
       "needs_read": true
@@ -56,7 +56,7 @@
       "category": "symbol",
       "query": ["open a graph reader over a workspace root"],
       "expected": {
-        "path": "crates/automata-graph/src/queries.rs",
+        "path": "crates/replen-graph/src/queries.rs",
         "name": "reader"
       },
       "needs_read": true
@@ -66,7 +66,7 @@
       "category": "symbol",
       "query": ["compute the reverse closure of a node with a depth bound"],
       "expected": {
-        "path": "crates/automata-graph/src/queries.rs",
+        "path": "crates/replen-graph/src/queries.rs",
         "name": "impact"
       },
       "needs_read": true
@@ -76,7 +76,7 @@
       "category": "symbol",
       "query": ["validate a package slug is lowercase kebab case"],
       "expected": {
-        "path": "crates/automata-repl-tools/src/lib.rs",
+        "path": "crates/replen-repl-tools/src/lib.rs",
         "name": "validate_slug"
       },
       "needs_read": true
@@ -88,7 +88,7 @@
         "corpus index keyed by content hash rendered canonically refusal of another revision"
       ],
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_index.rs"
+        "path": "crates/replen-knowledge/src/absorb_index.rs"
       },
       "needs_read": false
     },
@@ -97,7 +97,7 @@
       "category": "doc",
       "query": ["reciprocal rank fusion of notes decisions labels symbols graph and code signals"],
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "needs_read": false
     },
@@ -128,7 +128,7 @@
       "category": "codename",
       "query": ["Kestrel"],
       "expected": {
-        "path": "crates/automata-knowledge/src/fusion.rs"
+        "path": "crates/replen-knowledge/src/fusion.rs"
       },
       "needs_read": false
     },
@@ -137,7 +137,7 @@
       "category": "codename",
       "query": ["Marlin"],
       "expected": {
-        "path": "crates/automata-cli/src/extensions.rs"
+        "path": "crates/replen-cli/src/extensions.rs"
       },
       "needs_read": false
     },
@@ -146,7 +146,7 @@
       "category": "codename",
       "query": ["Orchid"],
       "expected": {
-        "path": "python/automata_runtime/policy/imports.py"
+        "path": "python/replen_runtime/policy/imports.py"
       },
       "needs_read": false
     },
@@ -164,7 +164,7 @@
       "category": "orientation",
       "query": ["which crate owns extension tool manifest validation"],
       "expected": {
-        "path_prefix": "crates/automata-repl-tools"
+        "path_prefix": "crates/replen-repl-tools"
       },
       "needs_read": false
     },
@@ -173,7 +173,7 @@
       "category": "orientation",
       "query": ["where is the graph query crate"],
       "expected": {
-        "path_prefix": "crates/automata-graph"
+        "path_prefix": "crates/replen-graph"
       },
       "needs_read": false
     },
@@ -182,7 +182,7 @@
       "category": "orientation",
       "query": ["where are Python runtime policy checks"],
       "expected": {
-        "path_prefix": "python/automata_runtime/policy"
+        "path_prefix": "python/replen_runtime/policy"
       },
       "needs_read": false
     },
@@ -191,7 +191,7 @@
       "category": "identifier",
       "query": ["load_manifest"],
       "expected": {
-        "path": "crates/automata-repl-tools/src/lib.rs",
+        "path": "crates/replen-repl-tools/src/lib.rs",
         "name": "load_manifest"
       },
       "needs_read": true
@@ -201,7 +201,7 @@
       "category": "identifier",
       "query": ["CorpusIndex"],
       "expected": {
-        "path": "crates/automata-knowledge/src/absorb_index.rs",
+        "path": "crates/replen-knowledge/src/absorb_index.rs",
         "name": "CorpusIndex"
       },
       "needs_read": true

@@ -94,7 +94,7 @@ test fixtures, and parent INDEX scope fix.
   benchmark config `[index] exclude = ["python/tests/test_knowledge_tool.py"]`
   so both arms see the same clean corpus.
 - **Project index over-boost:** giving every crate INDEX a 5.5x locator boost
-  made `crates/automata-policy` outrank `python/automata_runtime/policy` on
+  made `crates/replen-policy` outrank `python/replen_runtime/policy` on
   a "where are Python policy checks" query. Restricted the boost to explicit
   "which crate" questions.
 - **Config alias over-boost:** boosting any configured label meant the generic
@@ -149,7 +149,7 @@ mean tokens by 43.1% and tokens-per-success by 77.2%, and wins mean calls by
   also miss. A future task should name the Python cell/host context or use
   graph edges; until then this is a shared failure, not a knowledge win.
 - **doc-context-fusion (both fail):** expected `fusion.rs` file path; the
-  top knowledge target is a symbol named `reciprocal` in automata-labels,
+  top knowledge target is a symbol named `reciprocal` in replen-labels,
   while `fusion.rs` is 4th; naive FTS also misses. Needs path/heading prior
   for module-summary queries.
 - **Token-only naive wins:** on `sym-parse-file` (1967 vs 1984),

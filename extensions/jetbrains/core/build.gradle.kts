@@ -12,9 +12,9 @@ tasks.register<JavaExec>("protocolTest") {
     group = "verification"
     description = "Run the offline JetBrains core protocol conformance test"
     classpath = sourceSets["test"].runtimeClasspath
-    mainClass.set("dev.automata.ide.ProtocolTest")
+    mainClass.set("dev.replen.ide.ProtocolTest")
     systemProperty(
-        "automata.fakeDaemon",
+        "replen.fakeDaemon",
         rootProject.projectDir.resolve("../shared/fake_daemon.py").normalize().absolutePath
     )
 }

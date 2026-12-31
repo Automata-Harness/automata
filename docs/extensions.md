@@ -1,12 +1,12 @@
 # Extensions: Skills, REPL-Tools, Go plugins and REPL-MCP
 
-Automata has four independent extension surfaces. Each has one job, one trust
+Replen has four independent extension surfaces. Each has one job, one trust
 model and one file format.
 
 | Surface        | Purpose                                            | Format                                                            | In a cell                                   | Grants access                     |
 | -------------- | -------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------- | --------------------------------- |
 | **Skills**     | Instructions, references, scripts and assets       | Agent Skills `SKILL.md`                                           | Catalog + activated body; resources by path | Never                             |
-| **REPL-Tools** | Session-local typed Python functions               | `tool.toml` + Python package                                      | `automata.<namespace>.<tool>(...)`          | Declares needs; policy intersects |
+| **REPL-Tools** | Session-local typed Python functions               | `tool.toml` + Python package                                      | `replen.<namespace>.<tool>(...)`            | Declares needs; policy intersects |
 | **Go plugins** | Out-of-process UI, control, hooks and plugin tools | `plugin.toml` + Go executable                                     | Plugin host/UI surfaces                     | Plugin capabilities               |
 | **REPL-MCP**   | External MCP servers                               | `config.toml` `[mcp.servers.*]` (legacy `repl-mcp.toml` fallback) | `ai.mcp.<server>.<tool>(...)`               | MCP gate + policy                 |
 
@@ -19,17 +19,17 @@ for REPL-Tools; REPL-Tools are Python only.
 Workspace, parent-folder and global declarations follow one deterministic
 precedence chain. For a workspace at `/work/team/project`, the layers are:
 
-1. `/work/team/project/.automata` (workspace, highest precedence)
-2. `/work/team/.automata` (nearest existing parent)
-3. `/work/.automata` (farther existing parents up to the filesystem root)
-4. `~/.automata` (`AUTOMATA_HOME` overrides; global)
-5. deprecated `$XDG_CONFIG_HOME/automata` (or `~/.config/automata`) as a
-   lowest-precedence legacy fallback, suppressed by `AUTOMATA_HOME` and moved by
-   `automata config migrate --legacy-global`
+1. `/work/team/project/.replen` (workspace, highest precedence)
+2. `/work/team/.replen` (nearest existing parent)
+3. `/work/.replen` (farther existing parents up to the filesystem root)
+4. `~/.replen` (`REPLEN_HOME` overrides; global)
+5. deprecated `$XDG_CONFIG_HOME/replen` (or `~/.config/replen`) as a
+   lowest-precedence legacy fallback, suppressed by `REPLEN_HOME` and moved by
+   `replen config migrate --legacy-global`
 6. bundled assets installed from the pinned umbrella submodules
    (`repl-tools/<name>` and `plugins/<name>`, lowest precedence)
 
-Legacy `repl-tools` roots and legacy standalone reads are accepted below the canonical `~/.automata`/layer roots
+Legacy `repl-tools` roots and legacy standalone reads are accepted below the canonical `~/.replen`/layer roots
 only for migration. Within one layer the canonical paths are:
 
 | Surface         | Layer path                                                                        |
@@ -42,8 +42,8 @@ only for migration. Within one layer the canonical paths are:
 | Policy          | `<layer>/permissions.toml`                                                        |
 
 For the global layer the equivalent paths are
-`~/.automata/tools/<name>/tool.toml`, `~/.automata/plugins/<name>/plugin.toml`,
-`~/.automata/config.toml` and `~/.automata/skills/<name>/SKILL.md`. Legacy
+`~/.replen/tools/<name>/tool.toml`, `~/.replen/plugins/<name>/plugin.toml`,
+`~/.replen/config.toml` and `~/.replen/skills/<name>/SKILL.md`. Legacy
 `repl-mcp.toml` files are migrated into `[mcp.servers]` by `config migrate` and
 ignored with a warning when the canonical `[mcp]` table already exists.
 Runtime state (sessions, caches, backups, plugin builds) lives under the
@@ -52,7 +52,7 @@ skills are tracked with a generated `.gitignore`.
 
 A higher-precedence declaration wins for the same package, plugin or server
 name, and the shadowed lower copy is recorded by the catalog and shown by
-`automata extensions ... list` / `validate`. A malformed package, plugin file
+`replen extensions ... list` / `validate`. A malformed package, plugin file
 or MCP file is isolated and reported; it does not hide a healthy lower layer.
 MCP files merge per server name, so one layer can add a server while another
 overrides a different one. Bundled REPL-Tools and plugins are ordinary entries
@@ -66,7 +66,7 @@ Nothing in the skill declares code, MCP servers or permissions.
 
 ```text
 .agents/skills/git-review/       # cross-client convention
-.automata/skills/git-review/     # Automata-native layered convention
+.replen/skills/git-review/     # Replen-native layered convention
   SKILL.md
   scripts/
   references/
@@ -88,7 +88,7 @@ directory keeps the directory slug as identity, an `allowed-tools` YAML list is
 accepted as its space-joined spelling, and unquoted-colon frontmatter falls back
 to a scalar-only reader.
 
-Native `.automata/skills` roots follow the layered chain above. Cross-client
+Native `.replen/skills` roots follow the layered chain above. Cross-client
 roots remain available at the workspace and user scopes: `.agents/skills`,
 `.claude/skills`, `.opencode/skills` and their user equivalents. Grouped skill
 directories are searched to depth 6; hidden directories, `node_modules` and
@@ -104,7 +104,7 @@ A REPL-Tool package contains its manifest and its real Python source in the
 same directory:
 
 ```text
-.automata/tools/git-review/
+.replen/tools/git-review/
   tool.toml
   git_review.py
   helpers.py              # optional helper modules inside the package
@@ -117,8 +117,8 @@ namespace = "git_review"          # optional; derived from name if omitted
 version = "0.1.0"
 description = "Review commit ranges with typed helpers."
 prompt = """
-### automata.git_review
-Namespace: automata.git_review
+### replen.git_review
+Namespace: replen.git_review
 Available tools: review_range
 
 Purpose:
@@ -138,11 +138,11 @@ subprocess = true
 
 The manifest is declarative so the host can validate the package and its
 permissions before executing the Python code. Rules enforced by
-`automata-repl-tools`:
+`replen-repl-tools`:
 
 - unknown keys are refused; `name` is kebab-case and equals the directory;
 - `namespace` must be a free Python identifier and is exposed as
-  `automata.<namespace>`;
+  `replen.<namespace>`;
 - at least one public Python-identifier tool is required;
 - every `module:attribute` entry resolves to a `.py` file or package inside the
   package directory after symlink resolution;
@@ -153,27 +153,27 @@ permissions before executing the Python code. Rules enforced by
 - `network` and `subprocess` default to `false` and are declarations of need,
   intersected with the session profile, never grants.
 
-The session exposes the package as `automata.<namespace>.<tool>`. Each call runs
+The session exposes the package as `replen.<namespace>.<tool>`. Each call runs
 in a worker process in the package's declared audit scope, with JSON arguments
 and result capped by the kernel frame limits. The optional `prompt` field is
 the package's hand-written module guide: it is injected into the compiled
 system prompt's `--- repl ---` section for the session and exposed as
-`automata.<namespace>.__prompt__`. When it is omitted, the one-line
+`replen.<namespace>.__prompt__`. When it is omitted, the one-line
 `description` is used as the fallback. Bundled packages in this tree:
 
 - `todo` — session-scoped evidence-gated todolist;
 - `workspace` — workspace marker/vault init, project registry validation and
   project add/update/remove/attribution;
 - `git` — safe local Git reads and writes, including managed worktrees under
-  `.automata/worktrees`.
+  `.replen/worktrees`.
 
 ## Go plugins
 
 A Go plugin is a standalone executable described by `plugin.toml`; it is not a
-REPL-Tool and does not appear under `automata.*` (the retired `tools.*` namespace returns `tool.removed`).
+REPL-Tool and does not appear under `replen.*` (the retired `tools.*` namespace returns `tool.removed`).
 
 ```text
-.automata/plugins/my-plugin/
+.replen/plugins/my-plugin/
   plugin.toml
   my-plugin                 # built executable named by entry
 ```
@@ -227,9 +227,9 @@ sets and manifest validation/projection helpers in Go.
 
 Go source normally lives in the author's repository (for bundled plugins:
 `plugins/<name>/` with `main.go` and `go.mod`); a runtime layer may also hold
-only the manifest and source. `automata plugins build [name]` compiles source
+only the manifest and source. `replen plugins build [name]` compiles source
 plugins into the ignored cache (`workspace.cache_dir/plugins`, overridable with
-`AUTOMATA_CACHE_DIR`) keyed by source tree hash, platform and Go version, and
+`REPLEN_CACHE_DIR`) keyed by source tree hash, platform and Go version, and
 records `metadata.json` with the artifact digest; it never writes a binary into
 the tracked layer. `[extensions.plugins.<name>] build = "auto" | "always" |
 "never"` selects prebuilt-first, source-only or prebuilt-only resolution. A
@@ -241,7 +241,7 @@ trusted.
 
 Each client announces its surface (`tui`, `web` or `gui`): the daemon handshake
 carries `client.surface` for older clients as `None`, and the HTTP snapshot
-and action routes accept `X-Automata-Surface`, rejecting an unknown value or a
+and action routes accept `X-Replen-Surface`, rejecting an unknown value or a
 `gui`/`web` claim on the TUI route. Effective targets are the manifest `targets`
 intersected with `[extensions.plugins.<name>] targets`; `enabled = false` masks
 the plugin entirely. Plugin panes, controls, keybindings and tools are attached
@@ -254,12 +254,12 @@ malformed plugin is isolated behind the plugin host boundary.
 ### Plugin signing, confinement and trust labels
 
 A plugin manifest may add `publisher` and `signature` (Ed25519 over the
-canonical payload in `automata_plugins::security::signing_payload`: manifest
+canonical payload in `replen_plugins::security::signing_payload`: manifest
 semantics plus the executable's BLAKE3 digest, excluding `signature`), an
 `env` allowlist (at most 16 uppercase host variable names), and
 `require_sandbox = true`. The operator trust file lives beside the trust
-record, `$XDG_CONFIG_HOME/automata/plugin-trust.toml` or
-`~/.config/automata/plugin-trust.toml` (never inside a workspace):
+record, `$XDG_CONFIG_HOME/replen/plugin-trust.toml` or
+`~/.config/replen/plugin-trust.toml` (never inside a workspace):
 
 ```toml
 version = 1
@@ -277,7 +277,7 @@ unsigned plugin when `require_signed = true` is refused with a typed
 inactive. Signed plugins from project/ancestor/custom layers additionally need
 an accepted checkout trust pin for `plugin.toml`; changing capabilities,
 signature or other manifest fields changes the pin and therefore requires
-renewed explicit consent (`automata trust accept plugin:<name>`), while a
+renewed explicit consent (`replen trust accept plugin:<name>`), while a
 revoked publisher is refused immediately on reload. Projection rows expose
 `trust_label`/`publisher`/`signature`/`signing_key_id`/`trust_warning`
 and the CLI, TUI, Web and GUI render those trust labels and warnings.
@@ -287,14 +287,14 @@ Every plugin launches in a per-workspace runtime directory
 The environment is cleared and rebuilt from a minimal safe set plus manifest
 `env` entries that are not secret-shaped; provider keys and credential-like
 names are never forwarded even if listed. On a supported backend the process
-runs through `automata-sandbox-exec` with a minimal profile: plugin
+runs through `replen-sandbox-exec` with a minimal profile: plugin
 directory read-only, executable read-execute, runtime directory read-write,
 network off, and no host home/workspace/tmp grants. On Linux when
 `prlimit` is available the launcher applies numeric process/file and CPU
 ceilings (`--nproc=64 --nofile=256 --cpu=600`). If no sandbox backend/launcher is
 available the plugin is marked `unsandboxed` with an explicit warning in
 projections/CLI/TUI/Web/GUI unless `require_sandbox = true` or
-`AUTOMATA_PLUGIN_REQUIRE_SANDBOX=1` refuses launch. Stderr is captured with
+`REPLEN_PLUGIN_REQUIRE_SANDBOX=1` refuses launch. Stderr is captured with
 bounded redacted log lines (tokens, `sk-`/`ghp_/`bearer/secret assignments become
 `[redacted]`) rather than leaking to the host terminal. Projection rows carry
 `isolation` (`sandbox:<backend>` or `unsandboxed`), `isolation_warning` and
@@ -302,7 +302,7 @@ bounded redacted log lines (tokens, `sk-`/`ghp_/`bearer/secret assignments becom
 footer/modal, Web plugins panel and GUI plugins panel. The Go SDK validates the
 new manifest fields and exports `signature_protocol` in its schema fixture.
 
-Bundled plugins are `automata-ui` (styles, themes, panes, plugin tools and
+Bundled plugins are `replen-ui` (styles, themes, panes, plugin tools and
 controls), `todo` (session todolist panel) and `goal` (the `/goal` command and
 the session goal sidebar panel). The plugin host keeps timeouts,
 capability checks, restart and observer-hook delivery; plugin tools stay on the
@@ -310,7 +310,7 @@ plugin protocol and are never bound as Python REPL-Tools.
 
 ## Plugin runtime, durable KV and projections
 
-The daemon owns one workspace `PluginRuntime` (automata-plugins) shared by all
+The daemon owns one workspace `PluginRuntime` (replen-plugins) shared by all
 hosted surfaces. It starts each enabled plugin host once, tracks lifecycle
 status (`running`, `restarting`, `failed`, `capability_denied`), counts
 RPC calls, failures, timeouts and restarts, and restarts crashed or hung hosts
@@ -380,7 +380,7 @@ Precedence is built-in keys, then user overrides, then plugin declarations.
 Sending `{"type":"plugin_command","id":...,"context":...}` invokes the
 matching command for that surface, applies the returned `plugin_effects` and
 includes `plugin_command` plus the effects in the response. The bundled
-`automata-ui` plugin registers `automata-ui.status` with `/status` and the
+`replen-ui` plugin registers `replen-ui.status` with `/status` and the
 `alt+y` command key while its legacy `alt+v` action binding remains.
 
 ## Policy interceptors and extension-point governance
@@ -441,7 +441,7 @@ matrix.
 Declarative UI documents cover ordinary plugin regions; a bespoke widget that
 cannot be expressed with intrinsics uses the bounded `custom_pane` payload
 returned by `ui.pane` (capability `ui:pane`). The shared schema lives in
-`automata_ui::custom_pane` and is validated by every adapter before rendering;
+`replen_ui::custom_pane` and is validated by every adapter before rendering;
 the plugin process is never on the render path.
 
 A custom pane declares `schema_version = 1`, a lowercase stable `id`, a
@@ -468,7 +468,7 @@ a non-Web surface, or validation fails. The sample `ui-panels` pane carries an
 activity bar chart as a `canvas` targetable on all three surfaces.
 
 Pane actions use a strict bridge: the host issues a nonce, the embedded resource
-may post only `{"type":"automata.pane.action","pane":id,"action":action,"nonce":nonce,"sequence":n}`,
+may post only `{"type":"replen.pane.action","pane":id,"action":action,"nonce":nonce,"sequence":n}`,
 with no extra fields and only closed non-authority actions declared by the pane.
 `PaneBridge` checks frame source, origin, nonce, message size, action membership,
 the closed authority deny list and update/message rate ceilings, and records audit
@@ -494,7 +494,7 @@ exactly what an installed/enabled plugin can contribute.
 ## Durable automations
 
 Scheduled, interval, typed-event and manual automations are schema-v1 durable
-records under `.automata/state/automations/state.json` with typed triggers,
+records under `.replen/state/automations/state.json` with typed triggers,
 closed plugin/host-effect/prompt actions, approval gates, bounded retries,
 quota and token-budget admission, deterministic catch-up, idempotent occurrence
 ids and crash recovery. See [automations.md](automations.md) for the schema,
@@ -505,12 +505,12 @@ guarantees, limits, CLI and sample automations.
 MCP declarations live in `config.toml` under `[mcp.servers.<name>]` at the
 layers above. A legacy `repl-mcp.toml` (`[servers.<name>]`) is still read with
 a warning only when the same layer has no canonical `[mcp]` table; the two are
-never merged silently, and `automata config migrate` moves the legacy table
+never merged silently, and `replen config migrate` moves the legacy table
 into `config.toml` with a backup. The legacy standalone form is:
 
 ```text
-.automata/repl-mcp.toml
-~/.automata/repl-mcp.toml
+.replen/repl-mcp.toml
+~/.replen/repl-mcp.toml
 ```
 
 ```toml
@@ -527,7 +527,7 @@ url = "https://docs.example/mcp"
 credential = "mcp.docs"           # broker key, never a token
 ```
 
-Rules enforced by `automata-repl-mcp`:
+Rules enforced by `replen-repl-mcp`:
 
 - server names are kebab-case; unknown keys are refused;
 - `stdio` requires `command`, allows `args` and `env`, and refuses `url` and
@@ -550,11 +550,11 @@ Runtime exposure is `ai.mcp.<server>.<tool>`.
 ## CLI
 
 ```sh
-automata extensions skills  list|show <name>|validate [--root <dir>]
-automata extensions tools   list|show <name>|validate [--root <dir>]
-automata extensions plugins list|show <name>|validate [--root <dir>] [--surface tui|web|gui]
-automata extensions mcp     list|show <name>|validate [--root <dir>]
-automata extensions migrate <legacy-skill-dir> [--root <dir>]
+replen extensions skills  list|show <name>|validate [--root <dir>]
+replen extensions tools   list|show <name>|validate [--root <dir>]
+replen extensions plugins list|show <name>|validate [--root <dir>] [--surface tui|web|gui]
+replen extensions mcp     list|show <name>|validate [--root <dir>]
+replen extensions migrate <legacy-skill-dir> [--root <dir>]
 ```
 
 Listings print the source layer, trust label, signature state and isolation
@@ -564,8 +564,8 @@ Exit codes: `0` all read declarations parsed, `1` a declaration was
 refused or `show` named nothing, `2` usage error.
 
 `migrate` is one-way. It reads a legacy `SKILL.toml` once and writes
-`.agents/skills/<name>/SKILL.md`, `.automata/tools/<name>/` (legacy `.automata/repl-tools/<name>/` fallback) when Python
-tools exist, and `[servers.<name>]` in `.automata/repl-mcp.toml`. The split
+`.agents/skills/<name>/SKILL.md`, `.replen/tools/<name>/` (legacy `.replen/repl-tools/<name>/` fallback) when Python
+tools exist, and `[servers.<name>]` in `.replen/repl-mcp.toml`. The split
 runtime never reads `SKILL.toml`.
 
 ## Trust boundary
@@ -591,15 +591,15 @@ runtime never reads `SKILL.toml`.
 
 ## Legacy compatibility
 
-`automata skills` and `crates/automata-skills` still implement the old
+`replen skills` and `crates/replen-skills` still implement the old
 `SKILL.toml` format as a compatibility bridge for the existing daemon, kernel
 overlay and tests. It is legacy, not the contract for new extensions. New work
 uses the four crates below:
 
-- `crates/automata-agent-skills`
-- `crates/automata-repl-tools`
-- `crates/automata-plugins`
-- `crates/automata-repl-mcp`
+- `crates/replen-agent-skills`
+- `crates/replen-repl-tools`
+- `crates/replen-plugins`
+- `crates/replen-repl-mcp`
 
 See [install.md](install.md) for machine installation, bundled assets and
 authoring/installing user extensions at each layer.
@@ -617,18 +617,18 @@ can never add a surface. Targets are applicability, never permission: the broker
 still decides every capability through `plugin.call` and the rest of the action
 vocabulary. The plugin host exposes `Catalog::for_surface(surface,
 overrides)`; the stable `Catalog::for_target` remains the manifest-only filter.
-`automata extensions plugins list --surface <surface>` and `plugins show` apply
+`replen extensions plugins list --surface <surface>` and `plugins show` apply
 the same intersection and show the effective targets and layer; `validate`
 reports a config override naming a surface the manifest does not declare.
 
 ## Terminal binding, REPL-Tool reload and environment profiles
 
 REPL-Tools are session-local typed Python functions loaded from `tool.toml` plus
-a Python package and exposed under the pre-bound `automata.<namespace>.<tool>(...)`
+a Python package and exposed under the pre-bound `replen.<namespace>.<tool>(...)`
 surface with implicit caller identity and permission filtering. The retired
 `tools.<namespace>` namespace is not a compatibility alias and returns a typed
 `tool.removed` refusal naming the canonical replacement. JSON terminal twin names
-and Python `automata.terminal.<method>` calls share journal spans, ordering,
+and Python `replen.terminal.<method>` calls share journal spans, ordering,
 idempotency and authorization.
 
 REPL-Tool reload is generationed and atomic: the daemon stages a new immutable
@@ -639,7 +639,7 @@ running and call the new generation without restart; removed tools return
 `tool.removed` with replacement hints; journal records carry the tool generation/
 hash used. Package bytecode caches are invalidated so same-second same-size module
 rewrites cannot serve stale code. Classic environment profiles in
-`.automata/environments.toml` are staged/reloaded the same way; changes apply to
+`.replen/environments.toml` are staged/reloaded the same way; changes apply to
 new terminals only and never mutate an existing terminal's environment. Go plugin
 reload stages build/health checks, keeps the old instance on failure and drains
 old calls after commit. See [hot-reload.md](hot-reload.md).

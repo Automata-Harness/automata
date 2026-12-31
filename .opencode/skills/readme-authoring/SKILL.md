@@ -45,11 +45,11 @@ The first paragraph must match `Cargo.toml`'s `description`. Then:
 Cargo metadata for a published crate:
 
 ```toml
-repository = "https://github.com/Automata-Harness/<repo>"
-homepage = "https://github.com/Automata-Harness/automata"
+repository = "https://github.com/replen-harness/<repo>"
+homepage = "https://github.com/replen-harness/replen"
 documentation = "https://docs.rs/<crate>"
 readme = "README.md"
-keywords = ["automata", "..."]      # 5 max, lowercase
+keywords = ["replen", "..."]      # 5 max, lowercase
 categories = ["development-tools"]
 [package.metadata.docs.rs]
 all-features = true

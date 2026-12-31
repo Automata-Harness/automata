@@ -2,8 +2,8 @@
 """The retirement gate: every retired path is absent, referenced and unread.
 
 Three sibling servers - `knowledge-mcp`, `lsp-mcp`, `research-mcp` - were the
-owner's own work, absorbed into this harness as `automata-knowledge`, `automata-lsp` and
-`automata-research`. SPEC.md section 8 says the physical directory is removed only
+owner's own work, absorbed into this harness as `replen-knowledge`, `replen-lsp` and
+`replen-research`. SPEC.md section 8 says the physical directory is removed only
 after the archive record exists, and that the check must exist *before* the
 deletion so the deletion has something to red against. This is that check.
 
@@ -51,16 +51,16 @@ is narrow, and the narrowing is the rule:
   refuses is a fixture, so the scan skips its own source by identity - and only
   its own: the same text planted in any other file reds.
 
-What is scanned: `crates/`, `scripts/` and `.automata/` (the item's own list), for
+What is scanned: `crates/`, `scripts/` and `.replen/` (the item's own list), for
 code and configuration by suffix. Markdown is prose and is not scanned - the
 migration records and the board are where a retired path is *named* - and
-`.automata/worktrees/` is skipped because it holds other checkouts of other branches,
+`.replen/worktrees/` is skipped because it holds other checkouts of other branches,
 not this tree.
 
 Where the retired paths are looked for: beside the checkout that holds this
 script, which is the directory the three siblings lived in. The checkout is
 found by walking up to the nearest `.git` entry, so a run from a lane worktree
-under `.automata/worktrees/<id>` judges the same directory the main checkout would
+under `.replen/worktrees/<id>` judges the same directory the main checkout would
 rather than the worktree's own parent. A tree with no `.git` above it - a
 fixture - falls back to its own parent, and `--siblings` overrides both.
 
@@ -73,7 +73,7 @@ Exit codes follow the gate contract:
      cannot be resolved, a record is missing, or a scan found nothing to judge.
      A skip is not a pass.
 
-`--self-test` builds one small tree per case under `AUTOMATA_TEST_TMPDIR` (or
+`--self-test` builds one small tree per case under `REPLEN_TEST_TMPDIR` (or
 `/tmp/opencode`) and drives this script's own `check` against it, because a
 guard nobody has watched refuse may be refusing nothing.
 """
@@ -106,8 +106,8 @@ RETIRED: dict[str, str] = {
 RECORDS = Path("docs/migration")
 
 # The item's own scan list, and the one directory under it that is another tree.
-SCANNED = (Path("crates"), Path("scripts"), Path(".automata"))
-OTHER_TREES = (".automata/worktrees/",)
+SCANNED = (Path("crates"), Path("scripts"), Path(".replen"))
+OTHER_TREES = (".replen/worktrees/",)
 
 # Code and configuration, by suffix. Markdown is prose: a record, a note or a
 # board item names a path on purpose, and naming it is not reading it.
@@ -160,10 +160,10 @@ def fail(message: str) -> int:
 def checkout_root(root: Path) -> Path:
     """Return the checkout that holds `root`, by walking up to its `.git`.
 
-    A lane works in `.automata/worktrees/<id>`, which is a *linked worktree*: its
+    A lane works in `.replen/worktrees/<id>`, which is a *linked worktree*: its
     `.git` is a file holding `gitdir: <main>/.git/worktrees/<id>`, not a
     directory. Judging the worktree's own parent would ask about
-    `.automata/worktrees` - a directory that never held the siblings - and the
+    `.replen/worktrees` - a directory that never held the siblings - and the
     absent-path claim would be true by accident in the one place every
     implementer runs it. So a `.git` file is resolved to the checkout its
     `gitdir:` line names, and only a `.git` directory is the root itself.
@@ -314,7 +314,7 @@ def scan_files(root: Path, self_path: Path) -> tuple[list[Path], int | None]:
             paths.append(path)
     if not paths:
         return [], fail(
-            "no code or configuration was found under crates/, scripts/ or .automata/: "
+            "no code or configuration was found under crates/, scripts/ or .replen/: "
             "a scan that read nothing has proven nothing"
         )
     return paths, None
@@ -396,7 +396,7 @@ def check(
     print(
         f"mcp retired: {len(RETIRED)} retired path(s) absent under {directory}, "
         f"{records_checked} record(s) carry a retired: reference, {files_scanned} "
-        "file(s) under crates/, scripts/ and .automata/ read no external MCP path"
+        "file(s) under crates/, scripts/ and .replen/ read no external MCP path"
     )
     return EXIT_CLEAN
 
@@ -448,7 +448,7 @@ lsp = "{name}"
 
 # The three roots every fixture tree carries, so a case that is about a record
 # is not also about a missing scan root.
-ROOTS = ("crates", "scripts", ".automata")
+ROOTS = ("crates", "scripts", ".replen")
 
 
 class CaseArgs(TypedDict, total=False):
@@ -487,7 +487,7 @@ def build(root: Path, sibling_dir: Path, options: CaseArgs) -> None:
     for base in options.get("roots", ROOTS):
         (root / base).mkdir(parents=True, exist_ok=True)
     if options.get("write_module", True):
-        module = root / "crates" / "automata-fixture" / "src" / "lib.rs"
+        module = root / "crates" / "replen-fixture" / "src" / "lib.rs"
         module.parent.mkdir(parents=True, exist_ok=True)
         module.write_text(PROVENANCE.format(name=RETIRED["lsp"]), encoding="utf-8")
 
@@ -535,10 +535,9 @@ def case(
 
 
 def scratch_root() -> Path:
-    """Return the approved fixture root: `AUTOMATA_TEST_TMPDIR`, else `/tmp/opencode`."""
+    """Return the approved fixture root: `REPLEN_TEST_TMPDIR`, else `/tmp/opencode`."""
     base = Path(
-        os.environ.get("AUTOMATA_TEST_TMPDIR")
-        or Path(tempfile.gettempdir()) / "opencode"
+        os.environ.get("REPLEN_TEST_TMPDIR") or Path(tempfile.gettempdir()) / "opencode"
     )
     base.mkdir(parents=True, exist_ok=True)
     return base
@@ -616,9 +615,9 @@ def self_test() -> int:
                 base,
                 "reader-in-config",
                 EXIT_VIOLATION,
-                (".automata/tools.toml:2: reader:",),
+                (".replen/tools.toml:2: reader:",),
                 files=(
-                    (".automata/tools.toml", READER_CONFIG.format(name=RETIRED["lsp"])),
+                    (".replen/tools.toml", READER_CONFIG.format(name=RETIRED["lsp"])),
                 ),
             ),
             # The narrowing is a control too: a comment and a fixture directory
@@ -631,7 +630,7 @@ def self_test() -> int:
                 (),
                 files=(
                     (
-                        "crates/automata-fixture/src/fixture.rs",
+                        "crates/replen-fixture/src/fixture.rs",
                         FIXTURE_NAME.format(name=RETIRED["lsp"]),
                     ),
                     (
@@ -704,7 +703,7 @@ def self_test() -> int:
                 "no-scan-root",
                 EXIT_CANNOT_RUN,
                 ("scripts does not exist",),
-                roots=("crates", ".automata"),
+                roots=("crates", ".replen"),
             ),
             # A tree with no code under the roots is a scan that read nothing,
             # which has proven nothing.

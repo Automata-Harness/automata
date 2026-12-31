@@ -89,7 +89,7 @@ def main() -> int:
     if workspace is None:
         print(
             f"deps: no workspace directory under {root}; the derived index has "
-            "no .automata directory to live under",
+            "no .replen directory to live under",
             file=sys.stderr,
         )
         return 2

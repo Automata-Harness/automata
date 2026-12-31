@@ -40,7 +40,7 @@ ALLOWED_ERRORS = {
     "terminal.invalid_argument",
     "terminal.unavailable",
     "terminal.no_active_run",
-    "automata.policy.shell_forbidden",
+    "replen.policy.shell_forbidden",
 }
 ALLOWED_ACCESS = {"owner", "observer_read_only"}
 SCHEMAS = {
@@ -84,7 +84,7 @@ REQUIRED_DOC_MARKERS = [
     "## Secret redaction policy",
     "## Canonical examples",
     "## Test and command map",
-    "automata.policy.shell_forbidden",
+    "replen.policy.shell_forbidden",
     "terminal.id_exists",
     "terminal.terminated",
     "exact_recorded",
@@ -259,7 +259,7 @@ def check(root: pathlib.Path, run_discovery: bool = True) -> list[str]:
             problems.append(f"{name}: wrong draft schema")
         schema_id = schema.get("$id")
         if not isinstance(schema_id, str) or not schema_id.startswith(
-            "https://automata.local/schemas/repl-terminals/"
+            "https://replen.local/schemas/repl-terminals/"
         ):
             problems.append(f"{name}: invalid $id")
         elif schema_id in schema_ids:
@@ -277,7 +277,7 @@ def check(root: pathlib.Path, run_discovery: bool = True) -> list[str]:
     tools_path = fixture_root / "tools.json"
     tools_data = load_json(tools_path, problems) if tools_path.is_file() else None
     if isinstance(tools_data, dict):
-        if tools_data.get("schema") != "automata.repl-terminal-tools.v1":
+        if tools_data.get("schema") != "replen.repl-terminal-tools.v1":
             problems.append("tools.json: wrong schema")
         entries = tools_data.get("tools")
         if not isinstance(entries, list):
@@ -307,7 +307,7 @@ def check(root: pathlib.Path, run_discovery: bool = True) -> list[str]:
                     )
                 json_tool = entry.get("json_tool", "")
                 python_tool = entry.get("python_tool", "")
-                expected_python = "automata.terminal." + str(json_tool).removeprefix(
+                expected_python = "replen.terminal." + str(json_tool).removeprefix(
                     "terminal_"
                 )
                 if python_tool != expected_python:
@@ -392,7 +392,7 @@ def check(root: pathlib.Path, run_discovery: bool = True) -> list[str]:
         load_json(commands_path, problems) if commands_path.is_file() else None
     )
     if isinstance(commands_data, dict):
-        if commands_data.get("schema") != "automata.repl-terminal-commands.v1":
+        if commands_data.get("schema") != "replen.repl-terminal-commands.v1":
             problems.append("commands.json: wrong schema")
         entries = commands_data.get("commands")
         if not isinstance(entries, list):

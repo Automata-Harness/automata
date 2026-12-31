@@ -28,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEPS = HERE / "deps.py"
-SCRATCH_NAME = "automata-deps-test"
+SCRATCH_NAME = "replen-deps-test"
 
 
 class CannotRunError(Exception):
@@ -36,7 +36,7 @@ class CannotRunError(Exception):
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise.
 
     The same rule `dispatch_test.py` and `skills_test.py` follow, so one
     variable moves every suite and two gates cannot land in one fixed directory.
@@ -53,12 +53,12 @@ def scratch_root() -> Path:
     directory, because that honours `TMPDIR` and a lane points `TMPDIR` at its
     checkout to prove a guard.
     """
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")
@@ -77,7 +77,7 @@ def environment(path: str | None = None) -> dict[str, str]:
     # Neither the system nor the operator's global config may decide what a
     # fixture repository contains. `GIT_CONFIG_NOSYSTEM` covers the first; the
     # second is a real file because a global `core.excludesFile` matching
-    # `.automata/index` would make the missing-ignore case fail for the wrong reason.
+    # `.replen/index` would make the missing-ignore case fail for the wrong reason.
     global_config = scratch / "gitconfig-empty"
     global_config.touch(exist_ok=True)
     env = dict(os.environ)
@@ -105,10 +105,10 @@ def make_fixture() -> Path:
     init = git(root, "init", "-q", "-b", "main")
     if init.returncode != 0:
         raise AssertionError(f"git init failed: {init.stderr}")
-    (root / ".gitignore").write_text("/.automata/index/\n", encoding="utf-8")
+    (root / ".gitignore").write_text("/.replen/index/\n", encoding="utf-8")
     # The checker resolves the workspace name at run time; a fixture with no
     # workspace is a cannot-run, which the absent-workspace case drives.
-    (root / ".automata").mkdir()
+    (root / ".replen").mkdir()
     return root
 
 
@@ -165,20 +165,20 @@ def test(name: str) -> Callable[[Fixture], Fixture]:
     return register
 
 
-@test("the fixture root follows AUTOMATA_TEST_TMPDIR (control)")
+@test("the fixture root follows REPLEN_TEST_TMPDIR (control)")
 def _(root: Path) -> None:
     """Prove a hardcoded root and the configured one agree on an ordinary host.
 
     The bug this item fixes was invisible while both were `/tmp/opencode`; the
     check reds the moment the variable points elsewhere and the test ignores it.
     """
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR")
+    configured = os.environ.get("REPLEN_TEST_TMPDIR")
     if configured is None:
         return
     expected = Path(configured).resolve()
     actual = root.resolve()
     assert actual == expected or expected in actual.parents, (
-        f"the fixture {actual} is not under AUTOMATA_TEST_TMPDIR={expected}"
+        f"the fixture {actual} is not under REPLEN_TEST_TMPDIR={expected}"
     )
 
 
@@ -191,13 +191,13 @@ def _(root: Path) -> None:
 
 @test("an absent workspace cannot run")
 def _(root: Path) -> None:
-    """Prove an absent `.automata` leaves no index to judge.
+    """Prove an absent `.replen` leaves no index to judge.
 
     The checker must not glob an absent directory and report a clean tree: a
     workspace that moved is a question this gate cannot answer, which is exit
     2, not a pass.
     """
-    shutil.rmtree(root / ".automata")
+    shutil.rmtree(root / ".replen")
     result = run_deps(root)
     assert result.returncode == 2, f"exit {result.returncode}: {result.stdout}"
     assert "no workspace directory" in result.stderr, result.stderr
@@ -205,19 +205,19 @@ def _(root: Path) -> None:
 
 @test("a tracked index file fails and is named")
 def _(root: Path) -> None:
-    document = root / ".automata" / "index" / "docs" / "index.json"
+    document = root / ".replen" / "index" / "docs" / "index.json"
     document.parent.mkdir(parents=True)
     document.write_text('{"schema": 1}\n', encoding="utf-8")
-    added = git(root, "add", "-f", ".automata/index/docs/index.json")
+    added = git(root, "add", "-f", ".replen/index/docs/index.json")
     assert added.returncode == 0, added.stderr
     result = run_deps(root)
     assert result.returncode == 1, f"exit {result.returncode}: {result.stdout}"
-    assert ".automata/index/docs/index.json" in result.stdout, result.stdout
+    assert ".replen/index/docs/index.json" in result.stdout, result.stdout
 
 
 @test("an untracked index file passes")
 def _(root: Path) -> None:
-    document = root / ".automata" / "index" / "docs" / "index.json"
+    document = root / ".replen" / "index" / "docs" / "index.json"
     document.parent.mkdir(parents=True)
     document.write_text('{"schema": 1}\n', encoding="utf-8")
     result = run_deps(root)

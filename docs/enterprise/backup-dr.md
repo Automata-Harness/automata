@@ -6,11 +6,11 @@ and [../compatibility.md](../compatibility.md).
 
 ## Scope and recovery objectives
 
-Back up the workspace `.automata/` state (config, permissions, sessions/event
+Back up the workspace `.replen/` state (config, permissions, sessions/event
 logs with WAL/SHM, checkpoints, plans/todo/vault, plugin KV, registries,
 automation state and durable session memory/index state) and, when needed, the
-operator global `~/.automata` config/credentials/trust layer. Derived caches
-(`.automata/index`, `cache`, `http`, `run`, `state/backups` and runtime
+operator global `~/.replen` config/credentials/trust layer. Derived caches
+(`.replen/index`, `cache`, `http`, `run`, `state/backups` and runtime
 plugin builds) are excluded and rebuilt. Define and record RPO/RTO per
 deployment; the built-in procedure is operator-driven and has no automatic
 off-host replication.
@@ -22,11 +22,11 @@ off-host replication.
    mid-write unless using a filesystem snapshot consistent across all files.
 2. Run the built-in verified backup from the installed CLI:
 
-   automata backup --root /srv/automata/work --out /safe/automata-backup-1
+   replen backup --root /srv/replen/work --out /safe/replen-backup-1
 
    # include operator global config/credentials/trust when needed:
 
-   automata backup --root /srv/automata/work --out /safe/global-backup --include-global
+   replen backup --root /srv/replen/work --out /safe/global-backup --include-global
 
 3. Confirm exit 0, then copy the backup directory off-host with encryption at
    rest and restricted access. Keep at least one earlier copy before upgrades.
@@ -37,20 +37,20 @@ off-host replication.
 
 Test restore on a scratch workspace/prefix before relying on it in an incident:
 
-    automata restore --from /safe/automata-backup-1 --verify-only --root /scratch/work
-    automata restore --from /safe/automata-backup-1 --root /scratch/work
+    replen restore --from /safe/replen-backup-1 --verify-only --root /scratch/work
+    replen restore --from /safe/replen-backup-1 --root /scratch/work
     # global layer requires explicit opt-in:
-    automata restore --from /safe/global-backup --root /scratch/work --restore-global
+    replen restore --from /safe/global-backup --root /scratch/work --restore-global
 
 Restore refuses tampered, missing or extra files and newer manifests before
 staging, atomically swaps the restored state into place, and keeps the previous
-marker as `.automata.pre-restore-<stamp>` for rollback. For an incident:
+marker as `.replen.pre-restore-<stamp>` for rollback. For an incident:
 
 1. Stop the daemon/supervisor and preserve a copy of the failed workspace
    directory and logs for diagnosis.
 2. Run `--verify-only`; if it fails, recover from the previous off-host copy
    and record the integrity failure.
-3. Restore to a scratch path first, run `automata doctor` and a read-only
+3. Restore to a scratch path first, run `replen doctor` and a read-only
    session listing, then restore the production path and restart the daemon.
 4. Verify health, a recent session read, plugin trust and audit/telemetry
    state. Never hand-edit SQLite/WAL files or bypass manifest verification.
@@ -59,7 +59,7 @@ marker as `.automata.pre-restore-<stamp>` for rollback. For an incident:
 
 Capture backup, run the signed updater per [../../packaging/README.md](../../packaging/README.md),
 and verify with `install.sh --verify`. If the new binary or migrated state is
-unacceptable, stop the service, run `automata-update rollback` for the previous
+unacceptable, stop the service, run `replen-update rollback` for the previous
 signed file set, restore the pre-upgrade backup, and restart. State migrations
 are forward-only: a restored older config/schema is accepted only when the
 binary matches; newer schemas are refused with a typed error instead of being

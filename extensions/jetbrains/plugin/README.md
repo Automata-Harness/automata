@@ -1,4 +1,4 @@
-# Automata JetBrains plugin
+# Replen JetBrains plugin
 
 The plugin embeds the shared pure-Java client from `../core` in an IntelliJ tool
 window. Permissions, agent questions and workspace trust are shown as modal host

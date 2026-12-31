@@ -1,14 +1,14 @@
 # Session search and persistent memory model
 
 Status: local serializable session search index and explicit opt-in memory store
-are implemented in <code>automata-session</code> with tests in
-<code>crates/automata-session/tests/search_memory.rs</code>. CLI/TUI/Web/GUI
+are implemented in <code>replen-session</code> with tests in
+<code>crates/replen-session/tests/search_memory.rs</code>. CLI/TUI/Web/GUI
 search surfaces, event-log backfill wiring, archive export/import integration,
 retention pruning and recall/index-size evaluation are implemented.
 
 ## Session search index
 
-<code>SessionSearchIndex</code> uses schema <code>automata.session-search.v1</code>
+<code>SessionSearchIndex</code> uses schema <code>replen.session-search.v1</code>
 and maps documents by workspace, session, sequence and kind. A document carries
 workspace, session id, seq, timestamp, kind, indexed text, optional tool/status,
 and archived/deleted/redacted flags.
@@ -41,7 +41,7 @@ and archived/deleted/redacted flags.
 <code>MemoryPolicy</code> is disabled by default. When explicitly enabled it
 allows session, workspace and/or global scopes, a max entry count, provenance
 requirements and optional retention days. <code>MemoryStore</code> uses schema
-<code>automata.memory.v1</code> and stores <code>MemoryEntry</code> values with:
+<code>replen.memory.v1</code> and stores <code>MemoryEntry</code> values with:
 
 - scope, optional workspace/session bindings, tags, text, and provenance
   (originating session id, seq, created timestamp, confidence 0..100);
@@ -60,15 +60,15 @@ when disabled or cleared.
 
 ## CLI, Web and UI controls
 
-- Event-log backfill: <code>automata-session</code> builds documents from
+- Event-log backfill: <code>replen-session</code> builds documents from
   SessionCreated, PromptSubmitted, ToolCallFinished, PermissionAsked/Answered,
   ErrorRecorded, ContextCompacted and ModelCallFinished events; the CLI/Web
-  service scans verified session logs under <code>.automata/sessions/</code>
-  and persists the index under <code>.automata/state/search/index.json</code>.
-- CLI: <code>automata search &lt;query&gt; [--rebuild] [--session] [--tool]
+  service scans verified session logs under <code>.replen/sessions/</code>
+  and persists the index under <code>.replen/state/search/index.json</code>.
+- CLI: <code>replen search &lt;query&gt; [--rebuild] [--session] [--tool]
   [--status] [--from-ms] [--to-ms] [--limit] [--retention-days] [--now-ms]
   [--include-*] [--json]</code>;
-  <code>automata memory state|enable|disable|remember|retrieve|clear|delete</code>
+  <code>replen memory state|enable|disable|remember|retrieve|clear|delete</code>
   with explicit opt-in and JSON output.
 - Web: snapshot fields <code>session_search</code> and <code>memory</code>;
   actions <code>session_search</code>, <code>session_search_rebuild</code>,

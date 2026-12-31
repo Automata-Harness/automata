@@ -1,4 +1,4 @@
-# Automata threat model and trust boundaries
+# Replen threat model and trust boundaries
 
 Date: 2026-12-25. Status: internal working threat model; independent
 penetration-test sign-off remains owner-gated.
@@ -18,7 +18,7 @@ penetration-test sign-off remains owner-gated.
 ## Trust boundaries and data flows (ASCII)
 
 ```
-[operator] --local Unix socket (SO_PEERCRED, 0600/0700)--> [automatad]
+[operator] --local Unix socket (SO_PEERCRED, 0600/0700)--> [replend]
    |                                                           |
    |  SSH tunnel (default remote)                              +--> [session event log]
    |  or explicit TLS + bearer/pair token                      +--> [kernel/sandbox executor]

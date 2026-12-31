@@ -6,18 +6,18 @@ nothing. That is the defect this repository keeps producing in its tests - a
 test named for a guard whose body never builds the guarded case - and the
 answer is the same here: trip each refusal on purpose and require it.
 
-Every case builds a whole small tree under the fixture root - `AUTOMATA_TEST_TMPDIR`
-when set, `/tmp/opencode` by default - a `.automata/todo` with one item, a `.automata/skills`
+Every case builds a whole small tree under the fixture root - `REPLEN_TEST_TMPDIR`
+when set, `/tmp/opencode` by default - a `.replen/todo` with one item, a `.replen/skills`
 with the skill that item names, and a copy of the exception list - and runs the
 real `skills.py` against it with that tree as the working directory. Nothing is
 mocked: the script under test is the one the gate runs, and the only thing the
 case controls is the tree it reads.
 
-Why a tree rather than a fixture inside the checkout: the gate reads `.automata/`, so
-a fixture would have to live in the repository's own `.automata/`, and a fixture
-inside `.automata/todo` would be an item the board has to validate. The fixture root
-is outside every repository, and `AUTOMATA_TEST_TMPDIR` is the same override
-`automata_testkit::tempdir` honours.
+Why a tree rather than a fixture inside the checkout: the gate reads `.replen/`, so
+a fixture would have to live in the repository's own `.replen/`, and a fixture
+inside `.replen/todo` would be an item the board has to validate. The fixture root
+is outside every repository, and `REPLEN_TEST_TMPDIR` is the same override
+`replen_testkit::tempdir` honours.
 
 Cases, and each one can fail:
 
@@ -55,7 +55,7 @@ Cases, and each one can fail:
     file exists, but it is disposable and not a repository file;
 22. a retirement whose reason names a repo-local symlink out of the tree is 1:
     `is_file()` follows it, so the root has to be resolved first;
-23. a retirement whose reason names a derived store is 1: `.automata/index` is
+23. a retirement whose reason names a derived store is 1: `.replen/index` is
     gitignored and disposable, so it is not a repository file;
 24. a retirement whose reason names a log file is 1: `build.log` exists on
     disk and is not tracked;
@@ -98,7 +98,7 @@ GATE = HERE / "skills.py"
 VERBOSE = "-v" in sys.argv[1:]
 
 # A declaration the parser would accept, cut down to what this check reads: it
-# looks for the file's existence, and the parse is `automata skills validate`'s job.
+# looks for the file's existence, and the parse is `replen skills validate`'s job.
 SKILL = """[skill]
 name = "{name}"
 version = "0.1.0"
@@ -158,7 +158,7 @@ def build(
     links: tuple[tuple[str, str], ...] = (),
 ) -> None:
     """Write one small tree the gate can be run against."""
-    todo = root / ".automata" / "todo"
+    todo = root / ".replen" / "todo"
     todo.mkdir(parents=True)
     if item:
         (todo / "T.1.md").write_text(
@@ -170,7 +170,7 @@ def build(
         )
     (todo / "INDEX.md").write_text("# not an item\n", encoding="utf-8")
 
-    catalog = root / ".automata" / "skills"
+    catalog = root / ".replen" / "skills"
     catalog.mkdir()
     for name in installed:
         directory = catalog / name
@@ -501,8 +501,8 @@ CASES: list[tuple[str, BuildArgs, int, str | None]] = [
         "a retirement whose reason names a derived store",
         {
             "skills": "skills: [phantom-skill]",
-            "allow": '[retired]\nphantom-skill = "Superseded by .automata/index/graph.sqlite, which records the graph."\n',
-            "untracked": ((".automata/index/graph.sqlite", "a derived store\n"),),
+            "allow": '[retired]\nphantom-skill = "Superseded by .replen/index/graph.sqlite, which records the graph."\n',
+            "untracked": ((".replen/index/graph.sqlite", "a derived store\n"),),
         },
         1,
         "not a file in the repository",
@@ -587,13 +587,13 @@ ENVIRONMENT_CASES: list[
 
 
 def scratch_root() -> Path:
-    """Return the fixture root: `AUTOMATA_TEST_TMPDIR`, or `/tmp/opencode` by default.
+    """Return the fixture root: `REPLEN_TEST_TMPDIR`, or `/tmp/opencode` by default.
 
     The default is fixed rather than the process temporary directory, which
     honours `TMPDIR`: a lane that points `TMPDIR` at its checkout would put the
     fixtures inside a git repository.
     """
-    base = Path(os.environ.get("AUTOMATA_TEST_TMPDIR") or "/tmp/opencode")
+    base = Path(os.environ.get("REPLEN_TEST_TMPDIR") or "/tmp/opencode")
     base.mkdir(parents=True, exist_ok=True)
     return base
 

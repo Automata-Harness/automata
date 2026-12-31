@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Run the five-minute quickstart against a built automata binary in isolation.
+# Run the five-minute quickstart against a built replen binary in isolation.
 set -euo pipefail
 
 ROOT=$(cd -P -- "$(dirname -- "$0")/../.." && pwd)
 if [ "$#" -ge 1 ]; then
     BIN=$1
 else
-    BIN=$(printenv AUTOMATA_BIN 2>/dev/null || true)
+    BIN=$(printenv REPLEN_BIN 2>/dev/null || true)
 fi
 if [ -z "$BIN" ]; then
     for candidate in \
-        "$ROOT/components/daemon/target/debug/automata" \
-        "$ROOT/../automata-daemon/target/debug/automata" \
-        "$ROOT/target/debug/automata"; do
+        "$ROOT/components/daemon/target/debug/replen" \
+        "$ROOT/../replen-daemon/target/debug/replen" \
+        "$ROOT/target/debug/replen"; do
         if [ -x "$candidate" ]; then
             BIN=$candidate
             break
@@ -21,7 +21,7 @@ if [ -z "$BIN" ]; then
     done
 fi
 if [ -z "$BIN" ] || [ ! -x "$BIN" ]; then
-    echo "quickstart-smoke: automata binary not found; pass path or set AUTOMATA_BIN" >&2
+    echo "quickstart-smoke: replen binary not found; pass path or set REPLEN_BIN" >&2
     exit 2
 fi
 command -v git >/dev/null 2>&1 || {
@@ -37,16 +37,16 @@ TMPROOT=$(printenv TMPDIR 2>/dev/null || true)
 if [ -z "$TMPROOT" ]; then
     TMPROOT=/tmp/opencode
 fi
-TMP=$(mktemp -d "$TMPROOT/automata-quickstart.XXXXXX")
+TMP=$(mktemp -d "$TMPROOT/replen-quickstart.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 export HOME="$TMP/home"
-export AUTOMATA_HOME="$HOME/.automata"
+export REPLEN_HOME="$HOME/.replen"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.state"
-export AUTOMATA_TEST_SECRET="sk-canary-11111111111111111111"
+export REPLEN_TEST_SECRET="sk-canary-11111111111111111111"
 mkdir -p "$HOME"
-if [ -z "$(printenv AUTOMATA_PYTHON_PATH 2>/dev/null || true)" ] && [ -d "$ROOT/components/base/python" ]; then
-    export AUTOMATA_PYTHON_PATH="$ROOT/components/base/python"
+if [ -z "$(printenv REPLEN_PYTHON_PATH 2>/dev/null || true)" ] && [ -d "$ROOT/components/base/python" ]; then
+    export REPLEN_PYTHON_PATH="$ROOT/components/base/python"
 fi
 
 WS="$TMP/workspace"

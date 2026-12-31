@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Build a deterministic, signed Automata release directory.
+"""Build a deterministic, signed Replen release directory.
 
 Examples:
   python3 packaging/release.py build --tag v0.1.0 --dry-run --ephemeral-key
@@ -40,7 +40,7 @@ def derive_version(tag: str) -> str:
 
 def run_install(prefix: pathlib.Path, version: str) -> None:
     env = dict(os.environ)
-    env["AUTOMATA_VERSION"] = version
+    env["REPLEN_VERSION"] = version
     result = subprocess.run(
         ["bash", str(REPO / "install.sh"), "--install", "--prefix", str(prefix)],
         cwd=REPO,
@@ -71,8 +71,8 @@ def build_deb(
     dpkg = shutil.which("dpkg-deb")
     if arch is None or dpkg is None:
         return None
-    stem = f"automata_{version}_{arch}"
-    with tempfile.TemporaryDirectory(prefix="automata-deb-") as tmp:
+    stem = f"replen_{version}_{arch}"
+    with tempfile.TemporaryDirectory(prefix="replen-deb-") as tmp:
         root = pathlib.Path(tmp) / "pkg"
         (root / "DEBIAN").mkdir(parents=True)
         (root / "usr" / "bin").mkdir(parents=True)
@@ -80,16 +80,16 @@ def build_deb(
         for binary in sorted((prefix / "bin").iterdir()):
             if binary.is_file():
                 shutil.copy2(binary, root / "usr" / "bin" / binary.name)
-        shutil.copytree(prefix / "lib" / "automata", root / "usr" / "lib" / "automata")
-        # The installed wrapper resolves ../lib/automata relative to /usr/bin.
-        describable = "automata production runtime for Linux"
+        shutil.copytree(prefix / "lib" / "replen", root / "usr" / "lib" / "replen")
+        # The installed wrapper resolves ../lib/replen relative to /usr/bin.
+        describable = "replen production runtime for Linux"
         control = (
-            f"Package: automata\n"
+            f"Package: replen\n"
             f"Version: {version}\n"
             f"Section: utils\n"
             f"Priority: optional\n"
             f"Architecture: {arch}\n"
-            f"Maintainer: Automata Maintainers <maintainers@automata.invalid>\n"
+            f"Maintainer: Replen Maintainers <maintainers@replen.invalid>\n"
             f"Installed-Size: {sum(p.stat().st_size for p in root.rglob('*') if p.is_file()) // 1024}\n"
             f"Depends: python3 (>= 3.14)\n"
             f"Description: {describable}\n"
@@ -129,7 +129,7 @@ def sign_and_index(
 ) -> pathlib.Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     public_key: pathlib.Path
-    with tempfile.TemporaryDirectory(prefix="automata-sign-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="replen-sign-") as tmp:
         temp = pathlib.Path(tmp)
         if ephemeral_key:
             private = temp / "ephemeral-key.pem"
@@ -223,7 +223,7 @@ def build(args: argparse.Namespace) -> int:
     out_dir = pathlib.Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     epoch = int(args.epoch) if args.epoch else common.epoch_from_commit(REPO)
-    with tempfile.TemporaryDirectory(prefix="automata-release-stage-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="replen-release-stage-") as tmp:
         stage = pathlib.Path(tmp) / "prefix"
         if args.from_prefix:
             copy_prefix(pathlib.Path(args.from_prefix).resolve(), stage)
@@ -231,13 +231,13 @@ def build(args: argparse.Namespace) -> int:
             stage.mkdir(parents=True)
             run_install(stage, version)
         stage_entries = common.verify_layout(stage, require_release_version=version)
-        if "bin/automata" not in stage_entries:
-            raise common.ReleaseError("staged release prefix has no bin/automata")
-        name = f"automata-{tag}-{target}.tar.gz"
+        if "bin/replen" not in stage_entries:
+            raise common.ReleaseError("staged release prefix has no bin/replen")
+        name = f"replen-{tag}-{target}.tar.gz"
         artifact = out_dir / name
         common.make_tar_gz(stage, artifact, epoch)
         sbom = common.generate_sbom(REPO, stage, tag, version, target, epoch)
-        sbom_file = out_dir / f"automata-{tag}-{target}.cdx.json"
+        sbom_file = out_dir / f"replen-{tag}-{target}.cdx.json"
         sbom_file.write_bytes(common.canonical_json(sbom))
         deb = (
             None
@@ -254,12 +254,12 @@ def build(args: argparse.Namespace) -> int:
         subjects,
         sbom_file,
         builder_id=os.environ.get(
-            "AUTOMATA_RELEASE_BUILDER",
-            "https://github.com/Automata-Harness/automata/.github/workflows/release.yml",
+            "REPLEN_RELEASE_BUILDER",
+            "https://github.com/replen-harness/replen/.github/workflows/release.yml",
         ),
-        invocation_id=os.environ.get("AUTOMATA_RELEASE_INVOCATION", "local-dry-run"),
+        invocation_id=os.environ.get("REPLEN_RELEASE_INVOCATION", "local-dry-run"),
     )
-    provenance_file = out_dir / f"automata-{tag}-{target}.provenance.json"
+    provenance_file = out_dir / f"replen-{tag}-{target}.provenance.json"
     provenance_file.write_bytes(common.canonical_json(provenance))
     entry = {
         "file": artifact.name,

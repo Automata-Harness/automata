@@ -1,9 +1,9 @@
 # Signed plugin registry index
 
 Status: the index schema, verification layer and atomic lifecycle manager are
-implemented in <code>components/base/crates/automata-plugins/src/registry.rs</code>
+implemented in <code>components/base/crates/replen-plugins/src/registry.rs</code>
 and <code>manager.rs</code>, with CLI commands and UI surfaces in
-<code>automata-daemon</code>: preview, install, update, disable/enable and
+<code>replen-daemon</code>: preview, install, update, disable/enable and
 rollback against a signed local fixture. The Web backend exposes
 <code>plugin_registry_state/preview/install/update/disable/enable/rollback</code>
 actions and attaches <code>plugin_registry</code> snapshot state; the TUI adds
@@ -18,10 +18,10 @@ signing keys.
 ## Index schema
 
 The local registry document is JSON with schema identifier
-<code>automata.registry.v1</code>. Unknown fields are refused.
+<code>replen.registry.v1</code>. Unknown fields are refused.
 
     {
-      "schema": "automata.registry.v1",
+      "schema": "replen.registry.v1",
       "packages": [
         {
           "name": "acme/demo",
@@ -85,7 +85,7 @@ revocation fields are excluded so revocation can be applied independently.
 
 ## Local fixture tests
 
-<code>crates/automata-plugins/tests/registry.rs</code> builds a signed local
+<code>crates/replen-plugins/tests/registry.rs</code> builds a signed local
 index and trust file in a temporary directory and exercises:
 
 - signature verification, exact/newest version selection and artifact digest;
@@ -95,10 +95,10 @@ index and trust file in a temporary directory and exercises:
 - incompatible host range, manifest/schema versions, unknown versions and
   malformed index documents.
 
-Run targeted checks from <code>automata-base</code>:
+Run targeted checks from <code>replen-base</code>:
 
-    cargo test --locked --offline -p automata-plugins --test registry
-    cargo clippy --locked --offline -p automata-plugins --all-targets -- -D warnings
+    cargo test --locked --offline -p replen-plugins --test registry
+    cargo clippy --locked --offline -p replen-plugins --all-targets -- -D warnings
 
 See [plugin-authoring.md](plugin-authoring.md) and
 [permissions.md](permissions.md) for manifest capabilities and trust boundaries.
@@ -108,22 +108,22 @@ See [plugin-authoring.md](plugin-authoring.md) and
 The CLI verifies the local index/trust pair, caches immutable artifacts and swaps
 the discovered plugin directory atomically; workspace config is preserved.
 
-    automata plugins preview acme/demo --index index.json --trust plugin-trust.toml --json
-    automata plugins install acme/demo --index index.json --trust plugin-trust.toml --version 0.1.0
-    automata plugins update acme/demo --index index.json --trust plugin-trust.toml
-    automata plugins disable acme/demo
-    automata plugins enable acme/demo
-    automata plugins rollback acme/demo --index index.json --trust plugin-trust.toml
+    replen plugins preview acme/demo --index index.json --trust plugin-trust.toml --json
+    replen plugins install acme/demo --index index.json --trust plugin-trust.toml --version 0.1.0
+    replen plugins update acme/demo --index index.json --trust plugin-trust.toml
+    replen plugins disable acme/demo
+    replen plugins enable acme/demo
+    replen plugins rollback acme/demo --index index.json --trust plugin-trust.toml
 
 State, bounded lifecycle audit entries (action, package, versions, digest,
 capabilities, timestamp) and immutable artifact copies live under
-<code>.automata/state/registry/</code>; installed plugins live under
-<code>.automata/plugins/&lt;manifest-name&gt;/</code>. Rollback requires prior
+<code>.replen/state/registry/</code>; installed plugins live under
+<code>.replen/plugins/&lt;manifest-name&gt;/</code>. Rollback requires prior
 history and re-verifies revocation/signature metadata, and updates refuse
 downgrades. Operations use only the local index/trust/artifact fixture with no
 network fetch: a missing or unavailable index/artifact fails closed without
 mutating installed state, while re-enable verifies the immutable cache digest
-and works offline. CLI end-to-end coverage in <code>automata-daemon</code>
+and works offline. CLI end-to-end coverage in <code>replen-daemon</code>
 <code>tests/registry.rs</code> exercises signed install/update/disable/enable/
 rollback plus tampered, revoked, incompatible and capability-escalated packages.
 
@@ -135,8 +135,8 @@ rollback plus tampered, revoked, incompatible and capability-escalated packages.
   <code>plugin_registry_enable</code> and <code>plugin_registry_rollback</code>;
   snapshots include installed state and available index packages under
   <code>plugin_registry</code>. The local index/trust defaults are
-  <code>.automata/registry/index.json</code> and
-  <code>.automata/registry/plugin-trust.toml</code> under the workspace.
+  <code>.replen/registry/index.json</code> and
+  <code>.replen/registry/plugin-trust.toml</code> under the workspace.
 - TUI: the command palette lists registry preview/install/update/disable/enable/
   rollback actions from snapshot state.
 - GUI: the inspector has a Registry tab with installed package controls and

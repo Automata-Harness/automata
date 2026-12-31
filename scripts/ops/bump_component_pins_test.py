@@ -73,15 +73,15 @@ def make_umbrella(
     versions.write_text(
         "# fixture pins\n"
         "[components]\n"
-        '"components/base" = { repo = "automata-base", kind = "base", '
-        'url = "../automata-base.git", commit = "' + old_sha + '", '
+        '"components/base" = { repo = "replen-base", kind = "base", '
+        'url = "../replen-base.git", commit = "' + old_sha + '", '
         'branch = "main" }\n',
         encoding="utf-8",
     )
     (root / ".gitmodules").write_text(
         '[submodule "components/base"]\n'
         "\tpath = components/base\n"
-        "\turl = ../automata-base.git\n"
+        "\turl = ../replen-base.git\n"
         "\tbranch = main\n",
         encoding="utf-8",
     )
@@ -89,7 +89,7 @@ def make_umbrella(
         '[workspace]\nresolver = "3"\nmembers = ["crates/*"]\n',
         encoding="utf-8",
     )
-    for crate in ("automata-bench", "automata-coord"):
+    for crate in ("replen-bench", "replen-coord"):
         crate_dir = root / "crates" / crate
         crate_dir.mkdir(parents=True)
         (crate_dir / "Cargo.toml").write_text(
@@ -97,8 +97,8 @@ def make_umbrella(
             f'name = "{crate}"\n'
             'version = "0.1.0"\n'
             "[dependencies]\n"
-            "automata-core = { git = "
-            '"https://github.com/Automata-Harness/automata-base.git", '
+            "replen-core = { git = "
+            '"https://github.com/replen-harness/replen-base.git", '
             f'rev = "{old_sha}" }}\n',
             encoding="utf-8",
         )
@@ -106,9 +106,9 @@ def make_umbrella(
         "# fixture lock\n"
         "version = 4\n"
         "[[package]]\n"
-        'name = "automata-core"\n'
+        'name = "replen-core"\n'
         'version = "0.1.0"\n'
-        'source = "git+https://github.com/Automata-Harness/automata-base.git'
+        'source = "git+https://github.com/replen-harness/replen-base.git'
         f'?rev={old_sha}#{old_sha}"\n',
         encoding="utf-8",
     )
@@ -155,8 +155,8 @@ def snapshot(root: pathlib.Path, env: dict[str, str]) -> dict[str, str]:
             "versions.toml",
             ".gitmodules",
             "Cargo.lock",
-            "crates/automata-bench/Cargo.toml",
-            "crates/automata-coord/Cargo.toml",
+            "crates/replen-bench/Cargo.toml",
+            "crates/replen-coord/Cargo.toml",
         )
     }
     files["gitlink"] = git(root, env, "ls-files", "-s", "components/base")
@@ -199,7 +199,7 @@ def check_dry_run_and_bump(tmp: pathlib.Path, env: dict[str, str]) -> list[str]:
         problems.append(f"dry-run failed: {dry.returncode} {dry.stdout} {dry.stderr}")
     if snapshot(root, env) != before:
         problems.append("dry-run mutated the fixture")
-    result = run_script(root, env, "--target", f"automata-base={NEW}")
+    result = run_script(root, env, "--target", f"replen-base={NEW}")
     if result.returncode != 0:
         problems.append(f"bump failed: {result.returncode} {result.stderr}")
         return problems
@@ -210,7 +210,7 @@ def check_dry_run_and_bump(tmp: pathlib.Path, env: dict[str, str]) -> list[str]:
     modules = (root / ".gitmodules").read_text(encoding="utf-8")
     if "branch = dev" not in modules or "branch = main" in modules:
         problems.append(".gitmodules branch not updated")
-    for crate in ("automata-bench", "automata-coord"):
+    for crate in ("replen-bench", "replen-coord"):
         manifest = (root / "crates" / crate / "Cargo.toml").read_text(encoding="utf-8")
         if f'rev = "{NEW}"' not in manifest or OLD in manifest:
             problems.append(f"{crate} Cargo.toml rev not updated")
@@ -233,7 +233,7 @@ def check_default_dev_resolution(tmp: pathlib.Path, env: dict[str, str]) -> list
     target = git(work, env, "rev-parse", "HEAD").strip()
     remotes = tmp / "remotes"
     remotes.mkdir(exist_ok=True)
-    bare = remotes / "automata-base.git"
+    bare = remotes / "replen-base.git"
     git(tmp, env, "init", "--bare", "-q", str(bare))
     git(work, env, "push", "-q", str(bare), "dev:dev")
     root = make_umbrella(tmp, env, "default", OLD_DEFAULT, with_origin=True)

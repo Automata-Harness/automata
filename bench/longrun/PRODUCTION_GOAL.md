@@ -1,4 +1,4 @@
-# Production-readiness loop for the Automata harness
+# Production-readiness loop for the Replen harness
 
 This file is the loop specification the `/goal` command binds to. It is a
 contract, not a suggestion: every goal turn re-reads it, the latest report and
@@ -13,13 +13,13 @@ is lost because the report and ledger are durable.
 
 ## 2. Goal
 
-Converge the Automata harness to production readiness by designing long-lived,
+Converge the Replen harness to production readiness by designing long-lived,
 long-horizon tests, implementing them, running them, and fixing the defects
 they expose. The loop is done only when D1-D7 below are PASS with evidence.
 
 ## 3. Authority boundary
 
-- Work only in `~/workspace/automata` and its sibling repositories.
+- Work only in `~/workspace/replen` and its sibling repositories.
 - Own `bench/longrun`, `bench/reports/longrun-*.md`, `bench/longrun/LEDGER.md`
   and the fixes those cells prove. Do not touch unrelated work.
 - Never make a repository public, publish a package, or enable public Pages.
@@ -45,9 +45,9 @@ Every gate is PASS with a command, its exit code and an artifact path.
   followed by `--resume`, completes the audit exactly. Graceful cancel still
   resumes exactly.
 - **D4 data boundary.** A cell that reads `../*` or
-  `.automata/sessions/*/http/*` is refused by the capability host.
-- **D5 install.** A clean prefix runs `automata run` without a manual
-  `AUTOMATA_PYTHON_PATH`, or `automata doctor` names the missing path and the
+  `.replen/sessions/*/http/*` is refused by the capability host.
+- **D5 install.** A clean prefix runs `replen run` without a manual
+  `REPLEN_PYTHON_PATH`, or `replen doctor` names the missing path and the
   fix. A version or dependency mismatch is fixed and retested, never reported.
 - **D6 gates.** `bash scripts/ci/gates.sh` exits 0 in every touched repo, and
   no test was weakened to get there.

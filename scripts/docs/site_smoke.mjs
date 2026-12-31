@@ -23,7 +23,7 @@ if (!siteDir || !fs.existsSync(path.join(siteDir, 'next', 'index.html'))) {
 }
 const candidates = [
   process.env.PLAYWRIGHT_MODULE,
-  path.resolve(repoRoot, '..', 'automata-daemon', 'tests', 'web', 'node_modules', 'playwright'),
+  path.resolve(repoRoot, '..', 'replen-daemon', 'tests', 'web', 'node_modules', 'playwright'),
   path.resolve(repoRoot, 'components', 'daemon', 'tests', 'web', 'node_modules', 'playwright'),
 ].filter(Boolean);
 let playwright = null;
@@ -80,7 +80,7 @@ try {
   });
   const page = await context.newPage();
   await page.goto(base + '/next/index.html', { waitUntil: 'networkidle' });
-  assert((await page.title()).includes('Automata docs'), 'title missing version');
+  assert((await page.title()).includes('Replen docs'), 'title missing version');
   assert((await page.locator('main#main-content').count()) === 1, 'missing single main landmark');
   assert(
     (await page.locator("nav[aria-label='Documentation']").count()) === 1,
@@ -143,7 +143,7 @@ try {
   console.log(
     JSON.stringify(
       {
-        schema: 'automata.docs-site-smoke.v1',
+        schema: 'replen.docs-site-smoke.v1',
         page: 'next/index.html',
         skip_link_focus: true,
         search_results: resultCount,

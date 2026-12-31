@@ -3,7 +3,7 @@
 Durable automations let users and plugins run typed actions from a cron
 schedule, fixed interval, typed event match or explicit manual invocation. The
 store is schema version 1 and lives under the workspace ignored state directory
-at `.automata/state/automations/state.json`; writes are atomic temp-file +
+at `.replen/state/automations/state.json`; writes are atomic temp-file +
 fsync + rename with owner-only permissions (0600 on Unix). A corrupt file is
 quarantined beside the state file and the daemon starts with an empty store.
 
@@ -86,13 +86,13 @@ pause/resume and approval decisions; snapshots include `automations`.
 CLI:
 
 ```sh
-automata automations list --root . [--json]
-automata automations create daily-review --root . --name "Daily review" \
+replen automations list --root . [--json]
+replen automations create daily-review --root . --name "Daily review" \
   --trigger '{"type":"cron","expression":"0 9 * * 1-5","timezone":"Europe/Berlin"}' \
   --action '{"type":"prompt","text":"Review open work","mode":"queue"}'
-automata automations enable|disable|delete <id> --root .
-automata automations run-now <id> --root .
-automata automations logs [id] --root .
+replen automations enable|disable|delete <id> --root .
+replen automations run-now <id> --root .
+replen automations logs [id] --root .
 ```
 
 The CLI `run-now` executes host effects and plugin command/action automations

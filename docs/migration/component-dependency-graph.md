@@ -4,82 +4,82 @@ Generated from frozen snapshot manifests.
 
 ## Internal crate edges
 
-- `automata-addons` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-agent` (automata-base): `automata-budget`, `automata-context`, `automata-core`, `automata-errors`, `automata-provider`, `automata-secrets`
-- `automata-agent-skills` (automata-base): `automata-core`, `automata-testkit`
-- `automata-app` (automata-base): `automata-core`, `automata-proto`, `automata-testkit`
-- `automata-bench` (automata): `automata-budget`, `automata-core`, `automata-events`, `automata-store`, `automata-telemetry`, `automata-testkit`
-- `automata-bridge` (automata-base): `automata-core`, `automata-embed`, `automata-errors`, `automata-graph`, `automata-kernel`, `automata-knowledge`, `automata-labels`, `automata-research`, `automata-testkit`
-- `automata-budget` (automata-base): `automata-core`, `automata-errors`
-- `automata-canvas` (automata-base): `automata-core`, `automata-graph`
-- `automata-cli` (automata-daemon): `automata-addons`, `automata-agent`, `automata-agent-skills`, `automata-bridge`, `automata-budget`, `automata-canvas`, `automata-client`, `automata-config`, `automata-core`, `automata-coverage`, `automata-errors`, `automata-evals`, `automata-events`, `automata-events`, `automata-graph`, `automata-index`, `automata-kernel`, `automata-knowledge`, `automata-labels`, `automata-lsp`, `automata-mcp`, `automata-net`, `automata-permissions`, `automata-plan`, `automata-plugins`, `automata-provider`, `automata-repl-mcp`, `automata-repl-tools`, `automata-routing`, `automata-sandbox`, `automata-secrets`, `automata-session`, `automata-skills`, `automata-store`, `automata-store`, `automata-telemetry`, `automata-testkit`, `automata-tools`, `automata-ui`, `automata-vault`, `automata-vault-tools`, `automata-workflow-host`, `automata-workspace`
-- `automata-client` (automata-base): `automata-config`, `automata-core`, `automata-proto`, `automata-testkit`
-- `automata-config` (automata-base): `automata-core`, `automata-errors`, `automata-permissions`, `automata-testkit`
-- `automata-context` (automata-base): `automata-core`, `automata-errors`, `automata-provider`
-- `automata-coord` (automata): `automata-core`, `automata-errors`, `automata-graph`, `automata-plan`, `automata-scheduler`, `automata-testkit`
-- `automata-coverage` (automata-base): `automata-core`, `automata-errors`, `automata-graph`, `automata-plan`, `automata-testkit`, `automata-vault`
-- `automata-daemon` (automata-daemon): `automata-agent`, `automata-app`, `automata-bridge`, `automata-budget`, `automata-cli`, `automata-config`, `automata-context`, `automata-core`, `automata-errors`, `automata-events`, `automata-events`, `automata-graph`, `automata-kernel`, `automata-knowledge`, `automata-lsp`, `automata-mcp`, `automata-net`, `automata-orchestrator`, `automata-permissions`, `automata-plan`, `automata-proto`, `automata-provider`, `automata-questions`, `automata-repl-mcp`, `automata-repl-tools`, `automata-roles`, `automata-sandbox`, `automata-secrets`, `automata-skills`, `automata-store`, `automata-testkit`, `automata-tools`, `automata-vault`, `automata-vault-tools`, `automata-web`, `automata-workflow-host`
-- `automata-decide` (automata-base): `automata-core`, `automata-errors`, `automata-policy`
-- `automata-delegates` (automata-base): `automata-core`, `automata-errors`, `automata-kernel`, `automata-permissions`, `automata-roles`, `automata-testkit`
-- `automata-docs` (automata-base): `automata-graph`, `automata-net`, `automata-scip`, `automata-testkit`
-- `automata-embed` (automata-base): `automata-core`, `automata-errors`
-- `automata-errors` (automata-base): `automata-core`, `automata-testkit`
-- `automata-evals` (automata-base): `automata-agent`, `automata-budget`, `automata-core`, `automata-errors`, `automata-provider`, `automata-testkit`
-- `automata-events` (automata-base): `automata-core`
-- `automata-extract` (automata-base): `automata-core`, `automata-errors`, `automata-graph`, `automata-scip`, `automata-testkit`
-- `automata-git` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-graph` (automata-base): `automata-core`, `automata-errors`, `automata-plan`, `automata-testkit`
-- `automata-gui` (automata-gui): `automata-ui`, `automata-web`
-- `automata-index` (automata-base): `automata-core`, `automata-errors`, `automata-extract`, `automata-graph`, `automata-testkit`, `automata-workspace`
-- `automata-instructions` (automata-base): `automata-core`, `automata-errors`
-- `automata-kernel` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-knowledge` (automata-base): `automata-bridge`, `automata-core`, `automata-errors`, `automata-extract`, `automata-graph`, `automata-kernel`, `automata-labels`, `automata-permissions`, `automata-testkit`, `automata-vault`
-- `automata-labels` (automata-base): `automata-core`, `automata-embed`, `automata-errors`, `automata-graph`
-- `automata-lsp` (automata-base): `automata-bridge`, `automata-config`, `automata-core`, `automata-errors`, `automata-kernel`, `automata-testkit`
-- `automata-mcp` (automata-base): `automata-core`, `automata-errors`, `automata-net`, `automata-permissions`, `automata-sandbox`, `automata-secrets`, `automata-testkit`
-- `automata-merge` (automata-base): `automata-core`, `automata-errors`, `automata-git`, `automata-testkit`
-- `automata-net` (automata-base): `automata-core`, `automata-errors`, `automata-permissions`, `automata-secrets`, `automata-testkit`
-- `automata-orchestrator` (automata-base): `automata-core`, `automata-decide`, `automata-errors`, `automata-plan`
-- `automata-permissions` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-plan` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-plugins` (automata-base): `automata-core`, `automata-testkit`
-- `automata-policy` (automata-base): `automata-core`
-- `automata-proto` (automata-base): `automata-core`, `automata-errors`
-- `automata-provider` (automata-base): `automata-core`, `automata-errors`, `automata-net`, `automata-testkit`
-- `automata-questions` (automata-base): `automata-core`, `automata-errors`, `automata-roles`, `automata-testkit`
-- `automata-repl-mcp` (automata-base): `automata-core`, `automata-testkit`
-- `automata-repl-tools` (automata-base): `automata-core`, `automata-testkit`
-- `automata-research` (automata-base): `automata-bridge`, `automata-core`, `automata-kernel`, `automata-net`, `automata-permissions`, `automata-testkit`
-- `automata-resolve` (automata-base): `automata-core`, `automata-errors`, `automata-graph`
-- `automata-roles` (automata-base): `automata-core`, `automata-errors`
-- `automata-routing` (automata-base): `automata-budget`, `automata-config`, `automata-core`, `automata-errors`, `automata-provider`
-- `automata-sandbox` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-sandbox-exec` (automata-base): `automata-sandbox`, `automata-testkit`
-- `automata-scheduler` (automata-base): `automata-budget`, `automata-core`, `automata-graph`, `automata-plan`
-- `automata-scip` (automata-base): `automata-core`, `automata-errors`, `automata-extract`, `automata-graph`, `automata-testkit`
-- `automata-secrets` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-session` (automata-base): `automata-core`, `automata-events`, `automata-store`
-- `automata-shell` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-skills` (automata-base): `automata-core`, `automata-errors`, `automata-events`, `automata-testkit`
-- `automata-store` (automata-base): `automata-core`, `automata-errors`, `automata-events`, `automata-testkit`
-- `automata-telemetry` (automata-base): `automata-core`, `automata-events`
-- `automata-testkit` (automata-base): `automata-config`, `automata-core`
-- `automata-tools` (automata-base): `automata-bridge`, `automata-core`, `automata-errors`, `automata-extract`, `automata-kernel`, `automata-lsp`, `automata-mcp`, `automata-net`, `automata-permissions`, `automata-secrets`, `automata-shell`, `automata-testkit`, `automata-workspace`
-- `automata-tui` (automata-tui): `automata-ui`, `automata-web`
-- `automata-tui-mcp` (automata-tui): `automata-mcp`
-- `automata-ui-web` (automata-daemon): `automata-ui`
-- `automata-vault` (automata-base): `automata-core`, `automata-errors`, `automata-graph`, `automata-labels`, `automata-permissions`, `automata-testkit`
-- `automata-vault-tools` (automata-base): `automata-bridge`, `automata-kernel`, `automata-permissions`, `automata-testkit`, `automata-vault`
-- `automata-wasm` (automata-base): `automata-addons`, `automata-core`, `automata-errors`, `automata-testkit`
-- `automata-web` (automata-daemon): `automata-core`, `automata-plugins`, `automata-proto`, `automata-provider`, `automata-secrets`, `automata-testkit`, `automata-ui`
-- `automata-workflow-host` (automata-base): `automata-agent`, `automata-budget`, `automata-config`, `automata-core`, `automata-kernel`, `automata-orchestrator`, `automata-plan`, `automata-proto`, `automata-provider`, `automata-questions`, `automata-roles`, `automata-testkit`
-- `automata-workspace` (automata-base): `automata-core`, `automata-errors`, `automata-testkit`
+- `replen-addons` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-agent` (replen-base): `replen-budget`, `replen-context`, `replen-core`, `replen-errors`, `replen-provider`, `replen-secrets`
+- `replen-agent-skills` (replen-base): `replen-core`, `replen-testkit`
+- `replen-app` (replen-base): `replen-core`, `replen-proto`, `replen-testkit`
+- `replen-bench` (replen): `replen-budget`, `replen-core`, `replen-events`, `replen-store`, `replen-telemetry`, `replen-testkit`
+- `replen-bridge` (replen-base): `replen-core`, `replen-embed`, `replen-errors`, `replen-graph`, `replen-kernel`, `replen-knowledge`, `replen-labels`, `replen-research`, `replen-testkit`
+- `replen-budget` (replen-base): `replen-core`, `replen-errors`
+- `replen-canvas` (replen-base): `replen-core`, `replen-graph`
+- `replen-cli` (replen-daemon): `replen-addons`, `replen-agent`, `replen-agent-skills`, `replen-bridge`, `replen-budget`, `replen-canvas`, `replen-client`, `replen-config`, `replen-core`, `replen-coverage`, `replen-errors`, `replen-evals`, `replen-events`, `replen-events`, `replen-graph`, `replen-index`, `replen-kernel`, `replen-knowledge`, `replen-labels`, `replen-lsp`, `replen-mcp`, `replen-net`, `replen-permissions`, `replen-plan`, `replen-plugins`, `replen-provider`, `replen-repl-mcp`, `replen-repl-tools`, `replen-routing`, `replen-sandbox`, `replen-secrets`, `replen-session`, `replen-skills`, `replen-store`, `replen-store`, `replen-telemetry`, `replen-testkit`, `replen-tools`, `replen-ui`, `replen-vault`, `replen-vault-tools`, `replen-workflow-host`, `replen-workspace`
+- `replen-client` (replen-base): `replen-config`, `replen-core`, `replen-proto`, `replen-testkit`
+- `replen-config` (replen-base): `replen-core`, `replen-errors`, `replen-permissions`, `replen-testkit`
+- `replen-context` (replen-base): `replen-core`, `replen-errors`, `replen-provider`
+- `replen-coord` (replen): `replen-core`, `replen-errors`, `replen-graph`, `replen-plan`, `replen-scheduler`, `replen-testkit`
+- `replen-coverage` (replen-base): `replen-core`, `replen-errors`, `replen-graph`, `replen-plan`, `replen-testkit`, `replen-vault`
+- `replen-daemon` (replen-daemon): `replen-agent`, `replen-app`, `replen-bridge`, `replen-budget`, `replen-cli`, `replen-config`, `replen-context`, `replen-core`, `replen-errors`, `replen-events`, `replen-events`, `replen-graph`, `replen-kernel`, `replen-knowledge`, `replen-lsp`, `replen-mcp`, `replen-net`, `replen-orchestrator`, `replen-permissions`, `replen-plan`, `replen-proto`, `replen-provider`, `replen-questions`, `replen-repl-mcp`, `replen-repl-tools`, `replen-roles`, `replen-sandbox`, `replen-secrets`, `replen-skills`, `replen-store`, `replen-testkit`, `replen-tools`, `replen-vault`, `replen-vault-tools`, `replen-web`, `replen-workflow-host`
+- `replen-decide` (replen-base): `replen-core`, `replen-errors`, `replen-policy`
+- `replen-delegates` (replen-base): `replen-core`, `replen-errors`, `replen-kernel`, `replen-permissions`, `replen-roles`, `replen-testkit`
+- `replen-docs` (replen-base): `replen-graph`, `replen-net`, `replen-scip`, `replen-testkit`
+- `replen-embed` (replen-base): `replen-core`, `replen-errors`
+- `replen-errors` (replen-base): `replen-core`, `replen-testkit`
+- `replen-evals` (replen-base): `replen-agent`, `replen-budget`, `replen-core`, `replen-errors`, `replen-provider`, `replen-testkit`
+- `replen-events` (replen-base): `replen-core`
+- `replen-extract` (replen-base): `replen-core`, `replen-errors`, `replen-graph`, `replen-scip`, `replen-testkit`
+- `replen-git` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-graph` (replen-base): `replen-core`, `replen-errors`, `replen-plan`, `replen-testkit`
+- `replen-gui` (replen-gui): `replen-ui`, `replen-web`
+- `replen-index` (replen-base): `replen-core`, `replen-errors`, `replen-extract`, `replen-graph`, `replen-testkit`, `replen-workspace`
+- `replen-instructions` (replen-base): `replen-core`, `replen-errors`
+- `replen-kernel` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-knowledge` (replen-base): `replen-bridge`, `replen-core`, `replen-errors`, `replen-extract`, `replen-graph`, `replen-kernel`, `replen-labels`, `replen-permissions`, `replen-testkit`, `replen-vault`
+- `replen-labels` (replen-base): `replen-core`, `replen-embed`, `replen-errors`, `replen-graph`
+- `replen-lsp` (replen-base): `replen-bridge`, `replen-config`, `replen-core`, `replen-errors`, `replen-kernel`, `replen-testkit`
+- `replen-mcp` (replen-base): `replen-core`, `replen-errors`, `replen-net`, `replen-permissions`, `replen-sandbox`, `replen-secrets`, `replen-testkit`
+- `replen-merge` (replen-base): `replen-core`, `replen-errors`, `replen-git`, `replen-testkit`
+- `replen-net` (replen-base): `replen-core`, `replen-errors`, `replen-permissions`, `replen-secrets`, `replen-testkit`
+- `replen-orchestrator` (replen-base): `replen-core`, `replen-decide`, `replen-errors`, `replen-plan`
+- `replen-permissions` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-plan` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-plugins` (replen-base): `replen-core`, `replen-testkit`
+- `replen-policy` (replen-base): `replen-core`
+- `replen-proto` (replen-base): `replen-core`, `replen-errors`
+- `replen-provider` (replen-base): `replen-core`, `replen-errors`, `replen-net`, `replen-testkit`
+- `replen-questions` (replen-base): `replen-core`, `replen-errors`, `replen-roles`, `replen-testkit`
+- `replen-repl-mcp` (replen-base): `replen-core`, `replen-testkit`
+- `replen-repl-tools` (replen-base): `replen-core`, `replen-testkit`
+- `replen-research` (replen-base): `replen-bridge`, `replen-core`, `replen-kernel`, `replen-net`, `replen-permissions`, `replen-testkit`
+- `replen-resolve` (replen-base): `replen-core`, `replen-errors`, `replen-graph`
+- `replen-roles` (replen-base): `replen-core`, `replen-errors`
+- `replen-routing` (replen-base): `replen-budget`, `replen-config`, `replen-core`, `replen-errors`, `replen-provider`
+- `replen-sandbox` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-sandbox-exec` (replen-base): `replen-sandbox`, `replen-testkit`
+- `replen-scheduler` (replen-base): `replen-budget`, `replen-core`, `replen-graph`, `replen-plan`
+- `replen-scip` (replen-base): `replen-core`, `replen-errors`, `replen-extract`, `replen-graph`, `replen-testkit`
+- `replen-secrets` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-session` (replen-base): `replen-core`, `replen-events`, `replen-store`
+- `replen-shell` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-skills` (replen-base): `replen-core`, `replen-errors`, `replen-events`, `replen-testkit`
+- `replen-store` (replen-base): `replen-core`, `replen-errors`, `replen-events`, `replen-testkit`
+- `replen-telemetry` (replen-base): `replen-core`, `replen-events`
+- `replen-testkit` (replen-base): `replen-config`, `replen-core`
+- `replen-tools` (replen-base): `replen-bridge`, `replen-core`, `replen-errors`, `replen-extract`, `replen-kernel`, `replen-lsp`, `replen-mcp`, `replen-net`, `replen-permissions`, `replen-secrets`, `replen-shell`, `replen-testkit`, `replen-workspace`
+- `replen-tui` (replen-tui): `replen-ui`, `replen-web`
+- `replen-tui-mcp` (replen-tui): `replen-mcp`
+- `replen-ui-web` (replen-daemon): `replen-ui`
+- `replen-vault` (replen-base): `replen-core`, `replen-errors`, `replen-graph`, `replen-labels`, `replen-permissions`, `replen-testkit`
+- `replen-vault-tools` (replen-base): `replen-bridge`, `replen-kernel`, `replen-permissions`, `replen-testkit`, `replen-vault`
+- `replen-wasm` (replen-base): `replen-addons`, `replen-core`, `replen-errors`, `replen-testkit`
+- `replen-web` (replen-daemon): `replen-core`, `replen-plugins`, `replen-proto`, `replen-provider`, `replen-secrets`, `replen-testkit`, `replen-ui`
+- `replen-workflow-host` (replen-base): `replen-agent`, `replen-budget`, `replen-config`, `replen-core`, `replen-kernel`, `replen-orchestrator`, `replen-plan`, `replen-proto`, `replen-provider`, `replen-questions`, `replen-roles`, `replen-testkit`
+- `replen-workspace` (replen-base): `replen-core`, `replen-errors`, `replen-testkit`
 
 ## Repo-level edges
 
-- `automata` -> `automata-base`
-- `automata-daemon` -> `automata-base`
-- `automata-gui` -> `automata-base`, `automata-daemon`
-- `automata-tui` -> `automata-base`, `automata-daemon`
+- `replen` -> `replen-base`
+- `replen-daemon` -> `replen-base`
+- `replen-gui` -> `replen-base`, `replen-daemon`
+- `replen-tui` -> `replen-base`, `replen-daemon`
 
 Base has no cross-component dependency edges.

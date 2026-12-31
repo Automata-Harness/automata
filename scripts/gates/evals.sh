@@ -66,7 +66,7 @@ ran_each() {
 # The fast tier first: it is what a commit pays for, and a red fast tier makes
 # the nightly numbers meaningless.
 step "evals fast"
-fixed_test_env cargo test -p automata-evals --locked --test fast >"$step_log" 2>&1 || fail
+fixed_test_env cargo test -p replen-evals --locked --test fast >"$step_log" 2>&1 || fail
 ran_each \
     the_fast_tier_passes_in_under_five_seconds \
     every_fast_eval_is_also_in_the_full_tier
@@ -75,14 +75,14 @@ pass
 # The catalogue is the recorded shape of the suite. It runs before the full
 # tier so a suite that shrank is named before its (smaller) report is printed.
 step "evals catalogue"
-fixed_test_env cargo test -p automata-evals --locked --test catalogue >"$step_log" 2>&1 || fail
+fixed_test_env cargo test -p replen-evals --locked --test catalogue >"$step_log" 2>&1 || fail
 ran_each \
     the_catalogue_matches_the_recorded_file \
     every_eval_names_a_component_and_an_action
 pass
 
 step "evals full"
-fixed_test_env cargo test -p automata-evals --locked --test full -- --nocapture >"$step_log" 2>&1 || fail
+fixed_test_env cargo test -p replen-evals --locked --test full -- --nocapture >"$step_log" 2>&1 || fail
 # The vector is the report; a run that printed none measured nothing.
 if ! grep -q '^vector ' "$step_log"; then
     printf 'the full suite ran but reported no vector\n' >&2

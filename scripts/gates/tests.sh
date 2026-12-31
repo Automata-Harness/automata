@@ -119,10 +119,10 @@ if [ "$mode" = workspace ] || [ -n "$manifest_change" ]; then
     fi
     printf 'tests: workspace mode: every crate\n'
     # The launcher is a bin-only crate the CLI's tests exec, so a cold target
-    # needs it built before a workspace test that reaches `automata-cli`. The release
+    # needs it built before a workspace test that reaches `replen-cli`. The release
     # gate builds it incidentally; this step must not depend on that ordering.
-    if [ -f crates/automata-sandbox-exec/Cargo.toml ]; then
-        cargo build -p automata-sandbox-exec --locked --quiet
+    if [ -f crates/replen-sandbox-exec/Cargo.toml ]; then
+        cargo build -p replen-sandbox-exec --locked --quiet
     fi
     exec cargo test --workspace --locked --quiet
 fi
@@ -227,8 +227,8 @@ printf 'tests: closure: %s (%s crate(s))\n' "$closure" "$closure_count"
 printf 'tests: skipped: %s (%s crate(s))\n' "${skipped:-none}" "$skipped_count"
 
 # The launcher, for the same reason as the workspace branch.
-if [ -f crates/automata-sandbox-exec/Cargo.toml ]; then
-    cargo build -p automata-sandbox-exec --locked --quiet
+if [ -f crates/replen-sandbox-exec/Cargo.toml ]; then
+    cargo build -p replen-sandbox-exec --locked --quiet
 fi
 
 set -- --locked --quiet

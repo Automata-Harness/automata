@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Opt-in read-only live smoke against a real forge repository.
 
-Set AUTOMATA_LIVE_SMOKE_REPO (owner/repo) and AUTOMATA_LIVE_SMOKE_TOKEN only on
+Set REPLEN_LIVE_SMOKE_REPO (owner/repo) and REPLEN_LIVE_SMOKE_TOKEN only on
 a trusted runner. Without them this exits 0 after printing a skip line and makes
 no network request. The token is never printed or placed in argv.
 """
@@ -19,16 +19,16 @@ from forge import ApiClient, ApiError, Auth, redact_text
 
 
 def main() -> int:
-    provider = os.environ.get("AUTOMATA_LIVE_SMOKE_PROVIDER", "github").strip()
-    repo = os.environ.get("AUTOMATA_LIVE_SMOKE_REPO", "").strip()
-    token = os.environ.get("AUTOMATA_LIVE_SMOKE_TOKEN", "").strip()
+    provider = os.environ.get("REPLEN_LIVE_SMOKE_PROVIDER", "github").strip()
+    repo = os.environ.get("REPLEN_LIVE_SMOKE_REPO", "").strip()
+    token = os.environ.get("REPLEN_LIVE_SMOKE_TOKEN", "").strip()
     if not repo or not token:
-        print("live smoke skipped: AUTOMATA_LIVE_SMOKE_REPO/TOKEN not set")
+        print("live smoke skipped: REPLEN_LIVE_SMOKE_REPO/TOKEN not set")
         return 0
     if provider not in ("github", "gitlab"):
         print("live smoke: provider must be github or gitlab", file=sys.stderr)
         return 2
-    api_base = os.environ.get("AUTOMATA_LIVE_SMOKE_API_BASE", "").strip()
+    api_base = os.environ.get("REPLEN_LIVE_SMOKE_API_BASE", "").strip()
     if not api_base:
         api_base = (
             "https://api.github.com"

@@ -25,7 +25,7 @@ import tarfile
 import tempfile
 from typing import Any
 
-SCHEMA = "automata.release.v1"
+SCHEMA = "replen.release.v1"
 SIGNATURE_ALGORITHM = "ed25519"
 CHECKSUM_PATTERN = re.compile(r"^([0-9a-f]{64})  ([A-Za-z0-9._+-]+)$")
 SAFE_MEMBER = re.compile(r"^[A-Za-z0-9._+/-]+$")
@@ -116,7 +116,7 @@ def git_value(root: pathlib.Path, *args: str, fallback: str = "") -> str:
 
 
 def read_manifest(prefix: pathlib.Path) -> dict[str, str]:
-    manifest = prefix / "lib" / "automata" / "install.sha256"
+    manifest = prefix / "lib" / "replen" / "install.sha256"
     if not manifest.is_file():
         raise ReleaseError(f"no install manifest at {manifest}")
     entries: dict[str, str] = {}
@@ -135,7 +135,7 @@ def read_manifest(prefix: pathlib.Path) -> dict[str, str]:
 
 def managed_paths(prefix: pathlib.Path) -> set[str]:
     """Return paths a manifest owns, plus the manifest itself."""
-    if not (prefix / "lib" / "automata" / "install.sha256").is_file():
+    if not (prefix / "lib" / "replen" / "install.sha256").is_file():
         return set()
     return set(read_manifest(prefix))
 
@@ -155,22 +155,22 @@ def verify_layout(
                 f"modified installed file: {relative} (expected {expected}, got {actual})"
             )
     if require_release_version is not None:
-        version_file = prefix / "lib" / "automata" / "release-version"
+        version_file = prefix / "lib" / "replen" / "release-version"
         if not version_file.is_file():
-            raise ReleaseError("installed prefix has no lib/automata/release-version")
+            raise ReleaseError("installed prefix has no lib/replen/release-version")
         got = version_file.read_text(encoding="utf-8").strip()
         if got != require_release_version:
             raise ReleaseError(
                 f"installed version {got!r} does not match expected {require_release_version!r}"
             )
-    roots = [prefix / "lib" / "automata"]
+    roots = [prefix / "lib" / "replen"]
     binaries = [
-        "automata",
-        "automatad",
-        "automata-tui",
-        "automata-gui",
-        "automata-coord",
-        "automata-sandbox-exec",
+        "replen",
+        "replend",
+        "replen-tui",
+        "replen-gui",
+        "replen-coord",
+        "replen-sandbox-exec",
     ]
     unlisted: list[str] = []
     for root in roots:
@@ -179,10 +179,10 @@ def verify_layout(
                 if not file.is_file():
                     continue
                 relative = file.relative_to(prefix).as_posix()
-                if relative == "lib/automata/install.sha256":
+                if relative == "lib/replen/install.sha256":
                     continue
                 if (
-                    relative.startswith("lib/automata/updater/")
+                    relative.startswith("lib/replen/updater/")
                     and "rollback" in relative
                 ):
                     continue
@@ -198,24 +198,24 @@ def verify_layout(
 
 
 def write_manifest(prefix: pathlib.Path, entries: dict[str, str] | None = None) -> None:
-    manifest = prefix / "lib" / "automata" / "install.sha256"
+    manifest = prefix / "lib" / "replen" / "install.sha256"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     if entries is None:
         entries = {}
-        for root in [prefix / "bin", prefix / "lib" / "automata"]:
+        for root in [prefix / "bin", prefix / "lib" / "replen"]:
             if not root.is_dir():
                 continue
             for file in sorted(root.rglob("*")):
                 if not file.is_file():
                     continue
                 relative = file.relative_to(prefix).as_posix()
-                if relative == "lib/automata/install.sha256":
+                if relative == "lib/replen/install.sha256":
                     continue
                 if relative.startswith("share/"):
                     continue
                 entries[relative] = sha256_file(file)
     lines = [
-        "# automata install manifest, format 1",
+        "# replen install manifest, format 1",
         "# <sha256>  <path relative to the prefix>",
     ]
     for relative in sorted(entries):
@@ -225,14 +225,14 @@ def write_manifest(prefix: pathlib.Path, entries: dict[str, str] | None = None) 
 
 def list_stage_files(prefix: pathlib.Path) -> list[pathlib.Path]:
     files: list[pathlib.Path] = []
-    for root in [prefix / "bin", prefix / "lib" / "automata"]:
+    for root in [prefix / "bin", prefix / "lib" / "replen"]:
         if not root.is_dir():
             continue
         for file in sorted(root.rglob("*")):
             if not file.is_file():
                 continue
             relative = file.relative_to(prefix).as_posix()
-            if relative == "lib/automata/install.sha256":
+            if relative == "lib/replen/install.sha256":
                 continue
             files.append(file)
     return files
@@ -260,8 +260,8 @@ def generate_sbom(
                 "version": version,
                 "hashes": [{"alg": "SHA-256", "content": sha256_file(file)}],
                 "properties": [
-                    {"name": "automata:license", "value": "MIT OR Apache-2.0"},
-                    {"name": "automata:tag", "value": tag},
+                    {"name": "replen:license", "value": "MIT OR Apache-2.0"},
+                    {"name": "replen:tag", "value": tag},
                 ],
             }
         )
@@ -300,24 +300,24 @@ def generate_sbom(
                 "components": [
                     {
                         "type": "application",
-                        "name": "automata-release",
+                        "name": "replen-release",
                         "version": "1",
                     }
                 ]
             },
             "component": {
                 "type": "application",
-                "bom-ref": f"pkg:generic/automata@{version}?target={target}",
-                "name": "automata",
+                "bom-ref": f"pkg:generic/replen@{version}?target={target}",
+                "name": "replen",
                 "version": version,
                 "licenses": [
                     {"license": {"id": "MIT"}},
                     {"license": {"id": "Apache-2.0"}},
                 ],
                 "properties": [
-                    {"name": "automata:tag", "value": tag},
-                    {"name": "automata:target", "value": target},
-                    {"name": "automata:git_commit", "value": commit},
+                    {"name": "replen:tag", "value": tag},
+                    {"name": "replen:target", "value": target},
+                    {"name": "replen:git_commit", "value": commit},
                 ],
             },
         },
@@ -342,7 +342,7 @@ def generate_provenance(
         subjects.append({"name": file.name, "digest": {"sha256": sha256_file(file)}})
     dependencies = [
         {
-            "uri": "git+https://github.com/Automata-Harness/automata.git",
+            "uri": "git+https://github.com/replen-harness/replen.git",
             "digest": {"gitCommit": commit},
         }
     ]
@@ -364,7 +364,7 @@ def generate_provenance(
         if sub_commit:
             dependencies.append(
                 {
-                    "uri": f"git+https://github.com/Automata-Harness/automata.git/{sub}",
+                    "uri": f"git+https://github.com/replen-harness/replen.git/{sub}",
                     "digest": {"gitCommit": sub_commit},
                 }
             )
@@ -374,7 +374,7 @@ def generate_provenance(
         "predicateType": "https://slsa.dev/provenance/v1",
         "predicate": {
             "buildDefinition": {
-                "buildType": "https://automata.local/release-build/v1",
+                "buildType": "https://replen.local/release-build/v1",
                 "externalParameters": {
                     "tag": tag,
                     "version": version,
