@@ -1,17 +1,20 @@
-# Ruleset policy (rulesets-as-code). Apply only after the private org exists.
-# Evaluate on automata-staging before promoting to Active.
+# Ruleset policy (rulesets-as-code). Evaluate on automata-staging, then apply
+# with --org Automata-Harness --apply after the public flip.
+# dev is linear and requires ci-required. main accepts the release merge commit
+# and requires ci-required plus source-is-release. No approving reviews and no
+# bypass actors.
 [policy]
 required_check = "ci-required"
 owner = "flouffy0"
-main_extra_checks = ["source-is-release", "owner-approval"]
+main_extra_checks = ["source-is-release"]
 
 [ruleset.dev]
 target = "branch"
 include = ["refs/heads/dev"]
 enforcement = "active"
-required_approving_review_count = 1
-require_latest_push = true
-dismiss_stale = true
+required_approving_review_count = 0
+require_latest_push = false
+dismiss_stale = false
 require_conversation_resolution = true
 require_linear_history = true
 block_force_push = true
@@ -21,11 +24,11 @@ block_deletion = true
 target = "branch"
 include = ["refs/heads/main"]
 enforcement = "active"
-required_approving_review_count = 1
-require_latest_push = true
-dismiss_stale = true
+required_approving_review_count = 0
+require_latest_push = false
+dismiss_stale = false
 require_conversation_resolution = true
-require_linear_history = true
+require_linear_history = false
 block_force_push = true
 block_deletion = true
 

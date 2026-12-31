@@ -163,8 +163,6 @@ scripts/gates/workflow.sh
 scripts/gates/workspace_census.py
 scripts/install-hooks.sh
 scripts/ops/apply_labels.py
-scripts/ops/owner_approval.py
-scripts/ops/owner_approval_test.py
 scripts/ops/rulesets.py
 scripts/ops/rulesets_test.py
 scripts/ops/source_is_release.py
