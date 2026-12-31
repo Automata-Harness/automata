@@ -73,7 +73,7 @@ use automata_graph::api::{
 use automata_graph::queries;
 use automata_graph::{GraphError, path_in};
 use automata_plan::Glob;
-use automata_scheduler::{ImpactIndex, ImpactOverlap, ImpactSet};
+use automata_scheduler::{Completeness, ImpactIndex, ImpactOverlap, ImpactSet};
 
 /// One item's claim on the tree: its board id and every scope glob it declares.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -299,7 +299,11 @@ pub fn impact_conflicts(workspace: &Path, scopes: &[Scope]) -> Result<Report, Co
             .map(|glob| glob.as_str().to_owned())
             .collect();
         let answer = scope_subgraph(&conn, &globs, WORKSPACE_LIMIT).map_err(CoordError::Graph)?;
-        let complete = answer.closure.is_complete();
+        let completeness = if answer.closure.is_complete() {
+            Completeness::Complete
+        } else {
+            Completeness::Incomplete
+        };
         if answer.closure.is_truncated() {
             cuts.push(CutScope {
                 id: scope.id.clone(),
@@ -310,7 +314,7 @@ pub fn impact_conflicts(workspace: &Path, scopes: &[Scope]) -> Result<Report, Co
         }
         impacts.push(ImpactSet::new(
             answer.subgraph.nodes.iter().map(|node| node.id.clone()),
-            complete,
+            completeness,
         ));
     }
     let mut conflicts = Vec::new();
