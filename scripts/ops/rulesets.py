@@ -52,7 +52,7 @@ def build_ruleset(policy: dict, name: str) -> dict:
                         "required_approving_review_count"
                     ],
                     "dismiss_stale_reviews_on_push": data["dismiss_stale"],
-                    "require_code_owner_review": False,
+                    "require_code_owner_review": data["require_code_owner_review"],
                     "require_last_push_approval": data["require_latest_push"],
                     "required_review_thread_resolution": data[
                         "require_conversation_resolution"
@@ -66,7 +66,9 @@ def build_ruleset(policy: dict, name: str) -> dict:
             rules.append({"type": "non_fast_forward"})
         if data["block_deletion"]:
             rules.append({"type": "deletion"})
-        checks = [policy["policy"]["required_check"]]
+        checks = list(
+            policy["policy"].get("dev_checks", [policy["policy"]["required_check"]])
+        )
         if name == "main":
             checks.extend(policy["policy"]["main_extra_checks"])
         rules.append(

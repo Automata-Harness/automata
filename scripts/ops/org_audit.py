@@ -98,6 +98,29 @@ def team_problems(
     return problems
 
 
+def collaborator_problems(
+    repo: str, collaborators: list[dict[str, object]], allowed: set[str]
+) -> list[str]:
+    """Return direct collaborators holding write access outside the teams."""
+    problems: list[str] = []
+    for item in collaborators:
+        login = str(item.get("login", ""))
+        permissions = item.get("permissions") or {}
+        if not isinstance(permissions, dict):
+            problems.append(f"{repo}: collaborator {login} malformed permissions")
+            continue
+        if (
+            permissions.get("admin")
+            or permissions.get("push")
+            or permissions.get("maintain")
+        ):
+            if login not in allowed:
+                problems.append(
+                    f"{repo}: collaborator {login} has write/admin outside owners/maintainers"
+                )
+    return problems
+
+
 def label_problems(repo: str, labels: set[str], expected: set[str]) -> list[str]:
     """Return labels declared in labels.yml but absent remotely."""
     return [f"{repo}: label {name} missing" for name in sorted(expected - labels)]
@@ -172,6 +195,25 @@ def audit(org: str, owner: str) -> list[str]:
         else []
     )
     problems.extend(team_problems(team_repos, logins, owner))
+    maintainer_members = gh([f"orgs/{org}/teams/maintainers/members"])
+    maintainers = (
+        [
+            str(item.get("login"))
+            for item in maintainer_members
+            if isinstance(item, dict)
+        ]
+        if isinstance(maintainer_members, list)
+        else []
+    )
+    allowed = set(logins) | set(maintainers)
+    for repo in PUBLIC_REPOS:
+        if repo not in by_name:
+            continue
+        collaborators = gh(
+            [f"repos/{org}/{repo}/collaborators?per_page=100", "--paginate"]
+        )
+        entries = collaborators if isinstance(collaborators, list) else []
+        problems.extend(collaborator_problems(repo, entries, allowed))
     return problems
 
 
@@ -200,6 +242,18 @@ def main() -> int:
             return 1
         if not team_problems({}, [], "flouffy0"):
             print("org-audit self-test: missing owner team accepted", file=sys.stderr)
+            return 1
+        if not collaborator_problems(
+            "demo", [{"login": "stranger", "permissions": {"push": True}}], {"flouffy0"}
+        ):
+            print("org-audit self-test: outside collaborator accepted", file=sys.stderr)
+            return 1
+        if collaborator_problems(
+            "demo",
+            [{"login": "maintainer", "permissions": {"push": True}}],
+            {"maintainer"},
+        ):
+            print("org-audit self-test: team collaborator rejected", file=sys.stderr)
             return 1
         print("org-audit self-test ok")
         return 0

@@ -1,20 +1,23 @@
 # Ruleset policy (rulesets-as-code). Evaluate on automata-staging, then apply
 # with --org Automata-Harness --apply after the public flip.
-# dev is linear and requires ci-required. main accepts the release merge commit
-# and requires ci-required plus source-is-release. No approving reviews and no
-# bypass actors.
+# dev is linear and requires ci-required plus security checks; main accepts the
+# release merge commit from dev and requires ci-required, security checks and
+# source-is-release. Every PR requires one owner/maintainer approval through
+# CODEOWNERS. No bypass actors.
 [policy]
 required_check = "ci-required"
 owner = "flouffy0"
+dev_checks = ["ci-required", "secret-scan", "dependency-review"]
 main_extra_checks = ["source-is-release"]
 
 [ruleset.dev]
 target = "branch"
 include = ["refs/heads/dev"]
 enforcement = "active"
-required_approving_review_count = 0
-require_latest_push = false
-dismiss_stale = false
+required_approving_review_count = 1
+require_code_owner_review = true
+require_latest_push = true
+dismiss_stale = true
 require_conversation_resolution = true
 require_linear_history = true
 block_force_push = true
@@ -24,9 +27,10 @@ block_deletion = true
 target = "branch"
 include = ["refs/heads/main"]
 enforcement = "active"
-required_approving_review_count = 0
-require_latest_push = false
-dismiss_stale = false
+required_approving_review_count = 1
+require_code_owner_review = true
+require_latest_push = true
+dismiss_stale = true
 require_conversation_resolution = true
 require_linear_history = false
 block_force_push = true
