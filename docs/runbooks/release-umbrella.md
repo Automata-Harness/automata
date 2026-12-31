@@ -26,3 +26,35 @@
    with `packaging/install-release.sh`, run `automata --version` and
    `automata doctor`, exercise `automata-update check` / `rollback`, uninstall,
    and run `scripts/ops/visibility_policy.py`.
+
+## Publishing the 68 crates (owner-gated)
+
+The first crates.io publication is owner-gated: create the scoped bootstrap
+`CARGO_REGISTRY_TOKEN` per
+[production-activation.md](production-activation.md) before running the
+publish script. No crates are published yet; this section documents the
+intended procedure only.
+
+The script publishes the 65 `automata-base` crates in Cargo dependency order,
+starting with the `automata-core` canary, then `automata-cli`, `automata-tui`
+and `automata-tui-mcp`. It runs `cargo publish -p <crate> --locked` one crate
+at a time and writes a checkpoint atomically after each success (default
+`~/.cache/automata/publish-checkpoint.json`, or `--checkpoint PATH`). An HTTP
+429 response is retried after `Retry-After`, or a bounded exponential backoff
+when the header is absent. A crate version that already exists on crates.io is
+recorded as an idempotent success; any other failure stops the run. The token
+is read only from `CARGO_REGISTRY_TOKEN`, never from arguments or files.
+
+```sh
+bash scripts/release/publish-workspace.sh --help
+bash scripts/release/publish-workspace.sh --dry-run
+CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh --canary
+CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh
+CARGO_REGISTRY_TOKEN=... bash scripts/release/publish-workspace.sh --from automata-errors
+```
+
+Use `--workspace PATH` (repeatable) to point at sibling `automata-base`,
+`automata-daemon` and `automata-tui` checkouts instead of the umbrella
+submodules. crates.io allows 5 new crates in a burst and then 1 new crate per
+10 minutes, so the full 68-crate run is expected to take roughly 10-12 hours;
+rerunning the same command resumes from the checkpoint after an interruption.

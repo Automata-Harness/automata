@@ -17,3 +17,4 @@ for test in scripts/ops/rulesets_test.py scripts/ops/source_is_release_test.py s
     python3 "$test"
 done
 python3 packaging/release_test.py
+python3 scripts/release/publish_workspace_test.py
