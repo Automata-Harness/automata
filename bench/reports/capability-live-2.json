@@ -354,9 +354,9 @@
       "provenance": {
         "model": "deepseek-v4.1-flash",
         "plugins": [
-          "https://github.com/Automata-Harness/replen-plugin-goal",
-          "https://github.com/Automata-Harness/replen-plugin-todo",
-          "https://github.com/Automata-Harness/replen-plugin-ui-panels"
+          "https://github.com/replen-harness/replen-plugin-goal",
+          "https://github.com/replen-harness/replen-plugin-todo",
+          "https://github.com/replen-harness/replen-plugin-ui-panels"
         ],
         "provider": "opencode",
         "runtime": "replend serve + replen-web /api/action"

@@ -28,7 +28,7 @@ jobs:
         with:
           app-id: ${{ secrets.AUTOMATA_APP_ID }}
           private-key: ${{ secrets.AUTOMATA_APP_PRIVATE_KEY }}
-          owner: Automata-Harness
+          owner: replen-harness
       - name: Configure authenticated git access
         env:
           APP_TOKEN: ${{ steps.app.outputs.token }}
@@ -39,7 +39,7 @@ jobs:
       - name: Commit, push branch and open pull request
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          GH_REPO: Automata-Harness/replen
+          GH_REPO: replen-harness/replen
         run: |
           set -euo pipefail
           git add -- versions.toml .gitmodules Cargo.lock Cargo.toml crates/*/Cargo.toml

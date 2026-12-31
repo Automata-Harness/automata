@@ -255,7 +255,7 @@ def build(args: argparse.Namespace) -> int:
         sbom_file,
         builder_id=os.environ.get(
             "REPLEN_RELEASE_BUILDER",
-            "https://github.com/Automata-Harness/replen/.github/workflows/release.yml",
+            "https://github.com/replen-harness/replen/.github/workflows/release.yml",
         ),
         invocation_id=os.environ.get("REPLEN_RELEASE_INVOCATION", "local-dry-run"),
     )

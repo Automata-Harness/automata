@@ -3,7 +3,7 @@
   "displayName": "Replen",
   "description": "Run Replen coding sessions in VS Code with streaming output, diff review, file context and host approvals.",
   "version": "0.1.0",
-  "publisher": "Automata-Harness",
+  "publisher": "replen-harness",
   "license": "MIT OR Apache-2.0",
   "engines": {
     "vscode": "^1.90.0"

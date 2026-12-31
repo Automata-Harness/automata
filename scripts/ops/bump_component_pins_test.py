@@ -98,7 +98,7 @@ def make_umbrella(
             'version = "0.1.0"\n'
             "[dependencies]\n"
             "replen-core = { git = "
-            '"https://github.com/Automata-Harness/replen-base.git", '
+            '"https://github.com/replen-harness/replen-base.git", '
             f'rev = "{old_sha}" }}\n',
             encoding="utf-8",
         )
@@ -108,7 +108,7 @@ def make_umbrella(
         "[[package]]\n"
         'name = "replen-core"\n'
         'version = "0.1.0"\n'
-        'source = "git+https://github.com/Automata-Harness/replen-base.git'
+        'source = "git+https://github.com/replen-harness/replen-base.git'
         f'?rev={old_sha}#{old_sha}"\n',
         encoding="utf-8",
     )

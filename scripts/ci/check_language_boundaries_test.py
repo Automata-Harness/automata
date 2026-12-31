@@ -37,7 +37,7 @@ def fixture(root: pathlib.Path, extra_facade: str = "") -> None:
         directory.mkdir(parents=True)
         (directory / "Cargo.toml").write_text(
             f'[package]\nname = "{name}"\n[dependencies]\n'
-            'replen-core = { git = "https://github.com/Automata-Harness/replen-base.git", '
+            'replen-core = { git = "https://github.com/replen-harness/replen-base.git", '
             'rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }\n'
         )
 
@@ -69,7 +69,7 @@ def main() -> int:
         manifest = rel / "crates/replen-bench/Cargo.toml"
         manifest.write_text(
             manifest.read_text().replace(
-                'replen-core = { git = "https://github.com/Automata-Harness/replen-base.git", '
+                'replen-core = { git = "https://github.com/replen-harness/replen-base.git", '
                 'rev = "30072ca77b619db47f8545f6ac3b6e27855bfc04" }',
                 'replen-core = { path = "../../components/replen-base/crates/replen-core" }',
             )

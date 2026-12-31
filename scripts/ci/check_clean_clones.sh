@@ -12,7 +12,7 @@ trap 'rm -rf "$WORK"' EXIT
 clone_repo() {
     local repo="$1"
     local dest="$2"
-    git clone --depth 1 --branch "$BRANCH" "git@github.com:Automata-Harness/${repo}.git" "$WORK/$dest"
+    git clone --depth 1 --branch "$BRANCH" "git@github.com:replen-harness/${repo}.git" "$WORK/$dest"
 }
 
 run_clean() {
@@ -31,9 +31,9 @@ run_clean() {
 run_override() {
     local override_work="$WORK/override"
     mkdir -p "$override_work"
-    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/replen-base.git "$override_work/replen-base"
-    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/replen-daemon.git "$override_work/replen-daemon"
-    git clone --depth 1 --branch "$BRANCH" git@github.com:Automata-Harness/replen-tui.git "$override_work/replen-tui"
+    git clone --depth 1 --branch "$BRANCH" git@github.com:replen-harness/replen-base.git "$override_work/replen-base"
+    git clone --depth 1 --branch "$BRANCH" git@github.com:replen-harness/replen-daemon.git "$override_work/replen-daemon"
+    git clone --depth 1 --branch "$BRANCH" git@github.com:replen-harness/replen-tui.git "$override_work/replen-tui"
     (
         cd "$override_work/replen-tui"
         scripts/cargo-local-override.sh enable "$override_work/replen-base" "$override_work/replen-daemon"

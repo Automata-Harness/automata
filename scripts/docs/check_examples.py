@@ -69,7 +69,7 @@ def check(root: pathlib.Path) -> list[str]:
             problems.append(f"examples/integrations/{name}: tab character")
         if "permissions:" not in text or "jobs:" not in text:
             problems.append(f"examples/integrations/{name}: missing workflow keys")
-        if "Automata-Harness/replen@v0.1.0" not in text:
+        if "replen-harness/replen@v0.1.0" not in text:
             problems.append(f"examples/integrations/{name}: missing pinned action")
     gitlab = root / "examples" / "integrations" / "gitlab-ci.yml"
     if not gitlab.is_file():

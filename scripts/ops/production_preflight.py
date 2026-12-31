@@ -181,7 +181,7 @@ def live(org: str) -> dict[str, object]:
 def main() -> int:
     """Run fixture evaluation or the read-only live preflight."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--org", default="Automata-Harness")
+    parser.add_argument("--org", default="replen-harness")
     parser.add_argument("--fixture", type=pathlib.Path)
     args = parser.parse_args()
     if args.fixture:
