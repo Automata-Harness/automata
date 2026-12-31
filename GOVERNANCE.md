@@ -1,19 +1,24 @@
 # Governance
 
-- **Owner** (`owners` team, currently the repository owner): final authority
-  for `dev`, `main`, releases, visibility (including the ADR-0001 public flip),
-  secrets, rulesets, crates.io and security responses.
-- **Maintainers** (`maintainers` team): maintain the public repositories through
-  PRs into `dev`. Feature and fix PRs are squash-merged; release PRs go from
-  `dev` to `main` with a merge commit. Zero approving reviews are required;
-  the fail-closed `ci-required` and `source-is-release` checks are enforced by
-  rulesets. Direct pushes are disabled.
-- **Contributors**: follow Angular commits, DCO sign-off and the gate contract;
-  open PRs into `dev`; the same gates run locally and in CI.
-- Decisions land as commits/PRs and ADRs in `docs/adr/`.
-- ADR-0001 records the public visibility and crates.io publication decision.
-  Published crates are the 65 `automata-base` crates plus `automata-cli`,
-  `automata-tui` and `automata-tui-mcp`. GUI/Web/daemon crates stay unpublished.
-- Break-glass is owner-only, documented in the incident/PR and reviewed
+- **Owner** (`owners` team): final authority for `dev`, `main`, releases,
+  visibility, secrets, rulesets and security responses.
+- **Maintainers** (`maintainers` team): review and merge PRs into `dev` and
+  `main`, and maintain the public repositories.
+- **Contributors**: everyone can open PRs into `dev` (fork or branch), follow
+  Angular commits, DCO sign-off and the gate contract. Direct pushes to `dev`
+  and `main` are disabled.
+- **Review**: every PR into `dev` or `main` requires at least one approval from
+  an owner or maintainer through `CODEOWNERS`. Stale approvals are dismissed on
+  push and the latest push must be approved.
+- **Branches**: `dev` is the default integration branch and must stay linear;
+  PR branches targeting `dev` must not contain merge commits (rebase on
+  `origin/dev`). `main` is release-only: PRs must come from `dev` and are
+  merged only by owners or maintainers with a merge commit.
+- **Required checks**: `ci-required`, `secret-scan` and `dependency-review`
+  on `dev`; the same plus `source-is-release` on `main`. All CI/CD pipelines
+  required for a merge must pass.
+- **Releases**: merge `dev` into `main` through a release PR, then tag `v*`
+  on `main`; tags are protected against update and deletion.
+- **Break-glass**: owner-only, documented in the incident/PR and reviewed
   afterwards. There is no standing bypass; an owner may temporarily disable a
   ruleset through the GitHub API when a gate is broken, then restore it.

@@ -13,7 +13,9 @@ import source_is_release
 def main() -> int:
     cases = [
         ("main", "dev", True),
-        ("main", "release-plz-2026", True),
+        ("main", "release-plz-2026", False),
+        ("main", "release/1.0", False),
+        ("main", "release-1.0", False),
         ("main", "feature/x", False),
         ("dev", "feature/x", True),
     ]
