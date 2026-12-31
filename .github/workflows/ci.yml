@@ -174,12 +174,12 @@ jobs:
             sudo sysctl -w kernel.unprivileged_userns_clone=1
           fi
       - name: Build sandbox launcher next to the smoke binaries
-        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
-      - name: Build automata CLI for live eval runner
-        run: cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p replen-sandbox-exec
+      - name: Build replen CLI for live eval runner
+        run: cargo build --locked --manifest-path components/daemon/Cargo.toml -p replen-cli --bin replen
       - name: Run opt-in live provider eval matrix
         run: |
-          python3 evals/live_runner.py             --matrix evals/live_matrix.toml             --runner components/daemon/target/debug/automata             --out "$RUNNER_TEMP/live-evals"             --baseline evals/mock_baseline.json
+          python3 evals/live_runner.py             --matrix evals/live_matrix.toml             --runner components/daemon/target/debug/replen             --out "$RUNNER_TEMP/live-evals"             --baseline evals/mock_baseline.json
       - name: Upload redacted live eval artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -246,12 +246,12 @@ jobs:
             sudo sysctl -w kernel.unprivileged_userns_clone=1
           fi
       - name: Build sandbox launcher next to the smoke binaries
-        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p replen-sandbox-exec
       - name: Build web backend for performance smoke
         run: bash components/daemon/scripts/build-web.sh
       - name: Run scale/soak performance gate
         run: |
-          python3 scripts/perf/scale_bench.py --mode quick --reps 5             --web-bin components/daemon/target/debug/automata-web             --gate --out target/perf-smoke.json
+          python3 scripts/perf/scale_bench.py --mode quick --reps 5             --web-bin components/daemon/target/debug/replen-web             --gate --out target/perf-smoke.json
 
   faults-smoke:
     runs-on: ubuntu-24.04
@@ -291,19 +291,19 @@ jobs:
             sudo sysctl -w kernel.unprivileged_userns_clone=1
           fi
       - name: Build sandbox launcher next to the smoke binaries
-        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p replen-sandbox-exec
       - name: Build daemon and web binaries for chaos harness
         run: |
           bash components/daemon/scripts/build-web.sh
-          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli -p automata-daemon
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p replen-cli -p replen-daemon
       - name: Run base fault corpus tests
-        run: cargo test --locked --manifest-path components/base/Cargo.toml -p automata-testkit --lib -- faults
+        run: cargo test --locked --manifest-path components/base/Cargo.toml -p replen-testkit --lib -- faults
       - name: Run malformed-frame and kill/restart chaos smoke
         run: |
           python3 scripts/faults/chaos_fuzz.py \
-            --automata components/daemon/target/debug/automata \
-            --daemon components/daemon/target/debug/automatad \
-            --web components/daemon/target/debug/automata-web \
+            --replen components/daemon/target/debug/replen \
+            --daemon components/daemon/target/debug/replend \
+            --web components/daemon/target/debug/replen-web \
             --out target/faults-smoke
           python3 -m unittest scripts/faults/test_chaos_fuzz.py -v
 
@@ -342,15 +342,15 @@ jobs:
             sudo sysctl -w kernel.unprivileged_userns_clone=1
           fi
       - name: Build sandbox launcher next to the smoke binaries
-        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p replen-sandbox-exec
       - name: Build CLI and run telemetry audit test
         run: |
-          cargo test --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --lib telemetry
-          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+          cargo test --locked --manifest-path components/daemon/Cargo.toml -p replen-cli --lib telemetry
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p replen-cli --bin replen
       - name: Run opt-in OTel bridge collector smoke
         run: |
           python3 -m unittest scripts/telemetry/test_otel_bridge.py -v
-          components/daemon/target/debug/automata telemetry status
+          components/daemon/target/debug/replen telemetry status
 
   docs-smoke:
     runs-on: ubuntu-24.04
@@ -416,11 +416,11 @@ jobs:
             sudo sysctl -w kernel.unprivileged_userns_clone=1
           fi
       - name: Build sandbox launcher next to the smoke binaries
-        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p replen-sandbox-exec
       - name: Build CLI and run quickstart smoke
         run: |
-          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
-          bash scripts/docs/quickstart_smoke.sh components/daemon/target/debug/automata
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p replen-cli --bin replen
+          bash scripts/docs/quickstart_smoke.sh components/daemon/target/debug/replen
 
   linear-history:
     if: github.event_name == 'pull_request'

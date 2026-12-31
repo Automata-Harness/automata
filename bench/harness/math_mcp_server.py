@@ -18,8 +18,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-LOG_PATH = Path(".automata/mcp/math_calls.jsonl")
-if not Path(".automata/mcp").is_dir():
+LOG_PATH = Path(".replen/mcp/math_calls.jsonl")
+if not Path(".replen/mcp").is_dir():
     LOG_PATH = Path(__file__).with_name("math_mcp_calls.jsonl")
 
 

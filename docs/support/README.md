@@ -9,8 +9,8 @@ visibility decision.
 
 Ask for a redacted bundle instead of raw logs:
 
-    automata doctor --root <workspace> --json
-    automata support --root <workspace> --out <new-dir> --json
+    replen doctor --root <workspace> --json
+    replen support --root <workspace> --out <new-dir> --json
 
 The support bundle includes version, environment names/presence (never values),
 doctor findings and log paths with secret-shaped values redacted. Ask the

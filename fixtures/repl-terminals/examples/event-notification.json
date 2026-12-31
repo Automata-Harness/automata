@@ -1,5 +1,5 @@
 {
-  "schema": "automata.terminal-event.v1",
+  "schema": "replen.terminal-event.v1",
   "seq": 2,
   "ts_ms": 1050,
   "chat_session_id": "chat_1",

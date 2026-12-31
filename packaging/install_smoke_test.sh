@@ -25,7 +25,7 @@ die() {
 }
 
 REPO=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-[ -f "$REPO/install.sh" ] || die 2 "$REPO is not the automata checkout: no install.sh"
+[ -f "$REPO/install.sh" ] || die 2 "$REPO is not the replen checkout: no install.sh"
 
 PREFIX=
 KEEP=0
@@ -44,7 +44,7 @@ while [ "$#" -gt 0 ]; do
 done
 
 if [ -z "$PREFIX" ]; then
-    PREFIX=$(mktemp -d "${SMOKE_ROOT:-/tmp/opencode}/automata-install-smoke-XXXXXX") ||
+    PREFIX=$(mktemp -d "${SMOKE_ROOT:-/tmp/opencode}/replen-install-smoke-XXXXXX") ||
         die 2 "cannot create a prefix under ${SMOKE_ROOT:-/tmp/opencode}"
 else
     case $PREFIX in
@@ -102,36 +102,36 @@ say "prefix $PREFIX"
 #    impossible. It exits 0 only when cargo accepts the package list and the
 #    five binaries land in the prefix.
 run_mode --install 0
-for name in automata automatad automata-tui automata-gui automata-coord automata-sandbox-exec; do
+for name in replen replend replen-tui replen-gui replen-coord replen-sandbox-exec; do
     [ -x "$PREFIX/bin/$name" ] || die 1 "the install left no executable at $PREFIX/bin/$name"
 done
-[ -f "$PREFIX/lib/automata/install.sha256" ] ||
-    die 1 "the install left no manifest at $PREFIX/lib/automata/install.sha256"
-[ -f "$PREFIX/lib/automata/release-version" ] ||
+[ -f "$PREFIX/lib/replen/install.sha256" ] ||
+    die 1 "the install left no manifest at $PREFIX/lib/replen/install.sha256"
+[ -f "$PREFIX/lib/replen/release-version" ] ||
     die 1 "the install left no release-version"
-grep -q '^[0-9]' "$PREFIX/lib/automata/release-version" ||
+grep -q '^[0-9]' "$PREFIX/lib/replen/release-version" ||
     die 1 "release-version is not a version"
 for license in LICENSE-MIT LICENSE-APACHE; do
-    [ -f "$PREFIX/lib/automata/licenses/$license" ] ||
+    [ -f "$PREFIX/lib/replen/licenses/$license" ] ||
         die 1 "the install left no $license"
 done
-[ -f "$PREFIX/lib/automata/updater.py" ] && [ -f "$PREFIX/lib/automata/release_common.py" ] ||
+[ -f "$PREFIX/lib/replen/updater.py" ] && [ -f "$PREFIX/lib/replen/release_common.py" ] ||
     die 1 "the install left no signed-update helper"
-[ -x "$PREFIX/bin/automata-update" ] ||
-    die 1 "the install left no automata-update launcher"
-"$PREFIX/bin/automata-update" --help >/dev/null ||
-    die 1 "the installed automata-update launcher could not print help"
+[ -x "$PREFIX/bin/replen-update" ] ||
+    die 1 "the install left no replen-update launcher"
+"$PREFIX/bin/replen-update" --help >/dev/null ||
+    die 1 "the installed replen-update launcher could not print help"
 for tool in workspace git todo; do
-    [ -f "$PREFIX/lib/automata/repl-tools/$tool/tool.toml" ] ||
+    [ -f "$PREFIX/lib/replen/repl-tools/$tool/tool.toml" ] ||
         die 1 "the install left no bundled REPL-Tool $tool"
 done
 if command -v go >/dev/null 2>&1; then
-    for plugin in automata-ui:automata-plugin-ui-panels automata-todo:automata-plugin-todo automata-goal:automata-plugin-goal; do
+    for plugin in replen-ui:replen-plugin-ui-panels replen-todo:replen-plugin-todo replen-goal:replen-plugin-goal; do
         name=${plugin%%:*}
         binary=${plugin#*:}
-        [ -f "$PREFIX/lib/automata/plugins/$name/plugin.toml" ] ||
+        [ -f "$PREFIX/lib/replen/plugins/$name/plugin.toml" ] ||
             die 1 "the install left no bundled plugin manifest $name"
-        [ -x "$PREFIX/lib/automata/plugins/$name/$binary" ] ||
+        [ -x "$PREFIX/lib/replen/plugins/$name/$binary" ] ||
             die 1 "the install left no bundled plugin binary $name"
     done
 fi
@@ -141,22 +141,22 @@ run_mode --verify 0
 
 # 3. Uninstall, then prove the files are gone.
 run_mode --uninstall 0
-for name in automata automatad automata-tui automata-gui automata-coord automata-sandbox-exec; do
+for name in replen replend replen-tui replen-gui replen-coord replen-sandbox-exec; do
     [ ! -e "$PREFIX/bin/$name" ] || die 1 "uninstall left $PREFIX/bin/$name behind"
 done
-[ ! -e "$PREFIX/lib/automata/install.sha256" ] ||
+[ ! -e "$PREFIX/lib/replen/install.sha256" ] ||
     die 1 "uninstall left the manifest behind"
-[ ! -e "$PREFIX/lib/automata/repl-tools" ] ||
+[ ! -e "$PREFIX/lib/replen/repl-tools" ] ||
     die 1 "uninstall left bundled REPL-Tools behind"
-[ ! -e "$PREFIX/lib/automata/plugins" ] ||
+[ ! -e "$PREFIX/lib/replen/plugins" ] ||
     die 1 "uninstall left bundled plugins behind"
 for extra in release-version licenses updater.py release_common.py; do
-    [ ! -e "$PREFIX/lib/automata/$extra" ] ||
+    [ ! -e "$PREFIX/lib/replen/$extra" ] ||
         die 1 "uninstall left $extra behind"
 done
-[ ! -e "$PREFIX/bin/automata-update" ] ||
-    die 1 "uninstall left the automata-update launcher behind"
-[ ! -e "$PREFIX/share/automata/updater" ] ||
+[ ! -e "$PREFIX/bin/replen-update" ] ||
+    die 1 "uninstall left the replen-update launcher behind"
+[ ! -e "$PREFIX/share/replen/updater" ] ||
     die 1 "uninstall left updater state behind"
 
 say "ok: install, verify and uninstall all behaved"

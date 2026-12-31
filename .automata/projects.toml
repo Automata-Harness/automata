@@ -1,7 +1,0 @@
-version = "1.0"
-
-[[project]]
-id = "automata"
-name = "automata"
-root = "."
-languages = ["bash", "c++", "glsl", "json", "luau", "python", "rust", "typescript"]

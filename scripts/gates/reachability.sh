@@ -1,15 +1,15 @@
 #!/bin/sh
 # The reachability census, as a gate step.
 #
-# `U9`'s claim is that every `automata` verb is reachable from the TUI. A claim
+# `U9`'s claim is that every `replen` verb is reachable from the TUI. A claim
 # measured once decays: the next verb the CLI gains has no surface and nothing
-# says so. `crates/automata-tui/tests/reachability.rs` is the census - it parses
-# `automata --help` and refuses a verb with no surface and no exemption - and this
+# says so. `crates/replen-tui/tests/reachability.rs` is the census - it parses
+# `replen --help` and refuses a verb with no surface and no exemption - and this
 # step runs it on every landing, so a verb added in a later item fails the gate
 # that lands it rather than a review three waves later.
 #
 # The help text is captured once, here, and handed to the test through
-# `AUTOMATA_HELP_FILE`. The gate and the test would otherwise ask the CLI twice and
+# `REPLEN_HELP_FILE`. The gate and the test would otherwise ask the CLI twice and
 # could disagree about which text was checked; the capture is also this step's
 # proof that the CLI can be asked at all.
 #
@@ -41,20 +41,20 @@ mkdir -p "$LOG_DIR"
 HELP="$LOG_DIR/reachability-help.txt"
 CAPTURE="$LOG_DIR/reachability-capture.log"
 status=0
-cargo run -q -p automata-cli --locked -- --help >"$HELP" 2>"$CAPTURE" || status=$?
+cargo run -q -p replen-cli --locked -- --help >"$HELP" 2>"$CAPTURE" || status=$?
 if [ "$status" -ne 0 ]; then
-    printf 'CANNOT RUN  `automata --help` exited %s: the census cannot read the verb list\n' "$status" >&2
+    printf 'CANNOT RUN  `replen --help` exited %s: the census cannot read the verb list\n' "$status" >&2
     tail -n 10 "$CAPTURE" >&2
     exit 2
 fi
 if [ ! -s "$HELP" ]; then
-    printf 'CANNOT RUN  `automata --help` printed nothing: an empty verb list would pass every verb\n' >&2
+    printf 'CANNOT RUN  `replen --help` printed nothing: an empty verb list would pass every verb\n' >&2
     exit 2
 fi
 
 TEST_LOG="$LOG_DIR/reachability-test.log"
 status=0
-AUTOMATA_HELP_FILE="$HELP" cargo test -q -p automata-tui --locked -- reachability >"$TEST_LOG" 2>&1 || status=$?
+REPLEN_HELP_FILE="$HELP" cargo test -q -p replen-tui --locked -- reachability >"$TEST_LOG" 2>&1 || status=$?
 if [ "$status" -eq 0 ]; then
     exit 0
 fi

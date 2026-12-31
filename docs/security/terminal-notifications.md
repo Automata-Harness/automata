@@ -4,7 +4,7 @@ Date: 2026-12-25. Status: implemented and verified by T-10.
 
 ## Wait contract
 
-`terminal_wait` / `automata.terminal.wait` block on the host condition
+`terminal_wait` / `replen.terminal.wait` block on the host condition
 variable, never a busy poll. `timeout_ms` is 0..600000 with default 30000.
 The result carries `met`, `timed_out`, `cancelled`, state, cursor,
 read-only flag and the latest run/program result. Deadlines return
@@ -16,7 +16,7 @@ return `terminal.terminated`; unknown ids return `terminal.not_found`.
 
 ## Notification contract
 
-`terminal_notify` / `automata.terminal.notify` is a one-shot read-only
+`terminal_notify` / `replen.terminal.notify` is a one-shot read-only
 subscription. Valid targets are a known `run_id` (active or completed), a
 currently running program terminal, or a currently running Python terminal
 (whose active run is targeted). An idle Python terminal refuses with

@@ -176,7 +176,7 @@ ai.search.grep(pattern: str, path: str | None = None, glob: str | None =
   - repl_cell/capability (repl): cell-1 error cell_error: CapabilityError: tool.invalid_argument: `value` is refused: it must be a list of lines, not str
   - repl_cell/capability (repl): cell-3 error cell_error: CapabilityError: tool.invalid_argument: `value` is refused: it must be a list of lines, not str
   - repl_cell/policy (repl): cell-4 error cell_error: PolicyError: permission.denied: `print` is refused in a cell: a cell's output is a typed display fact the client renders, not bytes on stdout; use `show(text)` or `show(Diff(path, hunks))`; raw `ui.` methods remain
-  - repl_cell/capability (repl): cell-7 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.automata/sessions/27426fd23fc0/out/5 is refused: it is a directory; use fs.list to enumerate it
+  - repl_cell/capability (repl): cell-7 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.replen/sessions/27426fd23fc0/out/5 is refused: it is a directory; use fs.list to enumerate it
   - repl_cell/capability (repl): cell-8 error cell_error: CapabilityError: path.outside_workspace: /tmp/o1.txt resolves outside the workspace root /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep; name a path inside the workspace
   - repl_cell/capability (repl): cell-10 error cell_error: CapabilityError: tool.invalid_argument: `value` is refused: pass a string or a Diff, Table or Tree; other values need an explicit kind (json, log)
 - **fl-43286 / knowledge**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=3
@@ -203,7 +203,7 @@ ai.search.grep(pattern: str, path: str | None = None, glob: str | None =
   - repl_cell/capability (repl): cell-13 error cell_error: CapabilityError: tool.invalid_argument: `value` is refused: it must be a string, not dict
 - **kb-callers-vfs-read / knowledge**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=7
   - repl_cell/cell_python (repl): cell-3 error cell_error: AttributeError: callers
-  - repl_cell/capability (repl): cell-9 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/knowledge/.automata/index/graph.db; it is derived and `automata-index` builds it
+  - repl_cell/capability (repl): cell-9 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/knowledge/.replen/index/graph.db; it is derived and `replen-index` builds it
   - repl_cell/repl_tool (tools.knowledge.node): cell-14 error cell_error: ReplToolError: tools.knowledge.node: TypeError: node() got an unexpected keyword argument 'id'
 
 usage: node(target_id: 'str', depth: 'int' = 0, budget_tokens: 'int' = 1200) -> 'dict[str, Any]'
@@ -213,7 +213,7 @@ Return target metadat
 - repl_cell/policy (repl): cell-18 error cell_error: PolicyError: permission.denied: `print` is refused in a cell: a cell's output is a typed display fact the client renders, not bytes on stdout; use `show(text)` or `show(Diff(path, hunks))`; raw `ui.` methods remain
 - repl_cell/policy (repl): cell-24 error cell_error: PolicyError: permission.denied: `__dict__` is refused in a cell: `x.__dict__` is a namespace, and for a module it is every name the module holds - including the ones this package installed; use the attribute you wa
 - **kb-callers-vfs-read / naive_db**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=4
-  - repl_cell/capability (repl): cell-6 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/naive_db/.automata/index/graph.db; it is derived and `automata-index` builds it
+  - repl_cell/capability (repl): cell-6 error cell_error: CapabilityError: tool.failed: this workspace has no index at /tmp/opencode/knowledge-harness-bundles/workspaces/naive_db/.replen/index/graph.db; it is derived and `replen-index` builds it
   - repl_cell/capability (repl): cell-10 error cell_error: CapabilityError: tool.invalid_argument: `search.grep` takes no argument `fixed`; it takes [pattern, path, glob, case_sensitive, max_matches]
 
 ai.search.grep(pattern: str, path: str | None = None, glob: str | None =
@@ -277,4 +277,4 @@ ai.search.grep(pattern: str, path: str | None = None, glob: str | None =
 - **syz-udf-find-entry-oob / naive_grep**: success=False score=recall=0.0 precision=0.0 f1=0.0 failures=3
   - repl_cell/capability (repl): cell-3 error cell_error: CapabilityError: tool.invalid_argument: `value` is refused: it must be a string, not dict
   - repl_cell/capability (repl): cell-4 error cell_error: CapabilityError: tool.invalid_argument: this show is 18948 characters, past the 16384-character display cap; write the full text to an artifact and send ui.note with its path
-  - repl_cell/capability (repl): cell-8 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.automata/sessions/ddf1295728ca/out/7 is refused: it is a directory; use fs.list to enumerate it
+  - repl_cell/capability (repl): cell-8 error cell_error: CapabilityError: path.invalid: /tmp/opencode/knowledge-harness-bundles/workspaces/naive_grep/.replen/sessions/ddf1295728ca/out/7 is refused: it is a directory; use fs.list to enumerate it

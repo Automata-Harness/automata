@@ -1,9 +1,9 @@
 # CI and forge integrations
 
-Automata ships a composite GitHub Action at the repository root (`action.yml`),
+Replen ships a composite GitHub Action at the repository root (`action.yml`),
 a stdlib-only Python runner under `scripts/integrations/`, and workflow
 templates under `examples/integrations/`. The runner turns GitHub and GitLab
-events into bounded headless `automata run --output json` sessions, drafts pull
+events into bounded headless `replen run --output json` sessions, drafts pull
 or merge requests on isolated branches, posts validated review findings, and
 records redacted audit records.
 
@@ -14,7 +14,7 @@ records redacted audit records.
 | Issue to draft PR | `issues` opened/reopened/labeled with trigger label         | `issue` open/reopen/update         | Fix in a temporary worktree, commit and push an automation branch, open/update a draft PR |
 | PR review         | `pull_request` opened/synchronize/reopened/ready_for_review | `merge_request` open/reopen/update | Run read-only review, validate findings JSON, post file/line comments                     |
 | CI failure fix    | `workflow_run` completed with failure                       | `pipeline` failed                  | Fetch failed jobs, fix in a worktree, open/update a draft PR                              |
-| Manual comment    | `issue_comment` created starting with `/automata`           | `note` starting with `/automata`   | `/automata review` or `/automata fix` by an allowed member                                |
+| Manual comment    | `issue_comment` created starting with `/replen`             | `note` starting with `/replen`     | `/replen review` or `/replen fix` by an allowed member                                    |
 
 Ignored events (wrong action, missing trigger label, non-command comments) exit
 0 and write an `ignored` audit record without invoking the model. Duplicate
@@ -22,7 +22,7 @@ events exit 0 with a `duplicate` audit record and make no new API mutation.
 
 ## GitHub Action quickstart
 
-The runner expects the `automata` binary on the runner PATH (install a signed
+The runner expects the `replen` binary on the runner PATH (install a signed
 release or build `install.sh` on the self-hosted runner) and a repository
 checkout with enough history for review context:
 
@@ -33,24 +33,24 @@ permissions:
   pull-requests: write
 
 jobs:
-  automata:
+  replen:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: Automata-Harness/automata@v0.1.0
+      - uses: Automata-Harness/replen@v0.1.0
         with:
           token: ${{ github.token }}
           llm-provider: mock
-          policy: .github/automata-policy.json
+          policy: .github/replen-policy.json
           target-branch: main
-          trigger-label: automata
+          trigger-label: replen
           max-turns: '6'
           max-tokens: '150000'
 ```
 
-Copy `examples/integrations/automata-policy.json` to `.github/automata-policy.json`
+Copy `examples/integrations/replen-policy.json` to `.github/replen-policy.json`
 and restrict `allowed_repositories` for your organization before enabling write
 workflows. Templates are provided for `issues` (`examples/integrations/github-issue-to-pr.yml`),
 `pull_request` (`github-pr-review.yml`), `workflow_run` (`github-ci-fix.yml`)
@@ -59,27 +59,27 @@ workflow and pin the action to a release tag or full commit SHA.
 
 ### Action inputs
 
-| Input                                                      | Default                              | Meaning                                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `forge`                                                    | `github`                             | `github` or `gitlab`                                                                                    |
-| `token`                                                    | required                             | Forge API token or GitHub App installation token; passed through `AUTOMATA_FORGE_TOKEN` env, never argv |
-| `automata-bin`                                             | `automata`                           | Path to the `automata` executable                                                                       |
-| `llm-provider`                                             | `mock`                               | Provider name passed to `automata run --provider`                                                       |
-| `model`                                                    | empty                                | Optional model id                                                                                       |
-| `max-turns`, `max-tokens`, `max-time-ms`, `max-tool-calls` | policy defaults                      | Effective limit is the lower of input and org policy                                                    |
-| `permission-profile`                                       | `standard`                           | `standard`, `read-only` or `workspace-write` for `automata run`                                         |
-| `policy`                                                   | empty                                | Path to an org policy JSON file                                                                         |
-| `target-branch`                                            | `main`                               | Default target branch for issue and CI-fix PRs                                                          |
-| `trigger-label`                                            | `automata`                           | Required issue label; empty disables the label requirement                                              |
-| `branch-prefix`                                            | policy default `automata/`           | Prefix for automation branches                                                                          |
-| `audit-dir`                                                | `<workspace>/.automata/integrations` | Where `audit.jsonl` is appended                                                                         |
+| Input                                                      | Default                            | Meaning                                                                                               |
+| ---------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `forge`                                                    | `github`                           | `github` or `gitlab`                                                                                  |
+| `token`                                                    | required                           | Forge API token or GitHub App installation token; passed through `REPLEN_FORGE_TOKEN` env, never argv |
+| `replen-bin`                                               | `replen`                           | Path to the `replen` executable                                                                       |
+| `llm-provider`                                             | `mock`                             | Provider name passed to `replen run --provider`                                                       |
+| `model`                                                    | empty                              | Optional model id                                                                                     |
+| `max-turns`, `max-tokens`, `max-time-ms`, `max-tool-calls` | policy defaults                    | Effective limit is the lower of input and org policy                                                  |
+| `permission-profile`                                       | `standard`                         | `standard`, `read-only` or `workspace-write` for `replen run`                                         |
+| `policy`                                                   | empty                              | Path to an org policy JSON file                                                                       |
+| `target-branch`                                            | `main`                             | Default target branch for issue and CI-fix PRs                                                        |
+| `trigger-label`                                            | `replen`                           | Required issue label; empty disables the label requirement                                            |
+| `branch-prefix`                                            | policy default `replen/`           | Prefix for automation branches                                                                        |
+| `audit-dir`                                                | `<workspace>/.replen/integrations` | Where `audit.jsonl` is appended                                                                       |
 
 ## GitLab CI
 
 GitLab webhooks are event payloads; write the delivered payload to a file (or
 artifact) and invoke the same runner. A template is at
 `examples/integrations/gitlab-ci.yml`. Set a masked/protected project or group
-variable `AUTOMATA_FORGE_TOKEN` with `api` scope, or rely on `CI_JOB_TOKEN`
+variable `REPLEN_FORGE_TOKEN` with `api` scope, or rely on `CI_JOB_TOKEN`
 where the project enables it; the runner sends `PRIVATE-TOKEN` or `JOB-TOKEN`
 accordingly. Review comments use MR discussions with positions from
 `diff_refs`; MR/issue notes carry idempotency markers so a re-delivered webhook
@@ -89,19 +89,19 @@ does not spam.
 
 Token auth reads the first non-empty variable from:
 
-- GitHub: `AUTOMATA_FORGE_TOKEN`, `GITHUB_TOKEN`, `GH_TOKEN` (Bearer).
-- GitLab: `AUTOMATA_FORGE_TOKEN`, `GITLAB_TOKEN`, `GL_TOKEN` (`PRIVATE-TOKEN`)
+- GitHub: `REPLEN_FORGE_TOKEN`, `GITHUB_TOKEN`, `GH_TOKEN` (Bearer).
+- GitLab: `REPLEN_FORGE_TOKEN`, `GITLAB_TOKEN`, `GL_TOKEN` (`PRIVATE-TOKEN`)
   or `CI_JOB_TOKEN` (`JOB-TOKEN`).
 
 GitHub App auth is supported when no token is set: provide
-`AUTOMATA_GH_APP_ID`, `AUTOMATA_GH_INSTALLATION_ID` and
-`AUTOMATA_GH_APP_PRIVATE_KEY` (PEM content or a path to the PEM file). The
+`REPLEN_GH_APP_ID`, `REPLEN_GH_INSTALLATION_ID` and
+`REPLEN_GH_APP_PRIVATE_KEY` (PEM content or a path to the PEM file). The
 runner mints a short-lived RS256 JWT in pure Python and exchanges it at
 `/app/installations/<id>/access_tokens` for an installation token.
 
 Secrets are never put in argv, logs, audit records, PR bodies or comments.
 Forge tokens, app keys and GitHub/GitLab token variables are stripped from
-the environment passed to `automata run` so a kernel cell cannot read them;
+the environment passed to `replen run` so a kernel cell cannot read them;
 the audit writer and HTTP error paths redact resolved token values and common
 token shapes (`gh*_`, `github_pat_`, `glpat-`, `Bearer`). Use a self-hosted
 runner with a scoped `GITHUB_TOKEN` or a dedicated GitHub App installation
@@ -119,7 +119,7 @@ SHA-256.
 
 ## Policy and permissions
 
-Organization policy is JSON (`--policy` or `AUTOMATA_ORG_POLICY`):
+Organization policy is JSON (`--policy` or `REPLEN_ORG_POLICY`):
 
 ```json
 {
@@ -127,7 +127,7 @@ Organization policy is JSON (`--policy` or `AUTOMATA_ORG_POLICY`):
   "allowed_target_branches": ["main", "release/*"],
   "allowed_actions": ["issue", "review", "fix-ci", "comment"],
   "allowed_comment_associations": ["OWNER", "MEMBER", "COLLABORATOR"],
-  "trigger_label": "automata",
+  "trigger_label": "replen",
   "require_human_approval": true,
   "require_draft_pr": true,
   "max_turns": 8,
@@ -136,11 +136,11 @@ Organization policy is JSON (`--policy` or `AUTOMATA_ORG_POLICY`):
   "max_tool_calls": 32,
   "max_cost_micros": null,
   "max_findings": 20,
-  "branch_prefix": "automata/"
+  "branch_prefix": "replen/"
 }
 ```
 
-An example file is `examples/integrations/automata-policy.json`. The policy is
+An example file is `examples/integrations/replen-policy.json`. The policy is
 validated strictly: unknown fields, unknown action names, negative limits or
 unsafe prefixes are refused. Effective CLI limits are the
 minimum of the input and policy values, so an input cannot widen the org cap.
@@ -156,16 +156,16 @@ only permissions or a separate approval workflow.
 
 ## Branches, worktrees and protected branches
 
-Mutating runs (issue fixes, CI-failure fixes and `/automata fix`) never run in
+Mutating runs (issue fixes, CI-failure fixes and `/replen fix`) never run in
 the caller's checkout. The runner creates a temporary detached git worktree in
 the system temp directory (or `--worktree-parent`) on an automation branch
 (`<branch_prefix>issue-<n>`, `ci-<run-id>` or `comment-<id>`), runs
-`automata run` with `--root` pointing at that worktree, commits all changes
+`replen run` with `--root` pointing at that worktree, commits all changes
 with explicit bot author identity, pushes only the automation branch, and
 removes the worktree in a `finally` block. The target branch is never pushed to
 and is never merged into; protected-branch status is queried from the API and
 any protected target (or an API branch lookup that cannot prove otherwise)
-forces a draft PR/MR even if `require_draft_pr` is false. Automata never enables
+forces a draft PR/MR even if `require_draft_pr` is false. Replen never enables
 auto-merge; a human decides.
 
 Review runs execute with `--permission-profile read-only` against the checked
@@ -179,10 +179,10 @@ Each event derives a stable idempotency key (for example
 `github:comment:<repo>:<comment_id>:<digest(body)>` and the matching GitLab
 keys). The key is embedded in:
 
-- the draft PR/MR body as `<!-- automata:idempotency:<key> -->`;
-- the review summary as `<!-- automata:review-run:<id> -->` and manual
-  comment acknowledgements as `<!-- automata:comment-run:<id> -->`;
-- each finding comment as `<!-- automata:review:<run>:<fingerprint> -->`.
+- the draft PR/MR body as `<!-- replen:idempotency:<key> -->`;
+- the review summary as `<!-- replen:review-run:<id> -->` and manual
+  comment acknowledgements as `<!-- replen:comment-run:<id> -->`;
+- each finding comment as `<!-- replen:review:<run>:<fingerprint> -->`.
 
 Before spending model tokens the runner looks for the marker on open PRs or
 existing comments/notes. Replayed webhooks therefore exit 0 with status
@@ -211,9 +211,9 @@ fingerprint marker already exists.
 
 ## Budget, cost and audit records
 
-Each action passes bounded CLI flags to `automata run`: `--turns`,
+Each action passes bounded CLI flags to `replen run`: `--turns`,
 `--max-tokens`, `--max-time` and `--max-tool-calls`, capped by the org policy.
-The JSON result is required to have schema `automata.run.result.v1` and
+The JSON result is required to have schema `replen.run.result.v1` and
 `ok: true`. When `max_cost_micros` is configured, the runner requires a known
 cost and refuses to publish (exit 1, `budget.cost_exceeded` or
 `budget.cost_unknown`) when the bill exceeds the cap. Audit records append one
@@ -222,13 +222,13 @@ JSON line per event to `<audit-dir>/audit.jsonl` with `ts`, `provider`,
 `message`, `pr_url`, `comments_posted`, `findings`, `failed_jobs`, `run`,
 `turns`, `usage`, `weighted_tokens`, `cost_micros`, `cost_unknown`, `allowed`
 and `protected_target` where applicable. All strings are redacted and the file
-is created mode 0600 under `.automata/integrations/` (runtime state, ignored by
+is created mode 0600 under `.replen/integrations/` (runtime state, ignored by
 git). No token, prompt, issue body or model reply is written to the audit log.
 
 ## Verification and live smoke
 
-Offline fixture tests (`scripts/integrations/test_automata_ci.py`) start a
-mock GitHub/GitLab HTTP server on loopback and a fake `automata` binary in a
+Offline fixture tests (`scripts/integrations/test_replen_ci.py`) start a
+mock GitHub/GitLab HTTP server on loopback and a fake `replen` binary in a
 temporary git repository with a bare remote. They prove:
 
 - issue -> branch/commit/draft PR, review comments with file/line/severity,
@@ -245,14 +245,14 @@ temporary git repository with a bare remote. They prove:
 Run them with:
 
 ```sh
-python3 scripts/integrations/test_automata_ci.py -v
+python3 scripts/integrations/test_replen_ci.py -v
 ruff format --check scripts/integrations
 ruff check scripts/integrations
 prettier --check action.yml examples/integrations docs/integrations.md
 ```
 
 The opt-in live smoke (`scripts/integrations/live_smoke.py`) reads
-`AUTOMATA_LIVE_SMOKE_REPO` and `AUTOMATA_LIVE_SMOKE_TOKEN` (never argv). Without
+`REPLEN_LIVE_SMOKE_REPO` and `REPLEN_LIVE_SMOKE_TOKEN` (never argv). Without
 those variables it prints a skip line and makes no network request. With them
 it performs read-only GETs for the repository and its open pulls to validate
 authentication, pagination headers and rate-limit metadata; it creates nothing

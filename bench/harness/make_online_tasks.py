@@ -37,9 +37,7 @@ BLOB = "https://github.com"
 
 
 def fetch(url: str) -> bytes:
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "automata-online-tasks"}
-    )
+    request = urllib.request.Request(url, headers={"User-Agent": "replen-online-tasks"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
 
@@ -156,7 +154,7 @@ def mcpbench_task() -> dict:
             "numeric text, and mode returns 'Entries (150) appeared 2 times'. Batch "
             "several independent ai.mcp.call calls in one cell. Use the Math MCP "
             "tools for every calculation, then save the final JSON report with "
-            "numeric values to report.json using automata.fs.write(path='report.json', "
+            "numeric values to report.json using replen.fs.write(path='report.json', "
             "content=json.dumps(report)) and reply done in the next message. Use only "
             "Python cells; no shell or bash."
         ),
@@ -219,11 +217,11 @@ def kbench_task(task_id: str, sub: str, filename: str) -> dict:
         },
         "prompt": prompt,
         "harness_note": (
-            "Your first cell must call automata.knowledge.search with the exact "
+            "Your first cell must call replen.knowledge.search with the exact "
             "symbol name as one aspect for a definition task, or with the caller "
             "question from the task as one aspect for a callers task, for example "
-            "automata.knowledge.search(aspects=['S'], limit=5) or "
-            "automata.knowledge.search(aspects=['Which functions directly call S?'], limit=5). "
+            "replen.knowledge.search(aspects=['S'], limit=5) or "
+            "replen.knowledge.search(aspects=['Which functions directly call S?'], limit=5). "
             "The index auto-builds on the first call. Read the returned answers/guidance "
             "and top results, then emit ONLY the required fenced answer block in your "
             "very next message with zero tool calls; do not call status, grep, "
@@ -278,7 +276,7 @@ def linuxfl_task(bug_id: str) -> dict:
         },
         "prompt": prompt,
         "harness_note": (
-            "Your first cell must call automata.knowledge.search(report=<the entire "
+            "Your first cell must call replen.knowledge.search(report=<the entire "
             "bug report text from above>, limit=5). The index auto-builds on the "
             "first call. Read results[0].target (or answers if present): the top "
             "pointer is the root-cause function and file. Then emit ONLY the required "
@@ -297,16 +295,16 @@ def main() -> int:
             "regex-log",
             "fs-regex",
             "Paths are relative to the workspace root (the container's /app). Write "
-            "regex.txt with automata.fs.write. Use only Python cells and canonical "
-            "automata.* tools; no shell or bash. Finish with ai.operator.stop.",
+            "regex.txt with replen.fs.write. Use only Python cells and canonical "
+            "replen.* tools; no shell or bash. Finish with ai.operator.stop.",
         ),
         terminal_bench_task(
             "tb2-cancel-async-tasks",
             "cancel-async-tasks",
             "python-code",
             "Paths are relative to the workspace root (the container's /app). Write "
-            "run.py with automata.fs.write or automata.fs.edit. Use only Python cells "
-            "and canonical automata.* tools; no shell or bash. Finish with ai.operator.stop.",
+            "run.py with replen.fs.write or replen.fs.edit. Use only Python cells "
+            "and canonical replen.* tools; no shell or bash. Finish with ai.operator.stop.",
         ),
         terminal_bench_task(
             "tb2-sqlite-db-truncate",
@@ -316,7 +314,7 @@ def main() -> int:
             "is in the workspace root and recover.json must be written there. In a cell "
             "use builtin open('trunc.db', 'rb') for raw bytes; importing os or sqlite3 "
             "and calling print are refused. Write recover.json with "
-            "automata.fs.write(path='recover.json', content=json.dumps(rows)) (or "
+            "replen.fs.write(path='recover.json', content=json.dumps(rows)) (or "
             "ai.fs.write(path='recover.json', text=json.dumps(rows))). Use only Python "
             "cells; direct argv processes are allowed, bash is not. Finish with a short "
             "final message and no tool calls.",
@@ -328,7 +326,7 @@ def main() -> int:
             "git",
             "Paths are relative to the workspace root (the container's /app): the "
             "repository is in repo/ and secret.txt must be written in the workspace root. "
-            "Use only Python cells and canonical automata.*/ai.* tools (direct argv git "
+            "Use only Python cells and canonical replen.*/ai.* tools (direct argv git "
             "processes are allowed, bash is not). Finish with ai.operator.stop.",
         ),
         mcpbench_task(),

@@ -63,7 +63,7 @@
 # The exception is the live gate's opt-in refusal, which runs the real `live.sh`
 # on the real tree because it refuses before it touches a tool. That gate chains
 # `offline.sh`, which runs this test, so the refusal is only a refusal if the
-# opt-in really is absent - which is why `AUTOMATA_LIVE` is unset beside
+# opt-in really is absent - which is why `REPLEN_LIVE` is unset beside
 # `CARGO_TARGET_DIR` below, and why inheriting it here recursed instead of
 # refusing.
 #
@@ -103,10 +103,10 @@ set -eu
 
 # The one workspace name the fixture proves, and the retired one it refuses.
 # The flip renamed the directory and H8.115g closed the migration window, so
-# every gate script answers `.automata` only; `make_fixture` takes the name as an
+# every gate script answers `.replen` only; `make_fixture` takes the name as an
 # argument, and the old-name fixture below is the proof that the fallback is
 # gone rather than merely unused.
-FIX_WORKSPACE=.automata
+FIX_WORKSPACE=.replen
 OLD_WORKSPACE=.ai
 
 # Sourcing lib.sh needs `dirname` for its own path and `mkdir` for the log
@@ -146,25 +146,25 @@ done
 # clean control's answer this test's own rather than the caller's.
 unset CARGO_TARGET_DIR
 
-# `AUTOMATA_LIVE` is the same kind of inherited value, and it is the one that can
+# `REPLEN_LIVE` is the same kind of inherited value, and it is the one that can
 # make a case run a different gate than the case names. Two cases below run the
 # **real** live gate on the real tree - the opt-in refusal, and the ordering
 # that puts it before any tool lookup - and both are cases about the opt-in's
 # absence. The live gate chains the offline gate, and the offline gate runs this
-# test as a step. So a run that inherits `AUTOMATA_LIVE=1` hands the opt-in to those
+# test as a step. So a run that inherits `REPLEN_LIVE=1` hands the opt-in to those
 # two cases, and the first of them starts the real live gate again, which chains
 # the offline gate, which runs this test again: the gates proving the contract
 # by calling each other, for ever, instead of exiting.
 #
 # That run is not hypothetical. It is this item's own live evidence,
-# `AUTOMATA_LIVE=1 bash scripts/gates/live.sh`, whose offline step runs this test. A
+# `REPLEN_LIVE=1 bash scripts/gates/live.sh`, whose offline step runs this test. A
 # gate whose evidence command cannot terminate has not been proven by anything.
 #
 # Unsetting it here is the same rule as `TMPDIR` above and the same rule as the
 # `TMPDIR` case further down: a case that reads its own environment is the
 # defect it exists to catch. The cases that need the opt-in export it
 # themselves, and unset it again when they are done.
-unset AUTOMATA_LIVE
+unset REPLEN_LIVE
 
 # The non-absolute `python3` case starts the gate from inside the fixture with
 # a relative PATH entry, so the shell that starts it is named by absolute path:
@@ -203,11 +203,11 @@ REAL_WORKSPACE=$(python3 "$ROOT/scripts/coord/workspace.py" "$ROOT") ||
 # it, because a fixture under `target/` is inside a git repository, and a case
 # that asks what happens when there is no repository finds the parent's `.git`.
 # The real `skills.py` copy below asks git what the repository keeps, so the
-# fixture must not be inside this one. `AUTOMATA_TEST_TMPDIR` is the same override
-# `automata_testkit::tempdir` honours; `/tmp/opencode` is the approved default.
-fixture_root=${AUTOMATA_TEST_TMPDIR:-/tmp/opencode}
+# fixture must not be inside this one. `REPLEN_TEST_TMPDIR` is the same override
+# `replen_testkit::tempdir` honours; `/tmp/opencode` is the approved default.
+fixture_root=${REPLEN_TEST_TMPDIR:-/tmp/opencode}
 mkdir -p "$fixture_root" || cannot_run "cannot create the fixture root: $fixture_root"
-WORK=$(mktemp -d "$fixture_root/automata-exit-codes.XXXXXX") ||
+WORK=$(mktemp -d "$fixture_root/replen-exit-codes.XXXXXX") ||
     cannot_run "cannot create the exit-code fixture under $fixture_root"
 
 # A cleanup that cannot remove its fixture is a failure, not a shrug: a silent
@@ -407,12 +407,12 @@ if [ "${1:-}" = "test" ]; then
         echo "TMPDIR is set for cargo test: the gate did not normalise the test environment" >&2
         exit 1
     fi
-    # `automata_foreign_probe` exists only under the caller's PYTHONPATH, written by
+    # `replen_foreign_probe` exists only under the caller's PYTHONPATH, written by
     # the case below. A successful import means the test step inherited another
     # interpreter's site-packages, which is the defect the case exists for. The
     # failed import on a clean run is suppressed: only success is a verdict.
-    if python3 -c 'import automata_foreign_probe' 2>/dev/null; then
-        echo "PYTHONPATH leaked into cargo test: automata_foreign_probe was imported from the caller's environment" >&2
+    if python3 -c 'import replen_foreign_probe' 2>/dev/null; then
+        echo "PYTHONPATH leaked into cargo test: replen_foreign_probe was imported from the caller's environment" >&2
         exit 1
     fi
 fi
@@ -487,7 +487,7 @@ SHIM_NO_DF=$WORK/shim-no-df
 SHIM_LOW_ROOT_DISK=$WORK/shim-low-root-disk
 SHIM_LOW_BUILD_DISK=$WORK/shim-low-build-disk
 SHIM_LOW_TEMP_DISK=$WORK/shim-low-temp-disk
-SHIM_LOW_AUTOMATA_TMPDIR=$WORK/shim-low-automata-test-tmpdir
+SHIM_LOW_REPLEN_TMPDIR=$WORK/shim-low-replen-test-tmpdir
 SHIM_LOW_TMPDIR=$WORK/shim-low-tmpdir
 SHIM_PY_313=$WORK/shim-py-313
 SHIM_PY_314_PIN=$WORK/shim-py-314-pin
@@ -510,7 +510,7 @@ cp -a "$SHIM" "$SHIM_NO_DF"
 cp -a "$SHIM" "$SHIM_LOW_ROOT_DISK"
 cp -a "$SHIM" "$SHIM_LOW_BUILD_DISK"
 cp -a "$SHIM" "$SHIM_LOW_TEMP_DISK"
-cp -a "$SHIM" "$SHIM_LOW_AUTOMATA_TMPDIR"
+cp -a "$SHIM" "$SHIM_LOW_REPLEN_TMPDIR"
 cp -a "$SHIM" "$SHIM_LOW_TMPDIR"
 cp -a "$SHIM" "$SHIM_PY_313"
 cp -a "$SHIM" "$SHIM_PY_314_PIN"
@@ -643,7 +643,7 @@ chmod +x "$SHIM_LIVE_OK/cargo"
 # single low-everywhere copy would only ever prove the first, because the gate
 # stops at the first short one - exactly the filesystem H8.101 did not fail on.
 # The last three copies answer per variable, which is what the build-directory
-# and AUTOMATA_TEST_TMPDIR cases need.
+# and REPLEN_TEST_TMPDIR cases need.
 cat >"$SHIM_LOW_ROOT_DISK/df" <<'SH'
 #!/bin/sh
 case " $* " in
@@ -662,13 +662,13 @@ SH
 cat >"$SHIM_LOW_BUILD_DISK/df" <<'SH'
 #!/bin/sh
 case " $* " in
-    *"${AUTOMATA_BUILD_PROBE_PATH:-/no-such-build-directory}"*) free=1024 ;;
+    *"${REPLEN_BUILD_PROBE_PATH:-/no-such-build-directory}"*) free=1024 ;;
     *) free=1073741824 ;;
 esac
 printf 'Filesystem     1024-blocks      Used Available Capacity Mounted on\n'
 printf '/dev/fixture     1073741824         0 %s       0%% /\n' "$free"
 SH
-# The test root is `/tmp` when `AUTOMATA_TEST_TMPDIR` is unset, and the fixture lives
+# The test root is `/tmp` when `REPLEN_TEST_TMPDIR` is unset, and the fixture lives
 # under `/tmp/opencode`, so a substring match on `/tmp` would make the build
 # directory and the log directory look short too. The pattern is the whole
 # argument `-- /tmp`, which only the test-root probe asks about.
@@ -681,10 +681,10 @@ esac
 printf 'Filesystem     1024-blocks      Used Available Capacity Mounted on\n'
 printf '/dev/fixture     1073741824         0 %s       0%% /\n' "$free"
 SH
-cat >"$SHIM_LOW_AUTOMATA_TMPDIR/df" <<'SH'
+cat >"$SHIM_LOW_REPLEN_TMPDIR/df" <<'SH'
 #!/bin/sh
 case " $* " in
-    *"${AUTOMATA_TEST_TMPDIR:-/no-such-test-root}"*) free=1024 ;;
+    *"${REPLEN_TEST_TMPDIR:-/no-such-test-root}"*) free=1024 ;;
     *) free=1073741824 ;;
 esac
 printf 'Filesystem     1024-blocks      Used Available Capacity Mounted on\n'
@@ -700,7 +700,7 @@ printf 'Filesystem     1024-blocks      Used Available Capacity Mounted on\n'
 printf '/dev/fixture     1073741824         0 %s       0%% /\n' "$free"
 SH
 chmod +x "$SHIM_LOW_ROOT_DISK/df" "$SHIM_LOW_BUILD_DISK/df" \
-    "$SHIM_LOW_TEMP_DISK/df" "$SHIM_LOW_AUTOMATA_TMPDIR/df" "$SHIM_LOW_TMPDIR/df"
+    "$SHIM_LOW_TEMP_DISK/df" "$SHIM_LOW_REPLEN_TMPDIR/df" "$SHIM_LOW_TMPDIR/df"
 
 # A 3.13 stand-in for the floor case: it answers `--version` with a real-looking
 # 3.13 and refuses everything else. A gate that skipped the version check would
@@ -789,7 +789,7 @@ WORKSPACE_FILES = {}
 
 if __name__ == "__main__":
     if "--list" in sys.argv:
-        print("automata-testkit          lib  Fixture cassette harness.")
+        print("replen-testkit          lib  Fixture cassette harness.")
         print()
         print("1 crates")
     sys.exit(0)
@@ -802,7 +802,7 @@ PY
 # no longer names it. That is the rename the step exists to catch.
 write_census_no_testkit() {
     sed "s/@WORKSPACE_DIR@/$2/" >"$1" <<'PY'
-"""Fixture stand-in for scripts/scaffold.py that does not declare automata-testkit."""
+"""Fixture stand-in for scripts/scaffold.py that does not declare replen-testkit."""
 
 import sys
 
@@ -811,7 +811,7 @@ WORKSPACE_FILES = {}
 
 if __name__ == "__main__":
     if "--list" in sys.argv:
-        print("automata-other            lib  A crate the census does declare.")
+        print("replen-other            lib  A crate the census does declare.")
         print()
         print("1 crates")
     sys.exit(0)
@@ -1047,7 +1047,7 @@ make_fixture() {
     fixture=$1
     workspace=$2
     mkdir -p "$fixture/scripts/gates" "$fixture/scripts/coord"
-    mkdir -p "$fixture/crates/automata-sandbox-exec" "$fixture/crates/automata-testkit"
+    mkdir -p "$fixture/crates/replen-sandbox-exec" "$fixture/crates/replen-testkit"
     # The ty step checks the declared uv environment before the checker runs,
     # and the fixture's stand-in is a *witness* rather than a plain stub: it
     # refuses when one of the Python trio reached it, the way the `cargo`
@@ -1074,7 +1074,7 @@ done
 exit 0
 SH
     chmod +x "$fixture/.venv/bin/python"
-    mkdir -p "$fixture/crates/automata-config/src" "$fixture/crates/automata-roles/src"
+    mkdir -p "$fixture/crates/replen-config/src" "$fixture/crates/replen-roles/src"
     cp "$ROOT/scripts/gates/lib.sh" \
         "$ROOT/scripts/gates/offline.sh" \
         "$ROOT/scripts/gates/integration.sh" \
@@ -1172,7 +1172,7 @@ SH
     for step in lsp records; do
         write_shell_python_ok "$fixture/scripts/gates/$step.sh"
     done
-    # `reachability.sh` captures `automata --help` and runs the census test. Both are
+    # `reachability.sh` captures `replen --help` and runs the census test. Both are
     # cargo invocations, and the fixture's `cargo` is a stub that prints
     # nothing, so a copy of the real script would call the empty help text a
     # cannot-run and red the clean control for a reason the fixture invented.
@@ -1227,15 +1227,15 @@ SH
     # here instead of a bare `exit 0` that answers nothing.
     write_shell_python_ok "$fixture/scripts/gates/exit_codes_test.sh"
     # The unsafe census counts exactly one crate declaring `deny`.
-    printf '[lints]\nunsafe_code = "deny"\n' >"$fixture/crates/automata-sandbox-exec/Cargo.toml"
-    printf '[package]\nname = "automata-testkit"\n' >"$fixture/crates/automata-testkit/Cargo.toml"
+    printf '[lints]\nunsafe_code = "deny"\n' >"$fixture/crates/replen-sandbox-exec/Cargo.toml"
+    printf '[package]\nname = "replen-testkit"\n' >"$fixture/crates/replen-testkit/Cargo.toml"
     # `ownership.py` reads the settings-owner list from the Rust source; an
     # empty list is the truth about a fixture with no workspace `*.toml`.
-    printf 'pub const FOREIGN: &[&str] = &[];\n' >"$fixture/crates/automata-config/src/resolve.rs"
+    printf 'pub const FOREIGN: &[&str] = &[];\n' >"$fixture/crates/replen-config/src/resolve.rs"
     # `workflow_test.py` reads the four role names from this table. It is the
     # real file for the same reason the workflow documents below are: the
     # fixture must be a tree the real checker can read.
-    cp "$ROOT/crates/automata-roles/src/role.rs" "$fixture/crates/automata-roles/src/role.rs"
+    cp "$ROOT/crates/replen-roles/src/role.rs" "$fixture/crates/replen-roles/src/role.rs"
     # `skills.py` reads the board, the catalog and the exception list.
     mkdir -p "$fixture/$workspace/todo" \
         "$fixture/$workspace/skills/known-skill"
@@ -1391,10 +1391,10 @@ expect_exit_stderr 2 "offline: mcp retired cannot run" "$SHIM" \
 write_mcp_retired_ok "$FIX/scripts/gates/mcp_retired.py"
 
 expect_exit 0 "integration: clean" "$SHIM" sh "$FIX/scripts/gates/integration.sh"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit 0 "live: clean with opt-in" "$SHIM" sh "$FIX/scripts/gates/live.sh"
-unset AUTOMATA_LIVE
+unset REPLEN_LIVE
 # --- the placeholder contract (owner ruling 2026-12-04). The integration and
 # live gates run no suite of their own yet, and a gate that exits 0 while
 # claiming a suite it does not run is a skip dressed as a pass. Each placeholder
@@ -1404,23 +1404,23 @@ unset AUTOMATA_LIVE
 expect_exit_stdout 0 "integration: placeholder line" "$SHIM" \
     "no integration suite wired (owner: F0.7/P1.1)" \
     sh "$FIX/scripts/gates/integration.sh"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit_stdout 0 "live: placeholder line" "$SHIM" \
     "no live suite wired (owner: F0.7/P1.1)" sh "$FIX/scripts/gates/live.sh"
 expect_exit_stdout 0 "live: provider placeholder" "$SHIM" \
     "no provider/model suite wired (owner: P1.1)" sh "$FIX/scripts/gates/live.sh"
-unset AUTOMATA_LIVE
+unset REPLEN_LIVE
 # The negative of the same contract: a tree that *does* carry a live target
 # runs it and prints no placeholder. Without this case, deleting the
 # placeholder print would leave the positive cases green, because they only
 # ever ask whether the line is there on a tree that has no suite. `SHIM_LIVE_OK`
 # prints the two counts the gate reads, so a passing suite is what the run
 # sees.
-mkdir -p "$FIX/crates/automata-testkit/tests"
-: >"$FIX/crates/automata-testkit/tests/live_runtime.rs"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+mkdir -p "$FIX/crates/replen-testkit/tests"
+: >"$FIX/crates/replen-testkit/tests/live_runtime.rs"
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit 0 "live: live suite runs, no placeholder" "$SHIM_LIVE_OK" \
     sh "$FIX/scripts/gates/live.sh"
 if grep -F -- "no live suite wired" "$WORK/out.log" >/dev/null 2>&1; then
@@ -1439,8 +1439,8 @@ if ! grep -F -- "1 live test(s) passed" "$FIX/target/gates/live_suites.log" \
     exit 1
 fi
 printf '  %-32s ran the suite, printed no gap\n' "live: live suite runs"
-unset AUTOMATA_LIVE
-rm -rf "$FIX/crates/automata-testkit/tests"
+unset REPLEN_LIVE
+rm -rf "$FIX/crates/replen-testkit/tests"
 
 # --- and each placeholder guard reds the moment its condition appears. These
 # are the failing tests the attestation found missing: without them, deleting
@@ -1451,12 +1451,12 @@ rm -rf "$FIX/crates/automata-testkit/tests"
 # --workspace` already runs them, and a guard that redded on any `tests/` tree
 # would be red on the tree this gate ships in. Only an `integration*.rs` target
 # or a `tests/integration/` directory counts as the suite F0.7/P1.1 will wire.
-mkdir -p "$FIX/crates/automata-testkit/tests"
-printf '#[test]\nfn a_unit_test() {}\n' >"$FIX/crates/automata-testkit/tests/cassette.rs"
+mkdir -p "$FIX/crates/replen-testkit/tests"
+printf '#[test]\nfn a_unit_test() {}\n' >"$FIX/crates/replen-testkit/tests/cassette.rs"
 expect_exit 0 "integration: tests/ is not a suite" "$SHIM" \
     sh "$FIX/scripts/gates/integration.sh"
 printf '#[test]\nfn a_cassette_suite() {}\n' \
-    >"$FIX/crates/automata-testkit/tests/integration_cassettes.rs"
+    >"$FIX/crates/replen-testkit/tests/integration_cassettes.rs"
 expect_exit_stderr 1 "integration: suite appears" "$SHIM" \
     "an integration suite exists but this gate does not run it" \
     sh "$FIX/scripts/gates/integration.sh"
@@ -1466,35 +1466,35 @@ expect_exit_stderr 1 "integration: suite appears" "$SHIM" \
 # green, because the catalogued target it creates is still caught by
 # `integration*.rs`. The needle is the directory path, so the case proves the
 # gate named the directory and not merely that it refused something.
-rm -rf "$FIX/crates/automata-testkit/tests"
-mkdir -p "$FIX/crates/automata-testkit/tests/integration"
+rm -rf "$FIX/crates/replen-testkit/tests"
+mkdir -p "$FIX/crates/replen-testkit/tests/integration"
 expect_exit_stderr 1 "integration: suite directory appears" "$SHIM" \
-    "crates/automata-testkit/tests/integration" \
+    "crates/replen-testkit/tests/integration" \
     sh "$FIX/scripts/gates/integration.sh"
-rm -rf "$FIX/crates/automata-testkit/tests"
+rm -rf "$FIX/crates/replen-testkit/tests"
 
 # The live guard: a `live_*.rs` target is what retires the placeholder, so a
 # tree that gains one must red here until the gate runs it. The fixture's cargo
 # stand-in prints no `N passed` line, which is the same verdict a live target
 # that ran nothing would produce.
-mkdir -p "$FIX/crates/automata-testkit/tests"
-: >"$FIX/crates/automata-testkit/tests/live_runtime.rs"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+mkdir -p "$FIX/crates/replen-testkit/tests"
+: >"$FIX/crates/replen-testkit/tests/live_runtime.rs"
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit_stderr 1 "live: live suite appears" "$SHIM" \
     "reported no N passed line" sh "$FIX/scripts/gates/live.sh"
-unset AUTOMATA_LIVE
-rm -rf "$FIX/crates/automata-testkit/tests"
+unset REPLEN_LIVE
+rm -rf "$FIX/crates/replen-testkit/tests"
 
 # And the harness the suite would use: the manifest, and the census that owns
 # the crate set. Each is a guard of its own, and each reds alone.
-mv "$FIX/crates/automata-testkit/Cargo.toml" "$WORK/testkit-manifest"
+mv "$FIX/crates/replen-testkit/Cargo.toml" "$WORK/testkit-manifest"
 expect_exit_stderr 1 "integration: testkit manifest gone" "$SHIM" \
     "the cassette harness crate is missing" sh "$FIX/scripts/gates/integration.sh"
-mv "$WORK/testkit-manifest" "$FIX/crates/automata-testkit/Cargo.toml"
+mv "$WORK/testkit-manifest" "$FIX/crates/replen-testkit/Cargo.toml"
 write_census_no_testkit "$FIX/scripts/scaffold.py" "$FIX_WORKSPACE"
 expect_exit_stderr 1 "integration: census drops testkit" "$SHIM" \
-    "the census does not declare automata-testkit" sh "$FIX/scripts/gates/integration.sh"
+    "the census does not declare replen-testkit" sh "$FIX/scripts/gates/integration.sh"
 write_census_ok "$FIX/scripts/scaffold.py" "$FIX_WORKSPACE"
 
 # --- the offline gate's no-network posture, blocker 2 of the attestation. The
@@ -1568,11 +1568,11 @@ expect_exit_stderr 2 "offline: commit format step missing" "$SHIM" \
 write_stub_ok "$FIX/scripts/check_commit_msg_test.py"
 
 # --- the opt-in is checked before any tool is looked for. A shim with no cargo
-# at all must still answer with the AUTOMATA_LIVE message: the ordering keeps a
+# at all must still answer with the REPLEN_LIVE message: the ordering keeps a
 # missing tool from masking a missing opt-in, and it is the one case that runs
 # the real script on the real tree because it refuses before it touches one.
 expect_exit_stderr 2 "live: opt-in before tools" "$SHIM_NO_CARGO" \
-    "AUTOMATA_LIVE is not 1" sh "$ROOT/scripts/gates/live.sh"
+    "REPLEN_LIVE is not 1" sh "$ROOT/scripts/gates/live.sh"
 
 # --- the fixed test environment: green with the variable exported. The same
 # fixture, the same shim, and `TMPDIR` set by the caller. The `cargo` stand-in
@@ -1591,7 +1591,7 @@ expect_exit 0 "offline: TMPDIR from the caller" "$SHIM" \
 FOREIGN_PYTHON=$WORK/foreign-python
 mkdir -p "$FOREIGN_PYTHON"
 printf 'SENTINEL = "H8.55: reachable only through an inherited PYTHONPATH"\n' \
-    >"$FOREIGN_PYTHON/automata_foreign_probe.py"
+    >"$FOREIGN_PYTHON/replen_foreign_probe.py"
 expect_exit 0 "offline: PYTHONPATH from the caller" "$SHIM" \
     env PYTHONPATH="$FOREIGN_PYTHON" sh "$FIX/scripts/gates/offline.sh"
 
@@ -2611,10 +2611,10 @@ cp "$ROOT/scripts/gates/workflow.sh" "$FIX/scripts/gates/workflow.sh"
 # earlier gate's code rather than run its own steps anyway.
 write_stub_red "$FIX/scripts/scaffold.py"
 expect_exit 1 "integration: red offline ends it" "$SHIM" sh "$FIX/scripts/gates/integration.sh"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit 1 "live: red offline ends it" "$SHIM" sh "$FIX/scripts/gates/live.sh"
-unset AUTOMATA_LIVE
+unset REPLEN_LIVE
 write_census_ok "$FIX/scripts/scaffold.py" "$FIX_WORKSPACE"
 
 # --- 2: a step reports that it could not run. The real ownership step is
@@ -2624,19 +2624,19 @@ write_census_ok "$FIX/scripts/scaffold.py" "$FIX_WORKSPACE"
 write_stub_cannot_run "$FIX/scripts/gates/ownership.py"
 expect_exit 2 "offline: step cannot run" "$SHIM" sh "$FIX/scripts/gates/offline.sh"
 expect_exit 2 "integration: offline cannot run" "$SHIM" sh "$FIX/scripts/gates/integration.sh"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit 2 "live: offline cannot run" "$SHIM" sh "$FIX/scripts/gates/live.sh"
-unset AUTOMATA_LIVE
+unset REPLEN_LIVE
 cp "$ROOT/scripts/gates/ownership.py" "$FIX/scripts/gates/ownership.py"
 
 # The workflow step reads the role table. Without it the real checker exits 2
 # with "cannot run", and the gate must name the step and show the reason rather
 # than report a violation it never found or discard the log tail.
-rm "$FIX/crates/automata-roles/src/role.rs"
+rm "$FIX/crates/replen-roles/src/role.rs"
 expect_exit_stderr 2 "offline: workflow cannot run" "$SHIM" "role.rs does not exist" \
     sh "$FIX/scripts/gates/offline.sh"
-cp "$ROOT/crates/automata-roles/src/role.rs" "$FIX/crates/automata-roles/src/role.rs"
+cp "$ROOT/crates/replen-roles/src/role.rs" "$FIX/crates/replen-roles/src/role.rs"
 
 # --- 2: the gate cannot run at all. A required tool missing from the shim is
 # the gate's 2, and the gate names the tool rather than reporting a violation
@@ -2726,7 +2726,7 @@ expect_exit_stderr 2 "offline: missing rustdoc" "$SHIM_NO_RUSTDOC" \
 # is below rather than carry on to a step that would fail for the wrong reason.
 # The temp copy is the shape of the observed 16G `/tmp` failure: the target
 # filesystem is ample, so only the last probe can answer 2. Both TMPDIR and
-# AUTOMATA_TEST_TMPDIR are unset, so the test root is `/tmp`.
+# REPLEN_TEST_TMPDIR are unset, so the test root is `/tmp`.
 expect_exit_stderr 2 "offline: low target headroom" "$SHIM_LOW_ROOT_DISK" \
     "has 1024 KiB free" sh "$FIX/scripts/gates/offline.sh"
 if ! grep -F -- "the gate requires" "$WORK/err.log" >/dev/null 2>&1; then
@@ -2758,7 +2758,7 @@ printf '  %-32s measured 1024, threshold named\n' "offline: target headroom"
 BUILD_CACHE=$WORK/build-cache-low
 expect_exit_stderr 2 "offline: low build cache headroom" "$SHIM_LOW_BUILD_DISK" \
     "$BUILD_CACHE" \
-    env CARGO_TARGET_DIR="$BUILD_CACHE" AUTOMATA_BUILD_PROBE_PATH="$BUILD_CACHE" \
+    env CARGO_TARGET_DIR="$BUILD_CACHE" REPLEN_BUILD_PROBE_PATH="$BUILD_CACHE" \
     sh "$FIX/scripts/gates/offline.sh"
 if ! grep -F -- "CARGO_TARGET_DIR" "$WORK/err.log" >/dev/null 2>&1; then
     printf 'FAIL  offline: low build cache headroom\n' >&2
@@ -2770,7 +2770,7 @@ printf '  %-32s measured the build filesystem\n' "offline: build headroom"
 expect_exit_stderr 2 "offline: relative build cache" "$SHIM_LOW_BUILD_DISK" \
     "$FIX/relative-build-cache" \
     env CARGO_TARGET_DIR=relative-build-cache \
-    AUTOMATA_BUILD_PROBE_PATH="$FIX/relative-build-cache" \
+    REPLEN_BUILD_PROBE_PATH="$FIX/relative-build-cache" \
     sh "$FIX/scripts/gates/offline.sh"
 if [ ! -d "$FIX/relative-build-cache" ]; then
     printf 'FAIL  offline: relative build cache\n' >&2
@@ -2782,7 +2782,7 @@ printf '  %-32s resolved under the gate root\n' "offline: relative build"
 
 expect_exit_stderr 2 "offline: low test temp headroom" "$SHIM_LOW_TEMP_DISK" \
     "has 1024 KiB free" \
-    env -u TMPDIR -u AUTOMATA_TEST_TMPDIR sh "$FIX/scripts/gates/offline.sh"
+    env -u TMPDIR -u REPLEN_TEST_TMPDIR sh "$FIX/scripts/gates/offline.sh"
 if ! grep -F -- "the gate requires" "$WORK/err.log" >/dev/null 2>&1; then
     printf 'FAIL  offline: low test temp headroom\n' >&2
     printf '      exit 2 named 1024 KiB free, but not the threshold it is below\n' >&2
@@ -2790,29 +2790,29 @@ if ! grep -F -- "the gate requires" "$WORK/err.log" >/dev/null 2>&1; then
     exit 1
 fi
 printf '  %-32s measured 1024, threshold named\n' "offline: temp headroom"
-# `AUTOMATA_TEST_TMPDIR` is what moves the test root, so the probe must follow it
+# `REPLEN_TEST_TMPDIR` is what moves the test root, so the probe must follow it
 # rather than the shell's TMPDIR. Here TMPDIR is a real path on the fixture
 # (ample) and the test root reports 1024 KiB: a probe that read TMPDIR would
 # pass, and this case would see 0 instead of 2. The root does not exist yet,
 # so the case also proves the gate creates it before asking df, as the
 # testkit's `root()` would.
-expect_exit_stderr 2 "offline: test root low" "$SHIM_LOW_AUTOMATA_TMPDIR" \
+expect_exit_stderr 2 "offline: test root low" "$SHIM_LOW_REPLEN_TMPDIR" \
     "has 1024 KiB free" \
-    env TMPDIR="$FIX" AUTOMATA_TEST_TMPDIR="$WORK/automata-test-root-low" \
+    env TMPDIR="$FIX" REPLEN_TEST_TMPDIR="$WORK/replen-test-root-low" \
     sh "$FIX/scripts/gates/offline.sh"
-if [ ! -d "$WORK/automata-test-root-low" ]; then
+if [ ! -d "$WORK/replen-test-root-low" ]; then
     printf 'FAIL  offline: test root low\n' >&2
-    printf '      AUTOMATA_TEST_TMPDIR was not created before the probe\n' >&2
+    printf '      REPLEN_TEST_TMPDIR was not created before the probe\n' >&2
     exit 1
 fi
-printf '  %-32s AUTOMATA_TEST_TMPDIR drives the probe\n' "offline: test root"
+printf '  %-32s REPLEN_TEST_TMPDIR drives the probe\n' "offline: test root"
 # And the reverse: TMPDIR names the low shim's directory while the test root
 # is ample. The headroom step must pass and the rest of the gate must run, so
 # this is the clean control with TMPDIR set; a probe that read TMPDIR would
 # exit 2 here.
-mkdir -p "$WORK/automata-test-root-ample"
+mkdir -p "$WORK/replen-test-root-ample"
 expect_exit 0 "offline: TMPDIR is ignored" "$SHIM_LOW_TMPDIR" \
-    env TMPDIR="$SHIM_LOW_TMPDIR" AUTOMATA_TEST_TMPDIR="$WORK/automata-test-root-ample" \
+    env TMPDIR="$SHIM_LOW_TMPDIR" REPLEN_TEST_TMPDIR="$WORK/replen-test-root-ample" \
     sh "$FIX/scripts/gates/offline.sh"
 # A missing `df` is the probe's own cannot-run, not the first step's 127.
 expect_exit_stderr 2 "offline: missing df" "$SHIM_NO_DF" \
@@ -2824,11 +2824,11 @@ expect_exit_stderr 2 "offline: missing python3" "$SHIM_NO_PYTHON" \
     "Python 3.14 or newer" sh "$FIX/scripts/gates/offline.sh"
 expect_exit_stderr 2 "integration: missing python3" "$SHIM_NO_PYTHON" \
     "Python 3.14 or newer" sh "$FIX/scripts/gates/integration.sh"
-AUTOMATA_LIVE=1
-export AUTOMATA_LIVE
+REPLEN_LIVE=1
+export REPLEN_LIVE
 expect_exit_stderr 2 "live: missing python3" "$SHIM_NO_PYTHON" \
     "Python 3.14 or newer" sh "$FIX/scripts/gates/live.sh"
-unset AUTOMATA_LIVE
+unset REPLEN_LIVE
 expect_exit 2 "offline: missing git" "$SHIM_NO_GIT" \
     sh "$FIX/scripts/gates/offline.sh"
 expect_exit 2 "offline: missing grep" "$SHIM_NO_GREP" \
@@ -3034,27 +3034,27 @@ if [ "$parents" -ne 3 ]; then
 fi
 printf '  %-32s merge commit created\n' "hook: main green lands"
 
-# 5. A merge into `automata/dev` never runs the gate. The stub writes a sentinel and
+# 5. A merge into `replen/dev` never runs the gate. The stub writes a sentinel and
 #    exits 1, so a hook that ran it would refuse the merge; the merge lands and
 #    the sentinel is absent, which is the no-gate-elsewhere proof.
 HOOK_DEV=$WORK/hook-dev
 make_hook_repo "$HOOK_DEV"
-git -C "$HOOK_DEV" checkout -qb automata/dev
+git -C "$HOOK_DEV" checkout -qb replen/dev
 write_release_stub "$HOOK_DEV" "$HOOK_DEV/ran" 1
 (
     cd "$HOOK_DEV" || exit 125
     echo a >a && git add a && git commit -qm one || exit 125
     git checkout -qb feature && echo b >b && git add b && git commit -qm two || exit 125
-    git checkout -q automata/dev && echo c >c && git add c && git commit -qm three || exit 125
+    git checkout -q replen/dev && echo c >c && git add c && git commit -qm three || exit 125
 ) || cannot_run "the hook fixture could not build its dev branches"
 if ! git -C "$HOOK_DEV" merge --no-ff feature -m "merge feature" \
     >"$WORK/hook-dev.out" 2>&1; then
-    printf 'FAIL  hook: dev never runs gate\n      the merge into automata/dev was refused\n' >&2
+    printf 'FAIL  hook: dev never runs gate\n      the merge into replen/dev was refused\n' >&2
     sed 's/^/      | /' "$WORK/hook-dev.out" >&2 || true
     exit 1
 fi
 if [ -f "$HOOK_DEV/ran" ]; then
-    printf 'FAIL  hook: dev never runs gate\n      the release gate ran on a merge into automata/dev\n' >&2
+    printf 'FAIL  hook: dev never runs gate\n      the release gate ran on a merge into replen/dev\n' >&2
     exit 1
 fi
 printf '  %-32s merge landed, gate not run\n' "hook: dev never runs gate"

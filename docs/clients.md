@@ -1,9 +1,9 @@
 # Client surfaces: TUI, Web, GUI and desktop packaging
 
-Automata ships three daily-driver surfaces over the same snapshot/action
-contract: the terminal client (`automata-tui`), the Rust/WASM web client
-(`automata-ui-web` served by `automata-web`) and the native egui desktop client
-(`automata-gui`). This page is the parity matrix, the explicit surface
+Replen ships three daily-driver surfaces over the same snapshot/action
+contract: the terminal client (`replen-tui`), the Rust/WASM web client
+(`replen-ui-web` served by `replen-web`) and the native egui desktop client
+(`replen-gui`). This page is the parity matrix, the explicit surface
 differences, the accessibility and responsive contract, offline recovery, i18n
 readiness and desktop packaging proof.
 
@@ -34,7 +34,7 @@ tests; `different` is implemented with a documented surface-specific form;
 | Continuous terminal transcript, semantic diff/table/markdown and bounded output | yes             | yes                    | yes                                          | Run boundaries, sanitized semantic cells, 512-event transcript bound and replay journal bound across surfaces; tests in TUI/Web/GUI suites                                                           |
 | Replay/journal browser with generations, review, fork and divergence note       | yes             | yes                    | yes                                          | Recorded replay exact; fork branches session (owner only); live re-execution can diverge on changed generation components                                                                            |
 | Read-only observer mode without mutation controls                               | yes             | yes                    | yes                                          | TUI OBSERVER banner + no composer regions; Web observer DOM and 403 refusal; GUI observer view hides Send/New session/Rewind/Fork and shows Reconnect only                                           |
-| Theme catalog and reduced-motion controls                                       | yes             | yes                    | yes                                          | Shared automata-ui theme catalog; Web prefers-reduced-motion; TUI AUTOMATA_REDUCED_MOTION; GUI Theme cycle + Reduce motion checkbox/env                                                              |
+| Theme catalog and reduced-motion controls                                       | yes             | yes                    | yes                                          | Shared replen-ui theme catalog; Web prefers-reduced-motion; TUI REPLEN_REDUCED_MOTION; GUI Theme cycle + Reduce motion checkbox/env                                                                  |
 | Debug raw full snapshot JSON view                                               | yes             | deferred               | deferred                                     | TUI-only developer diagnostic; the full snapshot is still available from `GET /api/state` and never hidden silently (inspector shows named errors/fallbacks)                                         |
 | Terminal mouse/OSC/clipboard rhythm                                             | yes             | different              | different                                    | Browser/GUI use native selection, clipboard and windowing; no terminal emulation is claimed                                                                                                          |
 | Custom plugin HTML pane                                                         | different       | yes (sandboxed iframe) | deferred (canvas/scene; HTML fallback shown) | Web renders plugin HTML in a scriptless `sandbox` CSP iframe; GUI shows the declared fallback text explicitly, never hides it                                                                        |
@@ -73,8 +73,8 @@ silently dropping the pane.
   minimum touch targets for buttons, inputs and selects. Desktop, tablet and
   phone widths are covered by the Playwright matrix with screenshots.
 - i18n readiness: the document carries `lang` (overridable with
-  `window.__automataLocale` during tests/embedding). Labels rendered through the
-  catalog helper can be overridden with `window.__automataI18n` keys
+  `window.__replenLocale` during tests/embedding). Labels rendered through the
+  catalog helper can be overridden with `window.__replenI18n` keys
   (`commands`, `send`, `queue`, `search`, `attach`, `pause`, `resume`,
   `reconnect`, dialog titles) without recompiling; the Playwright suite
   asserts the override and locale attribute. Template literals and pluralized
@@ -97,7 +97,7 @@ snapshot on error, keeps the failed action for Retry, and offers Reconnect.
 The desktop is local-first: the daemon listens on a mode-0600 loopback Unix
 socket checked against the effective UID. Remote access defaults to an SSH
 tunnel to that socket (`ssh -N -L ...`) and only opts into a TLS listener with
-`automata remote configure`, bearer tokens and optional one-time pairing codes.
+`replen remote configure`, bearer tokens and optional one-time pairing codes.
 Reconnecting clients resume from their last event cursor through `subscribe.from`
 and catch up exactly once; the Web client reconciles with `GET /api/state` after
 offline recovery and never regresses a newer epoch/revision.
@@ -111,7 +111,7 @@ view at `/share/<token>`: secrets are redacted by default, pending permissions
 appear without approval or execution controls, and revoked or expired links
 return 410. Share views and refusals are recorded in the workspace share audit
 log without the token. Session handoff across machines uses
-`automata session export|import|inspect` redacted archives with checksum,
+`replen session export|import|inspect` redacted archives with checksum,
 optional signature and optional passphrase encryption; see
 [install.md](install.md) and [security.md](security.md).
 
@@ -131,13 +131,13 @@ The Web inspector includes a Background tab showing persisted worker limits,
 task rows with status/reason/worktree, Start demo task/Refresh controls,
 Pause/Resume/Cancel/Fork/Cleanup buttons and an inline diff review panel for
 untracked and tracked changes. The same state and controls are available through
-`automata bg ...`; snapshots carry `background` for other clients. See
+`replen bg ...`; snapshots carry `background` for other clients. See
 [background.md](background.md) for limits, isolation and recovery rules.
 
 ## Notifications and attention controls
 
 Notification routing is opt-in and shared by every surface through the
-workspace snapshot/action contract and `automata notify` CLI. The Web and GUI
+workspace snapshot/action contract and `replen notify` CLI. The Web and GUI
 inspector Notifications tabs show enabled state, channel/rule counts, recent
 delivery audit and controls to enable/disable, send a test notification and
 clear quiet hours; the TUI palette exposes the same enable/disable, test and
@@ -153,7 +153,7 @@ auto-update daemon. That removes the webview threat surface entirely; updates
 are explicit through the signed release pipeline described in
 [install.md](install.md) and [../packaging/README.md](../packaging/README.md).
 
-The release pipeline (PF-02) builds `automata-gui` in every target archive
+The release pipeline (PF-02) builds `replen-gui` in every target archive
 and packages the same binary into the optional Linux `.deb`. The signed
 release directory carries deterministic tarballs, CycloneDX SBOM, in-toto SLSA
 provenance, `release.json`, `SHA256SUMS` and detached Ed25519
@@ -161,17 +161,17 @@ provenance, `release.json`, `SHA256SUMS` and detached Ed25519
 
 ```sh
 python3 packaging/verify_release.py --release-dir dist \
-  --public-key /secure/automata-release-pub.pem --require-target linux-x86_64
+  --public-key /secure/replen-release-pub.pem --require-target linux-x86_64
 ./packaging/install-release.sh --release-dir dist \
-  --public-key /secure/automata-release-pub.pem --prefix /tmp/automata-prefix
+  --public-key /secure/replen-release-pub.pem --prefix /tmp/replen-prefix
 ```
 
-The packaged GUI smoke launches `<prefix>/bin/automata-gui` against a local
-`automata-web` loopback backend under Xvfb, connects to the real daemon
+The packaged GUI smoke launches `<prefix>/bin/replen-gui` against a local
+`replen-web` loopback backend under Xvfb, connects to the real daemon
 socket, renders the snapshot and responds to keyboard overlays:
 
 ```sh
-AUTOMATA_TARGET_DIR=components/gui/target bash components/gui/tests/gui/run.sh
+REPLEN_TARGET_DIR=components/gui/target bash components/gui/tests/gui/run.sh
 ```
 
 Local dry-run release evidence uses `--dry-run --ephemeral-key`; publishing
@@ -199,7 +199,7 @@ runs and 64 detail events per expanded run) with explicit omission markers.
   metadata handling for archived snapshots, PageUp/PageDown scrolls, F1 help.
 - **GUI:** terminal tabs and per-terminal panes, Review/Hide review journal
   toggle, Fork from here owner confirmation, Theme cycle, Reduce motion checkbox
-  (and AUTOMATA_REDUCED_MOTION=1). Observer mode hides mutation controls and
+  (and REPLEN_REDUCED_MOTION=1). Observer mode hides mutation controls and
   offers only Reconnect/read-only views.
 
 Observer views are read-only by construction: Web/GUI/TUI omit input, run,
@@ -218,13 +218,13 @@ the design/token/region contracts.
 ## Migration from REPL cells and rrepl
 
 Active `rrepl` and `tools.*` agent surfaces are removed. An old invocation
-returns a typed `tool.removed` error naming `automata.<module>.<tool>`,
-`automata.terminal.*` or `terminal_run` as the replacement; it never silently
+returns a typed `tool.removed` error naming `replen.<module>.<tool>`,
+`replen.terminal.*` or `terminal_run` as the replacement; it never silently
 falls back or executes code. Saved sessions with cell blocks are projected by the
 daemon terminal projection into terminal transcripts; Web/TUI/GUI skip legacy cell
 cards whenever terminals are present, and archived fixtures without projection are
-read-only metadata only. Use `terminal_create`/`automata.terminal.create`,
-`terminal_run`/`automata.terminal.run`, replay Review for exact recorded output,
+read-only metadata only. Use `terminal_create`/`replen.terminal.create`,
+`terminal_run`/`replen.terminal.run`, replay Review for exact recorded output,
 Fork from here/new terminal for branching, and semantic cells for diff/table/markdown
 display. See [repl-terminals.md](repl-terminals.md) and
 /tmp/opencode/evidence/T-14/ for the removal/allowlist evidence.
@@ -242,7 +242,7 @@ display. See [repl-terminals.md](repl-terminals.md) and
   cd components/daemon/tests/web && node daemon.mjs
   ```
 - GUI egui/kittest accessibility + ui-document + terminal rework suites:
-  `cd components/gui && cargo test --locked -p automata-gui`
+  `cd components/gui && cargo test --locked -p replen-gui`
 - GUI real-binary screenshot matrix (terminal owner, 1024x700, 800x600,
   Ayu Light theme, observer + reduced motion, DPI 1.5) is captured by
   components/gui/tests/gui/run.sh into components/gui/tests/gui/artifacts/
@@ -251,4 +251,4 @@ display. See [repl-terminals.md](repl-terminals.md) and
 - GUI objective regression details for this task live under
   `/tmp/opencode/evidence/SW-04/` during production-readiness work.
 - TUI golden/state and headless MCP terminal suite:
-  `cd components/tui && cargo test --locked -p automata-tui --test golden --test terminal_view --test tokens --test ui_document && python3 tests/tui/mcp_terminal.py`
+  `cd components/tui && cargo test --locked -p replen-tui --test golden --test terminal_view --test tokens --test ui_document && python3 tests/tui/mcp_terminal.py`

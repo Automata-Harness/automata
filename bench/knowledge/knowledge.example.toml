@@ -3,19 +3,19 @@ exclude = ["python/tests/test_knowledge_tool.py"]
 
 [[target]]
 id = "codename/kestrel"
-source = "path:crates/automata-knowledge/src/fusion.rs"
+source = "path:crates/replen-knowledge/src/fusion.rs"
 brief = "Kestrel is the reciprocal-rank fusion engine for note, decision, symbol and code signals."
 labels = ["kestrel", "fusion", "ranking"]
 
 [[target]]
 id = "codename/marlin"
-source = "path:crates/automata-cli/src/extensions.rs"
+source = "path:crates/replen-cli/src/extensions.rs"
 brief = "Marlin is the extensions command renderer and manifest migrator."
 labels = ["marlin", "extensions", "command"]
 
 [[target]]
 id = "codename/orchid"
-source = "path:python/automata_runtime/policy/imports.py"
+source = "path:python/replen_runtime/policy/imports.py"
 brief = "Orchid is the Python runtime import policy guard."
 labels = ["orchid", "policy", "imports"]
 

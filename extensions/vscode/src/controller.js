@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 'use strict';
 
-const { AutomataRpcConnection, redactText } = require('./client');
-const { AutomataIdeSession } = require('./adapter');
+const { ReplenRpcConnection, redactText } = require('./client');
+const { ReplenIdeSession } = require('./adapter');
 const { discoverSocketPath, validateSocketPath } = require('./socket');
 const { renderDiffHtml, renderPanelHtml } = require('./webview');
 
@@ -14,12 +14,12 @@ function shellQuote(value) {
   return "'" + text.replace(/'/g, "'\\''") + "'";
 }
 
-class AutomataController {
+class ReplenController {
   constructor(vscode, context, deps = {}) {
     this.vscode = vscode;
     this.context = context;
     this.deps = deps;
-    this.output = vscode.window.createOutputChannel('Automata');
+    this.output = vscode.window.createOutputChannel('Replen');
     this.panel = null;
     this.session = null;
     this.connection = null;
@@ -53,7 +53,7 @@ class AutomataController {
   }
 
   configuration() {
-    return this.vscode.workspace.getConfiguration('automata');
+    return this.vscode.workspace.getConfiguration('replen');
   }
 
   register(command, handler) {
@@ -66,7 +66,7 @@ class AutomataController {
           this.deps.secrets || [],
         );
         this.log(command + ' failed: ' + message);
-        await this.showErrorMessage('Automata: ' + message);
+        await this.showErrorMessage('Replen: ' + message);
         return undefined;
       }
     });
@@ -86,8 +86,8 @@ class AutomataController {
       env: this.deps.env || process.env,
     });
     this.socketPath = validateSocketPath(discovered.socketPath);
-    const Connection = this.deps.Connection || AutomataRpcConnection;
-    const Session = this.deps.IdeSession || AutomataIdeSession;
+    const Connection = this.deps.Connection || ReplenRpcConnection;
+    const Session = this.deps.IdeSession || ReplenIdeSession;
     const connection = new Connection({
       socketPath: this.socketPath,
       secrets: this.deps.secrets || [],
@@ -110,7 +110,7 @@ class AutomataController {
     adapter.on('diff', (diff) => this.log('diff ' + diff.path));
     connection.on('close', () => this.log('daemon connection closed'));
     connection.on('protocolError', (error) => this.log('protocol error: ' + error.message));
-    await adapter.initialize({ name: 'automata-vscode', version: '0.1.0' });
+    await adapter.initialize({ name: 'replen-vscode', version: '0.1.0' });
     const sessionId = config.get('session', '') || '';
     await adapter.attach(sessionId || undefined);
     this.connection = connection;
@@ -130,7 +130,7 @@ class AutomataController {
   ensurePanel() {
     if (this.panel) return this.panel;
     const ViewColumn = (this.vscode.ViewColumn && this.vscode.ViewColumn.Beside) || 2;
-    const panel = this.vscode.window.createWebviewPanel('automata.panel', 'Automata', ViewColumn, {
+    const panel = this.vscode.window.createWebviewPanel('replen.panel', 'Replen', ViewColumn, {
       enableScripts: false,
       retainContextWhenHidden: true,
     });
@@ -147,7 +147,7 @@ class AutomataController {
     const snapshot = this.session
       ? this.session.snapshot()
       : {
-          title: 'Automata',
+          title: 'Replen',
           session: null,
           status: 'disconnected',
           items: [],
@@ -156,7 +156,7 @@ class AutomataController {
           pendingAsks: [],
           trust: null,
         };
-    this.panel.webview.html = renderPanelHtml(snapshot, { nonce: 'automata' });
+    this.panel.webview.html = renderPanelHtml(snapshot, { nonce: 'replen' });
   }
 
   async handlePermission(pending) {
@@ -170,7 +170,7 @@ class AutomataController {
         pending.resource +
         '\nThis decision is shown by the editor host and is never auto-approved from workspace files.';
       const choice = await this.showWarningMessage(
-        'Automata requests permission: ' + pending.action,
+        'Replen requests permission: ' + pending.action,
         { modal: true, detail },
         'Allow once',
         'Allow session',
@@ -221,24 +221,24 @@ class AutomataController {
   }
 
   registerCommands() {
-    this.register('automata.openPanel', async () => {
+    this.register('replen.openPanel', async () => {
       this.ensurePanel();
       await this.ensureSession();
       return this.panel;
     });
-    this.register('automata.sendPrompt', async () => {
+    this.register('replen.sendPrompt', async () => {
       await this.ensureSession();
       this.ensurePanel();
-      const text = await this.showInputBox({ prompt: 'Automata prompt', ignoreFocusOut: true });
+      const text = await this.showInputBox({ prompt: 'Replen prompt', ignoreFocusOut: true });
       if (!text || !text.trim()) return;
       await this.session.sendPrompt(text);
       this.log('prompt sent');
       this.renderPanel();
     });
-    this.register('automata.askSelection', async () => {
+    this.register('replen.askSelection', async () => {
       const editor = this.vscode.window.activeTextEditor;
       if (!editor || !editor.selection || editor.selection.isEmpty) {
-        await this.showInformationMessage('Select code before asking Automata.');
+        await this.showInformationMessage('Select code before asking Replen.');
         return;
       }
       const document = editor.document;
@@ -274,31 +274,31 @@ class AutomataController {
       this.log('prompt sent with selection from ' + relative);
       this.renderPanel();
     });
-    this.register('automata.cancelRun', async () => {
+    this.register('replen.cancelRun', async () => {
       if (!this.session) {
-        await this.showInformationMessage('Automata is not connected.');
+        await this.showInformationMessage('Replen is not connected.');
         return;
       }
       await this.session.cancel();
       this.log('cancel requested');
     });
-    this.register('automata.openDiff', async () => {
+    this.register('replen.openDiff', async () => {
       if (!this.session || this.session.diffs.length === 0) {
-        await this.showInformationMessage('No Automata diff is available yet.');
+        await this.showInformationMessage('No Replen diff is available yet.');
         return;
       }
       const diff = this.session.diffs[this.session.diffs.length - 1];
       const ViewColumn = (this.vscode.ViewColumn && this.vscode.ViewColumn.Beside) || 2;
       const panel = this.vscode.window.createWebviewPanel(
-        'automata.diff',
-        'Automata Diff: ' + diff.path,
+        'replen.diff',
+        'Replen Diff: ' + diff.path,
         ViewColumn,
         { enableScripts: false },
       );
-      panel.webview.html = renderDiffHtml(diff, { nonce: 'automata' });
+      panel.webview.html = renderDiffHtml(diff, { nonce: 'replen' });
       return panel;
     });
-    this.register('automata.reviewTrust', async () => {
+    this.register('replen.reviewTrust', async () => {
       await this.ensureSession();
       const view = await this.session.requestTrust();
       if (!view || !Array.isArray(view.delta) || view.delta.length === 0) {
@@ -312,7 +312,7 @@ class AutomataController {
         )
         .join('\n');
       const proceed = await this.showWarningMessage(
-        'Review workspace trust for Automata',
+        'Review workspace trust for Replen',
         { modal: true, detail },
         'Review decisions',
         'Cancel',
@@ -341,16 +341,16 @@ class AutomataController {
       this.log('workspace trust answers submitted for ' + answers.length + ' artifacts');
       this.renderPanel();
     });
-    this.register('automata.runInTerminal', async () => {
+    this.register('replen.runInTerminal', async () => {
       const task = await this.showInputBox({
-        prompt: 'Task for automata run in the terminal',
+        prompt: 'Task for replen run in the terminal',
         ignoreFocusOut: true,
       });
       if (!task || !task.trim()) return;
       const root = this.workspaceRoot();
-      const executable = this.configuration().get('executable', 'automata') || 'automata';
+      const executable = this.configuration().get('executable', 'replen') || 'replen';
       const terminal = this.vscode.window.createTerminal({
-        name: 'Automata',
+        name: 'Replen',
         cwd: root || undefined,
       });
       terminal.show();
@@ -367,7 +367,7 @@ class AutomataController {
       );
       this.log('started headless terminal run in ' + (root || 'current workspace'));
     });
-    this.register('automata.showDiagnostics', async () => {
+    this.register('replen.showDiagnostics', async () => {
       this.output.show(true);
       this.log('socket: ' + (this.socketPath || '(not connected)'));
       if (this.session) {
@@ -413,10 +413,10 @@ class AutomataController {
 }
 
 function createController(vscode, context, deps = {}) {
-  const controller = new AutomataController(vscode, context, deps);
+  const controller = new ReplenController(vscode, context, deps);
   controller.registerCommands();
   if (context && Array.isArray(context.subscriptions)) context.subscriptions.push(controller);
   return controller;
 }
 
-module.exports = { AutomataController, createController, shellQuote };
+module.exports = { ReplenController, createController, shellQuote };

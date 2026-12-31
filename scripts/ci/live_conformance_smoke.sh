@@ -3,12 +3,12 @@
 # Opt-in live provider conformance smoke.
 #
 # Offline replay always runs the committed provider fixtures. Live provider
-# combinations run only when their CI secret is present and AUTOMATA_BIN is
+# combinations run only when their CI secret is present and REPLEN_BIN is
 # executable; secrets are read from the environment and never printed.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT/components/base"
-cargo test --locked -p automata-provider --lib recorded_gemini_fixture --quiet
+cargo test --locked -p replen-provider --lib recorded_gemini_fixture --quiet
 echo "live conformance smoke: recorded fixtures replayed"
 enabled=0
 for pair in "gemini:GEMINI_API_KEY" "openai:OPENAI_API_KEY" "anthropic:ANTHROPIC_API_KEY"; do
@@ -24,9 +24,9 @@ if [ "$enabled" -eq 0 ]; then
     echo "live conformance smoke: 0 live provider combinations enabled (CI secrets absent); offline fixture replay passed"
     exit 0
 fi
-if [ -z "${AUTOMATA_BIN:-}" ] || [ ! -x "${AUTOMATA_BIN}" ]; then
-    echo "live conformance smoke: set AUTOMATA_BIN to an executable automata binary for live combinations" >&2
+if [ -z "${REPLEN_BIN:-}" ] || [ ! -x "${REPLEN_BIN}" ]; then
+    echo "live conformance smoke: set REPLEN_BIN to an executable replen binary for live combinations" >&2
     exit 2
 fi
-"${AUTOMATA_BIN}" auth list >/dev/null
+"${REPLEN_BIN}" auth list >/dev/null
 echo "live conformance smoke: binary verified; run the live matrix with the same environment secrets"

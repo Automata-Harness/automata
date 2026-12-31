@@ -14,25 +14,25 @@ capability lock. This is an internal review record, not an independent audit.
   network off, seccomp deny-list installed with `no_new_privs`, terminal AST
   policy, CPython audit hook and the scoped RPC method gate. Seccomp and
   Landlock are enforcement; AST and audit hook provide typed
-  `automata.policy.shell_forbidden` diagnostics.
+  `replen.policy.shell_forbidden` diagnostics.
 
 ## Controls verified
 
 - **Fail-closed capability lock**: `TerminalSandboxProfile::build` refuses with
   `terminal.unavailable` when Landlock, seccomp, cgroup capability or network
   namespace is missing; there is no unconfined fallback.
-  (`crates/automata-sandbox/tests/terminal.rs`.)
+  (`crates/replen-sandbox/tests/terminal.rs`.)
 - **Filesystem scope**: profile grants runtime root read-only, private scratch
   read-write, a dedicated scoped RPC socket file read-write, system runtime
   paths and four safe devices; the workspace and its secret are outside every
   grant. Landlock off mode denies pathname Unix sockets except an explicit
   read-write grant on the socket file itself (ABI 9+), tested in
-  `crates/automata-sandbox-exec/src/landlock.rs` and the integration suite.
+  `crates/replen-sandbox-exec/src/landlock.rs` and the integration suite.
 - **Process/shell denial**: seccomp denies fork, vfork, clone, clone3, execve
   and execveat. AST policy and audit hook refuse `os.system`, `os.fork`,
   `os.posix_spawn`, `subprocess.Popen`, `pty.spawn`, `ctypes` native calls,
   direct execve and shell binaries before or at the syscall, with
-  `automata.policy.shell_forbidden`; pure Python and allowed `automata.*`
+  `replen.policy.shell_forbidden`; pure Python and allowed `replen.*`
   attribute calls still execute. Harmless strings/docstrings mentioning shell
   words are not refused.
 - **Network isolation**: network-off user/network namespace gives no route to

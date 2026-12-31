@@ -11,12 +11,12 @@ for tool in cargo go python3; do
     }
 done
 BASE="$ROOT/components/base"
-[ -f "$BASE/crates/automata-proto/tests/compat.rs" ] || {
+[ -f "$BASE/crates/replen-proto/tests/compat.rs" ] || {
     echo "compat: Base submodule is not synchronized" >&2
     exit 2
 }
-cargo test --manifest-path "$BASE/Cargo.toml" --locked --offline -p automata-proto --test compat
-cargo test --manifest-path "$BASE/Cargo.toml" --locked --offline -p automata-store schema
+cargo test --manifest-path "$BASE/Cargo.toml" --locked --offline -p replen-proto --test compat
+cargo test --manifest-path "$BASE/Cargo.toml" --locked --offline -p replen-store schema
 for name in sdk goal todo ui-panels; do
     (cd "$ROOT/plugins/$name" && GOWORK="$ROOT/go.work" go test ./...)
 done

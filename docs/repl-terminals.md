@@ -8,10 +8,10 @@ wrong until this contract is deliberately revised with evidence.
 
 ## Scope
 
-Automata terminals are daemon-owned, persistent Python interpreter terminals
+Replen terminals are daemon-owned, persistent Python interpreter terminals
 (and optional direct-argv program terminals) attached to one Chat Session. Every
-capability call uses the canonical Python path `automata.<module>.<tool>(...)`
-with the `automata` package pre-bound when a terminal is created. Chat Sessions
+capability call uses the canonical Python path `replen.<module>.<tool>(...)`
+with the `replen` package pre-bound when a terminal is created. Chat Sessions
 own terminals; there is no separate REPL Session layer. Model-visible output is
 bounded text; full output and semantic UI events remain daemon-owned. Registry
 and append-only action journal survive context compaction and daemon restart.
@@ -29,16 +29,16 @@ exact from stored outputs.
 The contract's machine-checkable schemas live under
 `fixtures/repl-terminals/`:
 
-| File                   | Schema id                            | Meaning                                                                      |
-| ---------------------- | ------------------------------------ | ---------------------------------------------------------------------------- |
-| `terminal.schema.json` | `automata.terminal.v1`               | Terminal summary, state, identity, ownership view, cursor and unread count   |
-| `run.schema.json`      | `automata.terminal-run.v1`           | One run lifecycle, bounded output/value/exception, exit status and artifacts |
-| `snapshot.schema.json` | `automata.terminal-snapshot.v1`      | Compaction/reconnect snapshot scoped to a Chat Session and caller            |
-| `event.schema.json`    | `automata.terminal-event.v1`         | Wait, notification, delta, semantic-cell and run event envelope              |
-| `journal.schema.json`  | `automata.terminal-journal.v1`       | Append-only action journal record, generation and replay metadata            |
-| `batch.schema.json`    | `automata.terminal-batch-example.v1` | Canonical create+run and multiple-create batch examples                      |
-| `tools.json`           | `automata.repl-terminal-tools.v1`    | Closed JSON tool to Python REPL-Tool mapping table                           |
-| `commands.json`        | `automata.repl-terminal-commands.v1` | Exact test, gate, profile and benchmark command map                          |
+| File                   | Schema id                          | Meaning                                                                      |
+| ---------------------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| `terminal.schema.json` | `replen.terminal.v1`               | Terminal summary, state, identity, ownership view, cursor and unread count   |
+| `run.schema.json`      | `replen.terminal-run.v1`           | One run lifecycle, bounded output/value/exception, exit status and artifacts |
+| `snapshot.schema.json` | `replen.terminal-snapshot.v1`      | Compaction/reconnect snapshot scoped to a Chat Session and caller            |
+| `event.schema.json`    | `replen.terminal-event.v1`         | Wait, notification, delta, semantic-cell and run event envelope              |
+| `journal.schema.json`  | `replen.terminal-journal.v1`       | Append-only action journal record, generation and replay metadata            |
+| `batch.schema.json`    | `replen.terminal-batch-example.v1` | Canonical create+run and multiple-create batch examples                      |
+| `tools.json`           | `replen.repl-terminal-tools.v1`    | Closed JSON tool to Python REPL-Tool mapping table                           |
+| `commands.json`        | `replen.repl-terminal-commands.v1` | Exact test, gate, profile and benchmark command map                          |
 
 Schema objects are closed (`additionalProperties: false`) except explicitly
 free-form redacted payload objects. Unknown fields are refused. Canonical
@@ -78,7 +78,7 @@ Ownership is derived from the authenticated caller, never an owner argument.
 Owner identity is the Chat Session; every terminal records its owning
 `chat_session_id`. Other Chat Sessions have read-only observer access. The
 per-Chat-Session registry persists under schema
-`automata.terminal-registry.v1` with bounded live records plus retired
+`replen.terminal-registry.v1` with bounded live records plus retired
 tombstones.
 
 | Operation                                                              | Owner                                                   | Observer (other Chat Session)                                 |
@@ -91,40 +91,40 @@ tombstones.
 ## Canonical JSON and Python tool mapping
 
 JSON tools use flat snake-case names. The matching Python REPL-Tool is
-`automata.terminal.<verb>`; caller identity and journaling are implicit for
+`replen.terminal.<verb>`; caller identity and journaling are implicit for
 both. `tools.*` is not a compatibility namespace and must not be exposed.
 
-| JSON tool            | Python REPL-Tool              | Access            | State change                                                   | Error codes                                                                                                                                                                    | Implicit behavior                                                                                                                                                                                                                        |
-| -------------------- | ----------------------------- | ----------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `terminal_create`    | `automata.terminal.create`    | owner             | creates `idle` terminal (or program terminal config)           | `terminal.invalid_id`, `terminal.id_exists`, `terminal.limit_reached`, `terminal.invalid_argument`, `terminal.unavailable`                                                     | id required; chat owner derived from caller; validates kind/caps; writes registry+journal                                                                                                                                                |
-| `terminal_start`     | `automata.terminal.start`     | owner             | `idle`/`exited` -> `running` for program terminal              | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.busy`, `automata.policy.shell_forbidden`, `terminal.invalid_argument`, `terminal.unavailable` | direct argv only; shell interpreters/scripts refused; no interactive stdin; cgroup; journaled                                                                                                                                            |
-| `terminal_run`       | `automata.terminal.run`       | owner             | `idle` -> `running`; appends run                               | `terminal.not_found`, `terminal.terminated`, `terminal.busy`, `terminal.invalid_state`, `terminal.invalid_argument`, `terminal.unavailable`, `automata.policy.shell_forbidden` | id omitted defaults `main`; one active run; host call id idempotency; timeout is result status; journaled                                                                                                                                |
-| `terminal_read`      | `automata.terminal.read`      | owner or observer | none                                                           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`                                                                                                       | id omitted defaults `main`; opaque cursor; bounded snippet; full output stays daemon-side                                                                                                                                                |
-| `terminal_wait`      | `automata.terminal.wait`      | owner or observer | none                                                           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state`                                                                             | id omitted defaults `main`; default bounded wait, timeout is normal status; observer sees read-only state                                                                                                                                |
-| `terminal_notify`    | `automata.terminal.notify`    | owner or observer | registers bounded one-shot notification subscription           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state`, `terminal.no_active_run`                                                   | id required; optional run_id targets a known run or running program terminal; idle Python refuses `terminal.no_active_run`; one-shot read-only; payload carries status/exit code/cursor only; delivery at safe model boundary; journaled |
-| `terminal_interrupt` | `automata.terminal.interrupt` | owner             | active run -> `cancelled`; terminal to `idle` where applicable | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.read_only`, `terminal.forbidden`                                                              | id required; no queue; idempotent only by original host call id; journaled                                                                                                                                                               |
-| `terminal_terminate` | `automata.terminal.terminate` | owner             | terminal -> `terminated`; active run -> `killed`               | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.read_only`, `terminal.forbidden`                                                              | id required; tombstones id/reason/time/transcript ref; journaled                                                                                                                                                                         |
-| `terminal_list`      | `automata.terminal.list`      | owner or observer | none                                                           | `terminal.invalid_argument`                                                                                                                                                    | lists caller's own and readable observer terminals with owner/read-only flags; bounded pagination                                                                                                                                        |
-| `terminal_status`    | `automata.terminal.status`    | owner or observer | none                                                           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`                                                                                                       | id required; returns state, runs, cursor, unread, purpose and ownership projection                                                                                                                                                       |
-| `terminal_update`    | `automata.terminal.update`    | owner             | updates bounded purpose metadata only                          | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.read_only`, `terminal.forbidden`                                                           | id required; owner only; visible in status/snapshot/journal                                                                                                                                                                              |
+| JSON tool            | Python REPL-Tool            | Access            | State change                                                   | Error codes                                                                                                                                                                  | Implicit behavior                                                                                                                                                                                                                        |
+| -------------------- | --------------------------- | ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `terminal_create`    | `replen.terminal.create`    | owner             | creates `idle` terminal (or program terminal config)           | `terminal.invalid_id`, `terminal.id_exists`, `terminal.limit_reached`, `terminal.invalid_argument`, `terminal.unavailable`                                                   | id required; chat owner derived from caller; validates kind/caps; writes registry+journal                                                                                                                                                |
+| `terminal_start`     | `replen.terminal.start`     | owner             | `idle`/`exited` -> `running` for program terminal              | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.busy`, `replen.policy.shell_forbidden`, `terminal.invalid_argument`, `terminal.unavailable` | direct argv only; shell interpreters/scripts refused; no interactive stdin; cgroup; journaled                                                                                                                                            |
+| `terminal_run`       | `replen.terminal.run`       | owner             | `idle` -> `running`; appends run                               | `terminal.not_found`, `terminal.terminated`, `terminal.busy`, `terminal.invalid_state`, `terminal.invalid_argument`, `terminal.unavailable`, `replen.policy.shell_forbidden` | id omitted defaults `main`; one active run; host call id idempotency; timeout is result status; journaled                                                                                                                                |
+| `terminal_read`      | `replen.terminal.read`      | owner or observer | none                                                           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`                                                                                                     | id omitted defaults `main`; opaque cursor; bounded snippet; full output stays daemon-side                                                                                                                                                |
+| `terminal_wait`      | `replen.terminal.wait`      | owner or observer | none                                                           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state`                                                                           | id omitted defaults `main`; default bounded wait, timeout is normal status; observer sees read-only state                                                                                                                                |
+| `terminal_notify`    | `replen.terminal.notify`    | owner or observer | registers bounded one-shot notification subscription           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.invalid_state`, `terminal.no_active_run`                                                 | id required; optional run_id targets a known run or running program terminal; idle Python refuses `terminal.no_active_run`; one-shot read-only; payload carries status/exit code/cursor only; delivery at safe model boundary; journaled |
+| `terminal_interrupt` | `replen.terminal.interrupt` | owner             | active run -> `cancelled`; terminal to `idle` where applicable | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.read_only`, `terminal.forbidden`                                                            | id required; no queue; idempotent only by original host call id; journaled                                                                                                                                                               |
+| `terminal_terminate` | `replen.terminal.terminate` | owner             | terminal -> `terminated`; active run -> `killed`               | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_state`, `terminal.read_only`, `terminal.forbidden`                                                            | id required; tombstones id/reason/time/transcript ref; journaled                                                                                                                                                                         |
+| `terminal_list`      | `replen.terminal.list`      | owner or observer | none                                                           | `terminal.invalid_argument`                                                                                                                                                  | lists caller's own and readable observer terminals with owner/read-only flags; bounded pagination                                                                                                                                        |
+| `terminal_status`    | `replen.terminal.status`    | owner or observer | none                                                           | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`                                                                                                     | id required; returns state, runs, cursor, unread, purpose and ownership projection                                                                                                                                                       |
+| `terminal_update`    | `replen.terminal.update`    | owner             | updates bounded purpose metadata only                          | `terminal.not_found`, `terminal.terminated`, `terminal.invalid_argument`, `terminal.read_only`, `terminal.forbidden`                                                         | id required; owner only; visible in status/snapshot/journal                                                                                                                                                                              |
 
 Error codes are a closed taxonomy: `terminal.invalid_id`, `terminal.id_exists`,
 `terminal.terminated`, `terminal.not_found`, `terminal.busy`,
 `terminal.invalid_state`, `terminal.limit_reached`, `terminal.read_only`,
 `terminal.forbidden`, `terminal.invalid_argument`, `terminal.unavailable`,
-`automata.policy.shell_forbidden`. Generic protocol authorization refusals may
+`replen.policy.shell_forbidden`. Generic protocol authorization refusals may
 also return `permission.denied`, but terminal-specific tools must use this
 taxonomy with actionable messages and recovery hints.
 
 Domain REPL-Tools migrate to the same canonical pattern without compatibility
-aliases: `automata.git.*` (repo_info, status, log, diff, show, branch_list,
+aliases: `replen.git.*` (repo_info, status, log, diff, show, branch_list,
 worktree_list, stage, commit, branch_create, branch_delete, merge,
-worktree_create, worktree_remove), `automata.knowledge.*` (status, search,
-resolve_many, node, outline, refresh), `automata.todo.*` (list_items, show_item,
+worktree_create, worktree_remove), `replen.knowledge.*` (status, search,
+resolve_many, node, outline, refresh), `replen.todo.*` (list_items, show_item,
 add_item, update_item, start_item, block_item, unblock_item, complete_item,
-cancel_item), `automata.workspace.*` (info, validate, list_projects,
+cancel_item), `replen.workspace.*` (info, validate, list_projects,
 show_project, resolve_path, init, add_project, update_project, remove_project)
-and `automata.fs.*` (list, read, write, edit, delete, move, stat mapped to the
+and `replen.fs.*` (list, read, write, edit, delete, move, stat mapped to the
 existing broker capabilities). They keep their existing safe return shapes,
 owner-scoped authorization, permission broker checks and typed errors; T-05
 owns their parity evidence.
@@ -173,7 +173,7 @@ mutation-only metadata and always set `read_only: true`.
 `terminal_wait` is synchronous and host/LLM-boundary safe: `timeout_ms` is
 0..600000 with default 30000. Deadlines return `met: false`, `timed_out: true`
 and the current state/run/cursor as a normal result, not an error. Python code
-calls `automata.terminal.wait`; waits block on the host condition and cancel on
+calls `replen.terminal.wait`; waits block on the host condition and cancel on
 `cancel_turn`, and self-wait on the caller's own active terminal/run is refused
 with `terminal.invalid_state`. `terminal_notify` is a bounded one-shot
 read-only subscription: it targets a known `run_id`, a running program
@@ -190,14 +190,14 @@ reload; observers receive read-only untrusted events. See
 ## Journal and replay
 
 The action journal is append-only and authoritative. Each record is a closed
-`automata.terminal-journal.v1` object validated against
+`replen.terminal-journal.v1` object validated against
 `fixtures/repl-terminals/journal.schema.json` and stores schema, sequence,
 timestamp, chat session, actor, canonical tool name (or JSON tool twin),
 terminal/run ids, redacted args digest/payload, result/output digest,
 generation, replay metadata, kind (`intent`/`outcome`/`artifact`), layer (1-4),
 span id, causal `parent_seq`, policy decision and secret references. Every
 action writes intent before execution and outcome after; child in-Python
-`automata.*` calls link to their parent span; artifacts carry content hashes.
+`replen.*` calls link to their parent span; artifacts carry content hashes.
 Original records are immutable; redaction happens before persistence and secret
 values are never stored. On reload, in-flight intents become `interrupted` or
 `unknown` recovery outcomes and are never auto-executed.
@@ -218,8 +218,8 @@ action/output and is never silently retried. See
 
 The canonical Python API reference is generated from the registry schema at
 `components/base/docs/repl-terminal-api.md`; prompt text is generated from the
-same table by `automata_runtime.automata_api.prompt_text` and contains only
-canonical `automata.<module>.<tool>` names.
+same table by `replen_runtime.replen_api.prompt_text` and contains only
+canonical `replen.<module>.<tool>` names.
 T-05 migration details and explicit contract changes are recorded in
 `components/base/docs/repl-terminal-migration.md`.
 
@@ -227,8 +227,8 @@ T-05 migration details and explicit contract changes are recorded in
 
 The legacy `rrepl` tool, cell-card agent UI and `tools.*` namespace are
 removed. Calls to `rrepl` return typed `tool.removed` (with a
-`terminal_run`/`automata.terminal.run` hint); calls to `tools.*` return a
-typed `tool.removed` refusal naming `automata.<module>.<tool>`. Old saved sessions with
+`terminal_run`/`replen.terminal.run` hint); calls to `tools.*` return a
+typed `tool.removed` refusal naming `replen.<module>.<tool>`. Old saved sessions with
 cell transcript blocks are projected by the daemon terminal projection into the
 continuous terminal transcript; Web/TUI/GUI skip legacy cell blocks whenever
 terminal projection exists. Archived snapshots without terminal projection render
@@ -241,19 +241,19 @@ context. Removal search and allowlist evidence is in
 ## Terminal views and reconnection
 
 The daemon snapshot projects per-terminal summaries, a closed
-`automata.terminal-snapshot.v1` envelope and ordered
-`automata.terminal-delta.v1` events; reconnect applies deltas by cursor/seq to
+`replen.terminal-snapshot.v1` envelope and ordered
+`replen.terminal-delta.v1` events; reconnect applies deltas by cursor/seq to
 rebuild an identical transcript. TUI, Web and GUI render one continuous
 transcript per terminal with subtle run boundaries, semantic diff/table/markdown
 cells attached to runs, unknown-event text fallback, unread/state/purpose and
 observer read-only badges; observers have no input/run/terminate controls and
 observer actions return `terminal.read_only`. Terminal summaries carry
 `tools_executed`: the bounded, deduplicated canonical REPL-Tool names executed
-in that terminal (for example `automata.fs.edit`, `automata.knowledge.refresh`,
-`automata.terminal.start`), so Web, TUI and GUI display the multi-terminal
+in that terminal (for example `replen.fs.edit`, `replen.knowledge.refresh`,
+`replen.terminal.start`), so Web, TUI and GUI display the multi-terminal
 switcher and each terminal's executed REPL-Tools. Direct bash/shell execution is
 not an activated REPL-Tool; processes run only through direct-argv
-`automata.terminal.start`. Markdown/HTML/links/images and ANSI/control text are
+`replen.terminal.start`. Markdown/HTML/links/images and ANSI/control text are
 sanitized and capped before rendering. See
 [security/terminal-ui.md](security/terminal-ui.md).
 
@@ -274,7 +274,7 @@ process-creating `clone`/`clone3`, `execve` and `execveat`; shell binaries and
 workspace/network mounts are absent; only the runtime, private scratch and
 scoped daemon RPC socket are available. CPython audit hooks and pre-execution AST
 policy deny common process/shell calls with typed
-`automata.policy.shell_forbidden` and an actionable hint before partial code
+`replen.policy.shell_forbidden` and an actionable hint before partial code
 runs. Seccomp is authoritative; unavailable required sandbox primitives refuse
 terminal creation (`terminal.unavailable`), never fall back unconfined. The
 internal security review and residual risks are in
@@ -286,7 +286,7 @@ Program terminals use explicit `argv` only, a workspace-relative virtual
 interpreters/scripts (including `sh`, `bash`, `dash`, `zsh`, `fish`,
 `rbash`, PowerShell, cmd, busybox shell applets, nested multicall names,
 shell symlinks and shell-shebang scripts) with
-`automata.policy.shell_forbidden` before any process starts. There is no
+`replen.policy.shell_forbidden` before any process starts. There is no
 command string, shell parsing, globbing, redirection or interactive stdin. The
 harness never constructs or offers a shell command string; child build tools
 may internally invoke a shell (documented caveat). Each program runs in its
@@ -294,7 +294,7 @@ own process group with whole-tree cleanup, bounded stdout/stderr, exit status,
 duration, cursor and sha256 output artifacts. Restart cleanup marks live
 terminals `interrupted`, never `idle`. Approved command profiles and the
 security review are in [security/program-terminal.md](security/program-terminal.md).
-`terminal_start` and `automata.terminal.start` implement this kind; Python
+`terminal_start` and `replen.terminal.start` implement this kind; Python
 `terminal_run` accepts only Python source. Impact: T-10 includes program-exit
 notifications; T-32..T-35 UI shows argv, exit status and process state without
 exposing a shell input.
@@ -326,7 +326,7 @@ Validated example files are in `fixtures/repl-terminals/examples/`:
   with `terminal.read_only`. See `observer-snapshot.json`.
 - **compaction snapshot**: host-generated snapshot lists terminals, states,
   cursor, unread and owner scope with schema
-  `automata.terminal-snapshot.v1`. See `compaction-snapshot.json`.
+  `replen.terminal-snapshot.v1`. See `compaction-snapshot.json`.
 - **replay fork**: journal records use `fork_replay`/`exact_recorded` modes with
   new fork chat/terminal ids and immutable original history. See
   `replay-fork-journal.json`.
@@ -338,24 +338,24 @@ The exact executable command map is also encoded in
 Every row below names an existing path; discovery exits 0 or the row is a
 blocker.
 
-| Evidence category          | Path                                                                     | Command                                                                                            | Discovery                                                        |
-| -------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Contract schemas/examples  | `fixtures/repl-terminals/`, `scripts/ci/check_repl_terminal_contract.py` | `python3 scripts/ci/check_repl_terminal_contract.py`                                               | `python3 scripts/ci/check_repl_terminal_contract.py --help`      |
-| Contract self-test         | `scripts/ci/check_repl_terminal_contract_test.py`                        | `python3 scripts/ci/check_repl_terminal_contract_test.py`                                          | `python3 scripts/ci/check_repl_terminal_contract_test.py --help` |
-| Unit/contract Rust         | `components/base/crates/automata-proto/tests/compat.rs`                  | `cd components/base && cargo test --locked --offline -p automata-proto --test compat`              | `cargo test --help`                                              |
-| Terminal registry identity | `components/base/crates/automata-session/tests/terminal_registry.rs`     | `cd components/base && cargo test --locked --offline -p automata-session --test terminal_registry` | `cargo test --help`                                              |
-| Python REPL-Tool           | `repl-tools/git/tests/test_contract.py`                                  | `cd repl-tools/git && python3 -m unittest discover -s tests -p 'test_*.py'`                        | `python3 -m unittest --help`                                     |
-| MCP/daemon protocol        | `components/daemon/crates/automata-cli/tests/cli.rs`                     | `cd components/daemon && cargo test --locked --offline -p automata-cli --test cli`                 | `cargo test --help`                                              |
-| TUI golden/state           | `components/tui/crates/automata-tui/src/render.rs`                       | `cd components/tui && cargo test --locked --offline -p automata-tui --lib`                         | `cargo test --help`                                              |
-| Web e2e/Playwright         | `components/daemon/tests/web/run.mjs`                                    | `node components/daemon/tests/web/run.mjs`                                                         | `node --check components/daemon/tests/web/run.mjs`               |
-| E2E terminal orchestration | `scripts/e2e/terminal_e2e.sh`                                            | `bash scripts/e2e/terminal_e2e.sh /tmp/opencode/evidence/T-23/run`                                 | `bash -n scripts/e2e/terminal_e2e.sh`                            |
-| Hot-reload doc check       | `scripts/ci/check_hot_reload_docs.py`                                    | `python3 scripts/ci/check_hot_reload_docs.py`                                                      | `python3 scripts/ci/check_hot_reload_docs.py --help`             |
-| Prompt/tool snapshot       | `scripts/ci/check_terminal_prompt_snapshot.py`                           | `python3 scripts/ci/check_terminal_prompt_snapshot.py`                                             | `python3 scripts/ci/check_terminal_prompt_snapshot.py --help`    |
-| GUI kittest                | `components/gui/crates/automata-gui/src/lib.rs`                          | `cd components/gui && cargo test --locked --offline -p automata-gui --lib`                         | `cargo test --help`                                              |
-| Gate                       | `scripts/ci/gates.sh`                                                    | `bash scripts/ci/gates.sh`                                                                         | `bash -n scripts/ci/gates.sh`                                    |
-| Profile                    | `scripts/perf/scale_bench.py`                                            | `python3 scripts/perf/scale_bench.py`                                                              | `python3 scripts/perf/scale_bench.py --help`                     |
-| Benchmark                  | `scripts/bench/public_bench.py`                                          | `python3 scripts/bench/public_bench.py`                                                            | `python3 scripts/bench/public_bench.py --help`                   |
-| Docs link check            | `scripts/ci/check_docs_links.py`                                         | `python3 scripts/ci/check_docs_links.py`                                                           | `python3 scripts/ci/check_docs_links.py`                         |
+| Evidence category          | Path                                                                     | Command                                                                                          | Discovery                                                        |
+| -------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Contract schemas/examples  | `fixtures/repl-terminals/`, `scripts/ci/check_repl_terminal_contract.py` | `python3 scripts/ci/check_repl_terminal_contract.py`                                             | `python3 scripts/ci/check_repl_terminal_contract.py --help`      |
+| Contract self-test         | `scripts/ci/check_repl_terminal_contract_test.py`                        | `python3 scripts/ci/check_repl_terminal_contract_test.py`                                        | `python3 scripts/ci/check_repl_terminal_contract_test.py --help` |
+| Unit/contract Rust         | `components/base/crates/replen-proto/tests/compat.rs`                    | `cd components/base && cargo test --locked --offline -p replen-proto --test compat`              | `cargo test --help`                                              |
+| Terminal registry identity | `components/base/crates/replen-session/tests/terminal_registry.rs`       | `cd components/base && cargo test --locked --offline -p replen-session --test terminal_registry` | `cargo test --help`                                              |
+| Python REPL-Tool           | `repl-tools/git/tests/test_contract.py`                                  | `cd repl-tools/git && python3 -m unittest discover -s tests -p 'test_*.py'`                      | `python3 -m unittest --help`                                     |
+| MCP/daemon protocol        | `components/daemon/crates/replen-cli/tests/cli.rs`                       | `cd components/daemon && cargo test --locked --offline -p replen-cli --test cli`                 | `cargo test --help`                                              |
+| TUI golden/state           | `components/tui/crates/replen-tui/src/render.rs`                         | `cd components/tui && cargo test --locked --offline -p replen-tui --lib`                         | `cargo test --help`                                              |
+| Web e2e/Playwright         | `components/daemon/tests/web/run.mjs`                                    | `node components/daemon/tests/web/run.mjs`                                                       | `node --check components/daemon/tests/web/run.mjs`               |
+| E2E terminal orchestration | `scripts/e2e/terminal_e2e.sh`                                            | `bash scripts/e2e/terminal_e2e.sh /tmp/opencode/evidence/T-23/run`                               | `bash -n scripts/e2e/terminal_e2e.sh`                            |
+| Hot-reload doc check       | `scripts/ci/check_hot_reload_docs.py`                                    | `python3 scripts/ci/check_hot_reload_docs.py`                                                    | `python3 scripts/ci/check_hot_reload_docs.py --help`             |
+| Prompt/tool snapshot       | `scripts/ci/check_terminal_prompt_snapshot.py`                           | `python3 scripts/ci/check_terminal_prompt_snapshot.py`                                           | `python3 scripts/ci/check_terminal_prompt_snapshot.py --help`    |
+| GUI kittest                | `components/gui/crates/replen-gui/src/lib.rs`                            | `cd components/gui && cargo test --locked --offline -p replen-gui --lib`                         | `cargo test --help`                                              |
+| Gate                       | `scripts/ci/gates.sh`                                                    | `bash scripts/ci/gates.sh`                                                                       | `bash -n scripts/ci/gates.sh`                                    |
+| Profile                    | `scripts/perf/scale_bench.py`                                            | `python3 scripts/perf/scale_bench.py`                                                            | `python3 scripts/perf/scale_bench.py --help`                     |
+| Benchmark                  | `scripts/bench/public_bench.py`                                          | `python3 scripts/bench/public_bench.py`                                                          | `python3 scripts/bench/public_bench.py --help`                   |
+| Docs link check            | `scripts/ci/check_docs_links.py`                                         | `python3 scripts/ci/check_docs_links.py`                                                         | `python3 scripts/ci/check_docs_links.py`                         |
 
 Later items add their focused tests under these same crate/test paths or new
 files named in the item; discovery evidence is recorded under

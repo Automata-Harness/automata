@@ -257,15 +257,15 @@ def _read_private_key(env: dict[str, str]) -> str:
     raw = _env_first(
         env,
         (
-            "AUTOMATA_GH_APP_PRIVATE_KEY",
-            "AUTOMATA_GITHUB_APP_PRIVATE_KEY",
+            "REPLEN_GH_APP_PRIVATE_KEY",
+            "REPLEN_GITHUB_APP_PRIVATE_KEY",
             "GH_APP_PRIVATE_KEY",
         ),
     )
     if not raw:
         raise AuthError(
-            "GitHub App auth needs AUTOMATA_GH_APP_ID, "
-            "AUTOMATA_GH_INSTALLATION_ID and AUTOMATA_GH_APP_PRIVATE_KEY "
+            "GitHub App auth needs REPLEN_GH_APP_ID, "
+            "REPLEN_GH_INSTALLATION_ID and REPLEN_GH_APP_PRIVATE_KEY "
             "(or GITHUB_TOKEN)"
         )
     if "BEGIN" in raw:
@@ -312,14 +312,14 @@ def resolve_auth(
     if provider == "github":
         token = _env_first(
             env,
-            ("AUTOMATA_FORGE_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"),
+            ("REPLEN_FORGE_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"),
         )
         if token:
             return Auth("github", token, "bearer")
-        app_id = _env_first(env, ("AUTOMATA_GH_APP_ID", "GITHUB_APP_ID"))
+        app_id = _env_first(env, ("REPLEN_GH_APP_ID", "GITHUB_APP_ID"))
         installation = _env_first(
             env,
-            ("AUTOMATA_GH_INSTALLATION_ID", "GITHUB_INSTALLATION_ID"),
+            ("REPLEN_GH_INSTALLATION_ID", "GITHUB_INSTALLATION_ID"),
         )
         if app_id and installation:
             private_key = _read_private_key(env)
@@ -330,7 +330,7 @@ def resolve_auth(
     if provider == "gitlab":
         token = _env_first(
             env,
-            ("AUTOMATA_FORGE_TOKEN", "GITLAB_TOKEN", "GL_TOKEN"),
+            ("REPLEN_FORGE_TOKEN", "GITLAB_TOKEN", "GL_TOKEN"),
         )
         if token:
             return Auth("gitlab", token, "private")
@@ -423,7 +423,7 @@ class ApiClient:
     def _headers(self, extra: dict[str, str] | None) -> dict[str, str]:
         headers = {
             "Accept": "application/json",
-            "User-Agent": "automata-ci/0.1",
+            "User-Agent": "replen-ci/0.1",
         }
         if self.auth.provider == "github":
             headers["Accept"] = "application/vnd.github+json"

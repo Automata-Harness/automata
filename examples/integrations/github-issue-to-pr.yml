@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-name: Automata issue fix
+name: Replen issue fix
 
 on:
   issues:
@@ -11,20 +11,20 @@ permissions:
   pull-requests: write
 
 jobs:
-  automata:
-    if: contains(github.event.issue.labels.*.name, 'automata')
+  replen:
+    if: contains(github.event.issue.labels.*.name, 'replen')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: Automata-Harness/automata@v0.1.0
+      - uses: Automata-Harness/replen@v0.1.0
         with:
           token: ${{ github.token }}
           llm-provider: mock
-          policy: .github/automata-policy.json
+          policy: .github/replen-policy.json
           target-branch: main
-          trigger-label: automata
+          trigger-label: replen
           max-turns: '6'
           max-tokens: '150000'
           max-tool-calls: '16'

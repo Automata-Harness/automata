@@ -39,7 +39,7 @@ class Policy:
         "MEMBER",
         "COLLABORATOR",
     )
-    trigger_label: str = "automata"
+    trigger_label: str = "replen"
     require_human_approval: bool = True
     require_draft_pr: bool = True
     max_turns: int = 8
@@ -48,7 +48,7 @@ class Policy:
     max_tool_calls: int = 32
     max_cost_micros: int | None = None
     max_findings: int = 20
-    branch_prefix: str = "automata/"
+    branch_prefix: str = "replen/"
 
     def repository_allowed(self, repository: str) -> bool:
         """Whether the repository matches an allowed glob pattern."""

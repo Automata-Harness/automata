@@ -35,6 +35,6 @@
       automerge: false,
       labels: ['breaking-change'],
     },
-    { matchPackageNames: ['/^automata-/'], enabled: false },
+    { matchPackageNames: ['/^replen-/'], enabled: false },
   ],
 }

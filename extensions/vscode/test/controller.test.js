@@ -72,7 +72,7 @@ test('controller streams, prompts approvals, selection, diffs, terminal and diag
   t.after(() => controller.dispose());
   assert.equal(state.commands.size, 8);
 
-  await state.commands.get('automata.openPanel')();
+  await state.commands.get('replen.openPanel')();
   await helpers.waitFor(() => controller.session && controller.session.attached);
   assert.equal(state.panels.length, 1);
   assert.match(state.panels[0].webview.html, /Fixture session/);
@@ -84,7 +84,7 @@ test('controller streams, prompts approvals, selection, diffs, terminal and diag
   const firstPermission = deferred();
   state.warningQueue.push(() => firstPermission.promise);
   state.inputQueue.push(() => Promise.resolve('first task'));
-  await state.commands.get('automata.sendPrompt')();
+  await state.commands.get('replen.sendPrompt')();
   await helpers.waitFor(() => state.output.lines.some((line) => line.includes('connected')));
   await helpers.waitFor(() => controller.prompting.size === 1);
   const permissionWarning = state.warningQueue.length === 0;
@@ -106,7 +106,7 @@ test('controller streams, prompts approvals, selection, diffs, terminal and diag
   const dismissed = deferred();
   state.warningQueue.push(() => dismissed.promise);
   state.inputQueue.push(() => Promise.resolve('second task'));
-  await state.commands.get('automata.sendPrompt')();
+  await state.commands.get('replen.sendPrompt')();
   await helpers.waitFor(() => controller.prompting.size === 1);
   dismissed.resolve(undefined);
   await helpers.waitFor(() => state.output.lines.some((line) => line.includes('left unanswered')));
@@ -122,7 +122,7 @@ test('controller streams, prompts approvals, selection, diffs, terminal and diag
     Promise.resolve(items.find((item) => item.label === 'yes')),
   );
   state.inputQueue.push(() => Promise.resolve('ASK now'));
-  await state.commands.get('automata.sendPrompt')();
+  await state.commands.get('replen.sendPrompt')();
   await helpers.waitFor(() =>
     helpers.readJsonLines(logPath).some((entry) => entry.method === 'ask.answer'),
   );
@@ -143,7 +143,7 @@ test('controller streams, prompts approvals, selection, diffs, terminal and diag
       },
     },
   };
-  await state.commands.get('automata.askSelection')();
+  await state.commands.get('replen.askSelection')();
   await helpers.waitFor(
     () =>
       helpers.readJsonLines(logPath).filter((entry) => entry.method === 'session.prompt').length >=
@@ -164,20 +164,20 @@ test('controller streams, prompts approvals, selection, diffs, terminal and diag
   assert.equal(state.panels[0].webview.html.includes(SECRET), false);
   assert.equal(state.panels[0].webview.html.includes('[REDACTED]'), true);
 
-  const diffPanel = await state.commands.get('automata.openDiff')();
+  const diffPanel = await state.commands.get('replen.openDiff')();
   assert.match(diffPanel.title, /src\/demo\.py/);
   assert.match(diffPanel.webview.html, /script-src 'none'/);
   assert.match(diffPanel.webview.html, /new = 2/);
 
   state.inputQueue.push(() => Promise.resolve('fix "quotes"'));
-  await state.commands.get('automata.runInTerminal')();
+  await state.commands.get('replen.runInTerminal')();
   assert.equal(state.terminals.length, 1);
   assert.equal(state.terminals[0].shown, true);
-  assert.match(state.terminals[0].sent[0], /^automata run 'fix "quotes"' --root '/);
+  assert.match(state.terminals[0].sent[0], /^replen run 'fix "quotes"' --root '/);
   assert.match(state.terminals[0].sent[0], /--output stream-json$/);
   assert.equal(state.terminals[0].sent[0].includes(SECRET), false);
 
-  await state.commands.get('automata.showDiagnostics')();
+  await state.commands.get('replen.showDiagnostics')();
   assert.equal(state.output.shown, true);
   const diagnostics = state.output.lines.join('\n');
   assert.match(diagnostics, /socket: /);
@@ -207,7 +207,7 @@ test('controller trust review requires an explicit modal choice and selection', 
     assert.equal(items.length, 1);
     return Promise.resolve(items.filter((item) => item.artifact === 'workflow:board'));
   });
-  await state.commands.get('automata.reviewTrust')();
+  await state.commands.get('replen.reviewTrust')();
   const requests = helpers
     .readJsonLines(logPath)
     .filter((entry) => entry.method === 'workspace.trust.request');
@@ -221,7 +221,7 @@ test('controller trust review requires an explicit modal choice and selection', 
   );
 
   state.warningQueue.push(() => Promise.resolve('Cancel'));
-  await state.commands.get('automata.reviewTrust')();
+  await state.commands.get('replen.reviewTrust')();
   const afterCancel = helpers
     .readJsonLines(logPath)
     .filter((entry) => entry.method === 'workspace.trust.request');

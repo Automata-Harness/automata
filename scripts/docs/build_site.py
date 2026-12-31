@@ -137,14 +137,14 @@ def render_page(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} - Automata docs ({html.escape(version)})</title>
+<title>{html.escape(title)} - Replen docs ({html.escape(version)})</title>
 <link rel="stylesheet" href="{prefix}assets/site.css">
 <script defer src="{prefix}assets/site.js"></script>
 </head>
 <body data-root="{prefix}">
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="topbar">
-<a class="brand" href="{prefix}index.html">Automata</a>
+<a class="brand" href="{prefix}index.html">Replen</a>
 <nav class="versions" aria-label="Documentation version">
 <span>Version</span>
 {versions_html}
@@ -298,14 +298,14 @@ def render_landing(versions: tuple[str, ...]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Automata documentation</title>
+<title>Replen documentation</title>
 <link rel="stylesheet" href="{versions[0]}/assets/site.css">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
-<header class="topbar"><span class="brand">Automata documentation</span></header>
+<header class="topbar"><span class="brand">Replen documentation</span></header>
 <main id="main-content" tabindex="-1">
-<h1>Automata documentation</h1>
+<h1>Replen documentation</h1>
 <p>Choose a documentation version:</p>
 <ul>{links}</ul>
 </main>

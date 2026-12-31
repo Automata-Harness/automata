@@ -2,7 +2,7 @@
   "action": "created",
   "comment": {
     "author_association": "MEMBER",
-    "body": "/automata review",
+    "body": "/replen review",
     "id": 501,
     "user": {
       "login": "alice"

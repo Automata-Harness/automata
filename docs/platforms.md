@@ -1,6 +1,6 @@
 # IDE platforms and the ACP-style adapter protocol
 
-Automata ships two editor clients under `extensions/` plus a shared offline
+Replen ships two editor clients under `extensions/` plus a shared offline
 conformance daemon:
 
 - `extensions/vscode/` - VS Code extension (composite webview panel, commands,
@@ -16,7 +16,7 @@ conformance daemon:
 Both IDEs speak the daemon's documented JSON-RPC 1.1 protocol
 ([docs/protocol.md](protocol.md)) over the workspace Unix socket. The IDE
 adapter layer is ACP-inspired: the mapping below is the stable contract each
-client implements, and `automata-daemon` needs no extra socket or protocol.
+client implements, and `replen-daemon` needs no extra socket or protocol.
 
 | Adapter operation     | Daemon JSON-RPC                                                                                                | Client behavior                                                                                                                      |
 | --------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -45,15 +45,15 @@ capability. Prompts are capped at 2000 transcript items and 200 KiB per item.
 
 Both clients resolve the daemon socket with the CLI's layer rules:
 
-1. explicit setting (`automata.socketPath` in VS Code, `automata.socketPath`
-   project property in JetBrains) or `AUTOMATA_SOCKET`;
-2. `[workspace] state_dir` from the global `~/.automata/config.toml`
-   (`AUTOMATA_HOME`), ancestor `.automata/config.toml` layers and the workspace
-   `.automata/config.toml`, with `~/` expansion;
-3. `AUTOMATA_STATE_DIR` fallback;
-4. the daemon default `~/.local/state/automata`.
+1. explicit setting (`replen.socketPath` in VS Code, `replen.socketPath`
+   project property in JetBrains) or `REPLEN_SOCKET`;
+2. `[workspace] state_dir` from the global `~/.replen/config.toml`
+   (`REPLEN_HOME`), ancestor `.replen/config.toml` layers and the workspace
+   `.replen/config.toml`, with `~/` expansion;
+3. `REPLEN_STATE_DIR` fallback;
+4. the daemon default `~/.local/state/replen`.
 
-The socket is `<state_dir>/run/automata.sock` and must stay within the
+The socket is `<state_dir>/run/replen.sock` and must stay within the
 107-byte Unix socket limit. Local socket access uses the daemon's peer UID
 check (`SO_PEERCRED`); no bearer token is needed or stored by the IDE clients.
 For remote development, use SSH port forwarding or an authenticated remote
@@ -63,7 +63,7 @@ launch or approve trust for a daemon without an explicit user action.
 Start a daemon on the workspace with:
 
 ```sh
-automata serve --root /path/to/project
+replen serve --root /path/to/project
 ```
 
 ## VS Code extension
@@ -75,13 +75,13 @@ tests):
 cd extensions/vscode
 npm test        # node --test test/*.test.js (offline fake daemon + mocked vscode host)
 npm run lint    # node --check on every source module
-npm run package # builds dist/automata-vscode-0.1.0.vsix with Python stdlib
+npm run package # builds dist/replen-vscode-0.1.0.vsix with Python stdlib
 ```
 
 Install the built VSIX with `code --install-extension
-extensions/vscode/dist/automata-vscode-0.1.0.vsix` (or run the extension from
-source with the Extension Development Host). Settings: `automata.socketPath`,
-`automata.session` (resume id; empty ensures a session), `automata.executable`.
+extensions/vscode/dist/replen-vscode-0.1.0.vsix` (or run the extension from
+source with the Extension Development Host). Settings: `replen.socketPath`,
+`replen.session` (resume id; empty ensures a session), `replen.executable`.
 
 Commands: Open Panel, Send Prompt, Ask About Selection (editor context/title
 menu), Cancel Run, Open Diff View, Review Workspace Trust, Run Task in Terminal
@@ -89,7 +89,7 @@ and Show Diagnostics. The panel is a read-only webview with a nonce CSP,
 `script-src 'none'` and HTML escaping for every model/file event; approval
 controls are never placed in webview DOM where project content could alter
 them. All approvals, questions and trust decisions are VS Code host modals.
-The terminal command starts `automata run ... --output stream-json` in an
+The terminal command starts `replen run ... --output stream-json` in an
 integrated terminal for jobs the user wants to watch as a normal process.
 
 ## JetBrains plugin
@@ -110,8 +110,8 @@ checks ask options/answer shapes, exercises explicit trust answers and verifies
 a configured secret is redacted from RPC errors.
 
 `extensions/jetbrains/plugin` is the IntelliJ Platform project: it embeds the
-core sources, registers the `Automata` tool window factory and the
-`Ask Automata About Selection` editor action, and uses Swing/IntelliJ host
+core sources, registers the `Replen` tool window factory and the
+`Ask Replen About Selection` editor action, and uses Swing/IntelliJ host
 dialogs (Allow once / Allow session / Deny, question choice/input, per-artifact
 trust confirmations). The IntelliJ SDK is not present in the offline harness,
 so local verification covers the core; CI packaging proof uses the standard
@@ -133,15 +133,15 @@ documented runner proof):
 - run: gradle -p extensions/jetbrains/plugin buildPlugin
 - uses: actions/upload-artifact@v4
   with:
-    name: automata-jetbrains-plugin
+    name: replen-jetbrains-plugin
     path: extensions/jetbrains/plugin/build/distributions/*.zip
 ```
 
 For local debugging once packaged, install the plugin zip from
-`Settings | Plugins | Install Plugin from Disk` and open the Automata tool
+`Settings | Plugins | Install Plugin from Disk` and open the Replen tool
 window. Socket discovery uses the same layers as VS Code; a per-project socket
-override can be stored in `PropertiesComponent` under `automata.socketPath` and a
-session resume id under `automata.session`.
+override can be stored in `PropertiesComponent` under `replen.socketPath` and a
+session resume id under `replen.session`.
 
 ## Trust, permissions and secret handling
 

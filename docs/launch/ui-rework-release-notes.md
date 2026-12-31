@@ -17,7 +17,7 @@ tui 6307a18, gui 1467f3d; UI source is unchanged by the final pin commit.
 - **Observer/read-only mode:** Web/GUI/TUI omit input/run/interrupt/terminate/fork
   controls, show a read-only badge/banner, and server actions return typed
   `terminal.read_only` refusals even after reload.
-- **Themes, tokens, motion, accessibility:** shared `automata-ui` token/theme
+- **Themes, tokens, motion, accessibility:** shared `replen-ui` token/theme
   source, 21-theme CSS parity, TUI/GUI adapters, reduced-motion controls and
   keyboard/focus/ARIA/AccessKit coverage.
 - **Legacy removal:** `rrepl`, legacy REPL cell cards and `tools.*` are removed
@@ -48,8 +48,8 @@ tui 6307a18, gui 1467f3d; UI source is unchanged by the final pin commit.
    `terminal_run`, `terminal_read`, `terminal_wait`, `terminal_notify`,
    `terminal_status`, `terminal_list`, `terminal_interrupt`,
    `terminal_terminate`, `terminal_update` or the matching
-   `automata.terminal.*` Python methods.
-2. Replace `tools.<namespace>.<tool>` with `automata.<namespace>.<tool>`; old
+   `replen.terminal.*` Python methods.
+2. Replace `tools.<namespace>.<tool>` with `replen.<namespace>.<tool>`; old
    calls return typed `tool.removed` naming the replacement.
 3. Replace rerun UI flows with a new `terminal_run` or replay Review/Fork;
    review never executes tools, and live re-execution reports divergence rather

@@ -1,5 +1,5 @@
 {
-  "schema": "automata.terminal-batch-example.v1",
+  "schema": "replen.terminal-batch-example.v1",
   "calls": [
     {
       "tool": "terminal_create",

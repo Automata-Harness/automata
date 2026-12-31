@@ -7,7 +7,7 @@
 # What it proves, and what it does not
 #   It proves that `fixtures/faults/` holds exactly the eleven faults the item
 #   names, that each one's description agrees with the catalogue in
-#   `crates/automata-testkit/src/faults.rs`, and that the injectors cause the failure
+#   `crates/replen-testkit/src/faults.rs`, and that the injectors cause the failure
 #   rather than a mock returning an error. Seven of the eleven are produced by
 #   the kernel or a real process - a real `SIGKILL`, the kernel's `ENOSPC` from
 #   `/dev/full`, a real merge conflict, a real flipped byte, a real `SIGTERM`
@@ -16,8 +16,8 @@
 #   watcher storm writes its burst without a watcher attached.
 #   It does not prove the production recovery paths are wired to those outcomes.
 #   Those belong to the crate that owns each path and are proved there:
-#   `automata-store`'s crash test, `automata-session`'s resume, `automata-merge`'s queue,
-#   `automata-provider`'s refusal handling, `automata-graph`'s rebuild, `automata-index`'s
+#   `replen-store`'s crash test, `replen-session`'s resume, `replen-merge`'s queue,
+#   `replen-provider`'s refusal handling, `replen-graph`'s rebuild, `replen-index`'s
 #   coalescer.
 #
 # Exit codes
@@ -58,7 +58,7 @@ require git
 # gate exists: the count of faults, of tests and of outcomes. A gate that only
 # said "pass" would hide a corpus that lost a directory.
 step "faults"
-fixed_test_env cargo test -p automata-testkit --locked --lib -- faults >"$step_log" 2>&1 || fail
+fixed_test_env cargo test -p replen-testkit --locked --lib -- faults >"$step_log" 2>&1 || fail
 
 # The count, not the exit code. A filter that matched nothing prints
 # `running 0 tests` and succeeds.

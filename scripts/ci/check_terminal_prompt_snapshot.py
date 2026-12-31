@@ -10,13 +10,13 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SNAPSHOT = ROOT / "docs" / "references" / "terminal-prompt.md"
-HEADER = "# Terminal prompt snapshot\n\nGenerated from automata_runtime.automata_api.prompt_text(); do not edit.\n\n"
+HEADER = "# Terminal prompt snapshot\n\nGenerated from replen_runtime.replen_api.prompt_text(); do not edit.\n\n"
 REQUIRED = (
     "Implicit defaults",
     "Explicit non-implicit rules",
-    "automata.terminal.run",
-    "automata.fs.edit",
-    "automata.git.repo_info",
+    "replen.terminal.run",
+    "replen.fs.edit",
+    "replen.git.repo_info",
     "auto-subscribes",
     "Host tool call ids provide idempotency",
 )
@@ -25,26 +25,26 @@ REQUIRED = (
 def load_runtime() -> None:
     """Put the pinned base Python runtime first on sys.path."""
     candidates: list[pathlib.Path] = []
-    env = os.environ.get("AUTOMATA_BASE_PYTHON")
+    env = os.environ.get("REPLEN_BASE_PYTHON")
     if env:
         candidates.append(pathlib.Path(env))
     candidates.extend(
         [
             ROOT / "components" / "base" / "python",
-            ROOT.parent / "automata-base" / "python",
+            ROOT.parent / "replen-base" / "python",
         ]
     )
     for path in candidates:
-        if (path / "automata_runtime" / "automata_api.py").is_file():
+        if (path / "replen_runtime" / "replen_api.py").is_file():
             sys.path.insert(0, str(path))
             return
-    raise SystemExit("cannot locate automata-base Python runtime")
+    raise SystemExit("cannot locate replen-base Python runtime")
 
 
 def expected_snapshot() -> str:
     """Build the generated prompt snapshot text."""
     load_runtime()
-    from automata_runtime.automata_api import prompt_text
+    from replen_runtime.replen_api import prompt_text
 
     return HEADER + prompt_text() + "\n"
 

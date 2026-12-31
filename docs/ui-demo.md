@@ -13,18 +13,18 @@ journal and observer; `terminal_observer` for TUI observer read-only):
 
 ```sh
 # from the umbrella repository root
-cargo build --locked -p automata-web --manifest-path components/daemon/Cargo.toml
+cargo build --locked -p replen-web --manifest-path components/daemon/Cargo.toml
 REPO=$(pwd)
-mkdir -p /tmp/opencode/automata-ui-demo
-(cd /tmp/opencode/automata-ui-demo && "$REPO/components/daemon/target/debug/automata-web" --port 8787 --step-ms 150)
-curl -s -X POST -H 'Content-Type: application/json' -H 'X-Automata-UI: 1' \
+mkdir -p /tmp/opencode/replen-ui-demo
+(cd /tmp/opencode/replen-ui-demo && "$REPO/components/daemon/target/debug/replen-web" --port 8787 --step-ms 150)
+curl -s -X POST -H 'Content-Type: application/json' -H 'X-Replen-UI: 1' \
   -d '{"type":"reset","scenario":"terminal"}' http://127.0.0.1:8787/api/action
 # Open http://127.0.0.1:8787/ (owner) and /?observer=1 (read-only observer)
 
 # Automated Web/TUI/GUI acceptance captures
 (cd components/daemon && bash scripts/build-web.sh && node tests/web/run.mjs)
 python3 components/tui/tests/tui/mcp_terminal.py
-AUTOMATA_WEB="$PWD/components/daemon/target/debug/automata-web" \
+REPLEN_WEB="$PWD/components/daemon/target/debug/replen-web" \
   bash components/gui/tests/gui/run.sh
 ```
 
@@ -82,8 +82,8 @@ _Owner terminal view with TERMINALS switcher and replay/journal tab._
 _Observer view with OBSERVER / READ-ONLY banner and fork disabled._
 
 Additional deterministic golden frames:
-`components/tui/crates/automata-tui/tests/golden/terminal-view-120x48.txt`
-and theme/skin frames under `components/tui/crates/automata-tui/tests/golden/`.
+`components/tui/crates/replen-tui/tests/golden/terminal-view-120x48.txt`
+and theme/skin frames under `components/tui/crates/replen-tui/tests/golden/`.
 
 ### GUI
 

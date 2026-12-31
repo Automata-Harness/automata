@@ -7,7 +7,7 @@ tasks = ["csv-total", "dedupe-tags", "json-repair"]
 
 [environment]
 os = "ubuntu-24.04"
-runner = "automata-bench"
+runner = "replen-bench"
 toolchain = "rust-1.100.0"
 
 [model]

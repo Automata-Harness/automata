@@ -1,7 +1,7 @@
 # Long-run harness suite
 
 Repeatable long-running, large-context cells for the real headless harness
-(`automata run`). The suite is intentionally small and deterministic: every
+(`replen run`). The suite is intentionally small and deterministic: every
 cell has a hidden oracle, a hard token/time cap, and a graded artifact.
 
 ## Cells
@@ -51,6 +51,6 @@ the provider's abliterated route (millionths of USD per million tokens).
 
 ## Environment
 
-The installed binary needs `AUTOMATA_PYTHON_PATH` to name the directory that
-contains `automata_runtime`; without it `automata run` exits 2 with
-`No module named automata_runtime`. This suite sets it explicitly.
+The installed binary needs `REPLEN_PYTHON_PATH` to name the directory that
+contains `replen_runtime`; without it `replen run` exits 2 with
+`No module named replen_runtime`. This suite sets it explicitly.

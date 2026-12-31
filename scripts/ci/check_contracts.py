@@ -13,9 +13,9 @@ SURFACES = {"tui", "web", "gui"}
 # Bundled plugins carry their canonical runtime names, which differ from the
 # legacy submodule directory names kept for pin compatibility.
 CANONICAL_PLUGIN_NAMES = {
-    "goal": "automata-goal",
-    "todo": "automata-todo",
-    "ui-panels": "automata-ui",
+    "goal": "replen-goal",
+    "todo": "replen-todo",
+    "ui-panels": "replen-ui",
 }
 
 

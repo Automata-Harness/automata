@@ -3,7 +3,7 @@
 This guide covers Go plugins using manifest version 2: typed registration,
 declarative UI documents, commands, events, typed host effects, interceptors and
 durable automations. The SDK repository is
-`github.com/Automata-Harness/automata-plugin-sdk` (private during
+`github.com/Automata-Harness/replen-plugin-sdk` (private during
 pre-production).
 
 ## Quickstart
@@ -14,7 +14,7 @@ package main
 import (
     "fmt"
 
-    sdk "github.com/Automata-Harness/automata-plugin-sdk"
+    sdk "github.com/Automata-Harness/replen-plugin-sdk"
 )
 
 func main() {
@@ -47,8 +47,8 @@ func main() {
 ```
 
 The complete executable sample lives in
-`automata-plugin-sdk/examples/command-plugin` and builds with `go build`.
-Document examples live in `automata-plugin-sdk/examples/documents`
+`replen-plugin-sdk/examples/command-plugin` and builds with `go build`.
+Document examples live in `replen-plugin-sdk/examples/documents`
 (sidebar panel, session tabs/hover override and custom-pane fallback) and are
 validated by `go test ./conformance/...` in the SDK gate.
 
@@ -94,23 +94,23 @@ The SDK `conformance` package provides:
 - `AssertDiagnostic(err, substring)` for negative-fixture assertions;
 - document/automation/manifest fixture validation tests.
 
-Run the kit with `cd automata-plugin-sdk && go test ./...`.
+Run the kit with `cd replen-plugin-sdk && go test ./...`.
 
 ## Validator CLI
 
 ```sh
-automata plugins validate --root <workspace> [--surface tui|web|gui]
-automata extensions plugins validate --root <workspace>
-automata plugins list --root <workspace> [--json]
-automata plugins show <name> --root <workspace> --surface web
-automata plugins schema
+replen plugins validate --root <workspace> [--surface tui|web|gui]
+replen extensions plugins validate --root <workspace>
+replen plugins list --root <workspace> [--json]
+replen plugins show <name> --root <workspace> --surface web
+replen plugins schema
 ```
 
-`automata plugins schema` prints the versioned schema matrix exported by the
+`replen plugins schema` prints the versioned schema matrix exported by the
 Rust host: manifest versions, UI document and automation schema versions,
 targets, runtime/UI capability catalogs, event topics, command contexts and
 interception points. The Go SDK committed `schema.json` is generated from that
-export with `cargo run --locked -p automata-plugins --example print_schema` and
+export with `cargo run --locked -p replen-plugins --example print_schema` and
 checked by `go test ./...`. The SDK `helpers.go` constructors, `conformance`
 mock host/surface simulator and example document fixtures are validated by
 the SDK gate; umbrella CI parses and validates the documented automation
@@ -119,14 +119,14 @@ examples through `scripts/ci/check_docs_examples.py`.
 The validator loads discovery layers and configuration overrides, prints
 accepted/shadowed/refused plugins with exact diagnostics, and exits 1 when any
 manifest is refused. Build source plugins into the ignored cache with
-`automata plugins build [name]`.
+`replen plugins build [name]`.
 
 ## Automations
 
 Automation schema v1 is available in Go via `Automation`,
 `AutomationTrigger`, `AutomationAction`, `AutomationPolicy` and
 `ValidateAutomation`. Sample definitions are in
-`automata/examples/automations/` (`idle-summary.json`,
+`replen/examples/automations/` (`idle-summary.json`,
 `ci-failure.json`, `daily-review.json`). The durable engine, approval gates,
 quotas, catch-up policies and CLI/API management are documented in
 `docs/automations.md`.
@@ -140,9 +140,9 @@ quotas, catch-up policies and CLI/API management are documented in
   by PP-12 and never run plugin scripts in host DOM.
 - `examples/command-plugin/main.go`: typed manifest, command, tool and
   interceptor registration with command/hook RPC handlers.
-- `automata-plugin-sdk/schema.json`: versioned schema matrix generated from
+- `replen-plugin-sdk/schema.json`: versioned schema matrix generated from
   the Rust host export and checked against the Go SDK catalogs.
-- `automata/examples/automations/*.json`: documented durable automations
+- `replen/examples/automations/*.json`: documented durable automations
   validated by umbrella CI.
 
 ## Migration from legacy manifests and targets

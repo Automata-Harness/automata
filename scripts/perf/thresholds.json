@@ -1,5 +1,5 @@
 {
-  "schema": "automata.perf.thresholds.v1",
+  "schema": "replen.perf.thresholds.v1",
   "web_state_p95_ms": 300.0,
   "web_tui_state_p95_ms": 150.0,
   "web_state_bytes": 1500000,

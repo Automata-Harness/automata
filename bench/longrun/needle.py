@@ -26,7 +26,7 @@ from run import export_events, tail_json
 MODEL = "deepseek-v4.1-flash-1214"
 PROVIDER = "refuseless"
 BASE_URL = "https://api.refuseless.com:443/v1"
-RUNTIME = "/workspace/.state/automata/runtime/python"
+RUNTIME = "/workspace/.state/replen/runtime/python"
 EXEMPTION = "ZX-4471"
 
 TASK = (
@@ -109,7 +109,7 @@ def main() -> None:
     for path in sorted((root.parent / "attach").glob("part-*.txt")):
         attachments += ["--attach", str(path)]
     command = [
-        "automata",
+        "replen",
         "run",
         TASK,
         "--provider",
@@ -140,7 +140,7 @@ def main() -> None:
     if args.kill_after:
         command = ["timeout", "-s", "KILL", f"{args.kill_after}s", *command]
     env = dict(os.environ)
-    env["AUTOMATA_PYTHON_PATH"] = RUNTIME
+    env["REPLEN_PYTHON_PATH"] = RUNTIME
     trace = out / "trace.jsonl"
     started = time.monotonic()
     with trace.open("w", encoding="utf-8") as handle:
@@ -148,7 +148,7 @@ def main() -> None:
             command, stdout=handle, stderr=subprocess.PIPE, text=True, env=env
         )
         if args.shred:
-            body_dir = root / ".automata" / "sessions" / args.session / "http"
+            body_dir = root / ".replen" / "sessions" / args.session / "http"
             deadline = time.monotonic() + 60
             while time.monotonic() < deadline and not any(body_dir.rglob("body-0.bin")):
                 time.sleep(0.05)

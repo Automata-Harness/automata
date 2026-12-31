@@ -1,9 +1,9 @@
 # Fault injection, fuzzing and chaos guarantees
 
-Automata treats faults as typed outcomes, not crashes or silent fallbacks. Two
+Replen treats faults as typed outcomes, not crashes or silent fallbacks. Two
 layers cover the matrix:
 
-1. **Base fault corpus** (`components/base/crates/automata-testkit/src/faults.rs`,
+1. **Base fault corpus** (`components/base/crates/replen-testkit/src/faults.rs`,
    `fixtures/faults/`): provider 429/500/truncated stream, real `SIGKILL`,
    `/dev/full` ENOSPC, merge conflict, byte flips, signal handling, watcher
    storms, malformed plugin JSON and protocol frame bounds. The base faults
@@ -11,7 +11,7 @@ layers cover the matrix:
    suites own the recovery paths (retryable 429/timeout, corrupt WAL refusal,
    replay determinism, plugin timeout/deny).
 2. **Integration chaos/fuzz harness** (`scripts/faults/chaos_fuzz.py`): drives
-   the built `automatad` and `automata-web` binaries with a deterministic seed
+   the built `replend` and `replen-web` binaries with a deterministic seed
    corpus, malformed protocol/HTTP frames, random byte/NUL/newline mutations,
    oversized requests and a real `kill -9` daemon restart. It asserts:
    - malformed frames get typed JSON-RPC/HTTP refusals or bounded disconnects,
@@ -42,9 +42,9 @@ layers cover the matrix:
 
 ```sh
 python3 scripts/faults/chaos_fuzz.py \
-  --automata ../automata-daemon/target/debug/automata \
-  --daemon ../automata-daemon/target/debug/automatad \
-  --web ../automata-daemon/target/debug/automata-web \
+  --replen ../replen-daemon/target/debug/replen \
+  --daemon ../replen-daemon/target/debug/replend \
+  --web ../replen-daemon/target/debug/replen-web \
   --out /tmp/opencode/faults
 python3 -m unittest scripts/faults/test_chaos_fuzz.py -v
 ```

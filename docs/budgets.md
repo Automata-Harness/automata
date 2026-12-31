@@ -1,7 +1,7 @@
 # Usage budgets, quotas, rate limits and alerts
 
 `scripts/budget/usage_budget.py` provides a persistent pre-call reservation
-ledger (`automata.usage-budget.v1`) for workspace/org/session scopes:
+ledger (`replen.usage-budget.v1`) for workspace/org/session scopes:
 
 - budgets have a limit, window (`day`, `week`, `month` UTC) and soft threshold;
 - `reserve` refuses a call when `spent + reserved + amount` exceeds the scope

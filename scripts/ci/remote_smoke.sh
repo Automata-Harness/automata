@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Remote TLS smoke: configure opt-in TLS, issue/rotate/revoke/pair tokens,
-# start automatad, and speak the authenticated protocol over TLS plus the
+# start replend, and speak the authenticated protocol over TLS plus the
 # default unauthenticated local Unix socket. No token value appears in logs.
 set -euo pipefail
 
-BIN="${AUTOMATA_BIN:-automata}"
-DAEMON="${AUTOMATAD_BIN:-automatad}"
+BIN="${REPLEN_BIN:-replen}"
+DAEMON="${REPLEND_BIN:-replend}"
 [ -x "$BIN" ] || command -v "$BIN" >/dev/null 2>&1 || {
-    echo "remote-smoke: automata binary not found: $BIN" >&2
+    echo "remote-smoke: replen binary not found: $BIN" >&2
     exit 2
 }
 [ -x "$DAEMON" ] || command -v "$DAEMON" >/dev/null 2>&1 || {
-    echo "remote-smoke: automatad binary not found: $DAEMON" >&2
+    echo "remote-smoke: replend binary not found: $DAEMON" >&2
     exit 2
 }
 python3 - "$BIN" "$DAEMON" <<'PY'
@@ -27,14 +27,14 @@ import sys
 import tempfile
 
 bin_path, daemon_path = sys.argv[1], sys.argv[2]
-root = tempfile.mkdtemp(prefix="automata-remote-smoke-")
+root = tempfile.mkdtemp(prefix="replen-remote-smoke-")
 ws = os.path.join(root, "ws")
 home = os.path.join(root, "home")
 os.makedirs(ws)
 os.makedirs(home)
 env = dict(os.environ)
 env["HOME"] = home
-env["AUTOMATA_HOME"] = os.path.join(home, ".automata")
+env["REPLEN_HOME"] = os.path.join(home, ".replen")
 env["XDG_CONFIG_HOME"] = os.path.join(home, ".config")
 env["XDG_STATE_HOME"] = os.path.join(home, ".state")
 
@@ -96,13 +96,13 @@ status = run([bin_path, "remote", "status", "--root", ws])
 assert "remote enabled" in status, status
 assert token not in status and rot_token not in status and pair_code not in status
 
-local_sock = os.path.join(root, "local", "run", "automata.sock")
+local_sock = os.path.join(root, "local", "run", "replen.sock")
 os.makedirs(os.path.dirname(local_sock), mode=0o700)
-env["AUTOMATA_SANDBOX_EXEC"] = os.environ.get(
-    "AUTOMATA_SANDBOX_EXEC", os.path.join(os.path.dirname(daemon_path), "automata-sandbox-exec")
+env["REPLEN_SANDBOX_EXEC"] = os.environ.get(
+    "REPLEN_SANDBOX_EXEC", os.path.join(os.path.dirname(daemon_path), "replen-sandbox-exec")
 )
-env["AUTOMATA_PYTHON_PATH"] = os.environ.get(
-    "AUTOMATA_PYTHON_PATH", os.path.join(os.path.dirname(os.path.dirname(daemon_path)), "python")
+env["REPLEN_PYTHON_PATH"] = os.environ.get(
+    "REPLEN_PYTHON_PATH", os.path.join(os.path.dirname(os.path.dirname(daemon_path)), "python")
 )
 proc = subprocess.Popen(
     [daemon_path, "serve", "--root", ws, "--socket", local_sock, "--web-port", "0"],

@@ -53,7 +53,7 @@ class LiveRunnerTests(unittest.TestCase):
         secret = "sk-canary-live-secret-0123456789"
         with tempfile.TemporaryDirectory(dir="/tmp/opencode") as temp:
             root = Path(temp)
-            fake = root / "fake-automata"
+            fake = root / "fake-replen"
             write_runner(fake, secret)
             matrix = root / "matrix.toml"
             matrix.write_text(matrix_text("TEST_LIVE_KEY"))
@@ -129,7 +129,7 @@ class LiveRunnerTests(unittest.TestCase):
         secret = "sk-canary-fail-0123456789"
         with tempfile.TemporaryDirectory(dir="/tmp/opencode") as temp:
             root = Path(temp)
-            fake = root / "fake-automata"
+            fake = root / "fake-replen"
             write_runner(fake, secret, exit_code=1)
             matrix = root / "matrix.toml"
             matrix.write_text(matrix_text("MISSING_LIVE_KEY"))

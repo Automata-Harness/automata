@@ -1,9 +1,9 @@
 {
-  "schema": "automata.repl-terminal-tools.v1",
+  "schema": "replen.repl-terminal-tools.v1",
   "tools": [
     {
       "json_tool": "terminal_create",
-      "python_tool": "automata.terminal.create",
+      "python_tool": "replen.terminal.create",
       "access": [
         "owner"
       ],
@@ -19,7 +19,7 @@
     },
     {
       "json_tool": "terminal_start",
-      "python_tool": "automata.terminal.start",
+      "python_tool": "replen.terminal.start",
       "access": [
         "owner"
       ],
@@ -29,7 +29,7 @@
         "terminal.terminated",
         "terminal.invalid_state",
         "terminal.busy",
-        "automata.policy.shell_forbidden",
+        "replen.policy.shell_forbidden",
         "terminal.invalid_argument",
         "terminal.unavailable"
       ],
@@ -37,7 +37,7 @@
     },
     {
       "json_tool": "terminal_run",
-      "python_tool": "automata.terminal.run",
+      "python_tool": "replen.terminal.run",
       "access": [
         "owner"
       ],
@@ -49,13 +49,13 @@
         "terminal.invalid_state",
         "terminal.invalid_argument",
         "terminal.unavailable",
-        "automata.policy.shell_forbidden"
+        "replen.policy.shell_forbidden"
       ],
       "implicit": "id omitted defaults main; one active run; host call id idempotency; timeout is result status; journaled"
     },
     {
       "json_tool": "terminal_read",
-      "python_tool": "automata.terminal.read",
+      "python_tool": "replen.terminal.read",
       "access": [
         "owner",
         "observer_read_only"
@@ -70,7 +70,7 @@
     },
     {
       "json_tool": "terminal_wait",
-      "python_tool": "automata.terminal.wait",
+      "python_tool": "replen.terminal.wait",
       "access": [
         "owner",
         "observer_read_only"
@@ -86,7 +86,7 @@
     },
     {
       "json_tool": "terminal_notify",
-      "python_tool": "automata.terminal.notify",
+      "python_tool": "replen.terminal.notify",
       "access": [
         "owner",
         "observer_read_only"
@@ -103,7 +103,7 @@
     },
     {
       "json_tool": "terminal_interrupt",
-      "python_tool": "automata.terminal.interrupt",
+      "python_tool": "replen.terminal.interrupt",
       "access": [
         "owner"
       ],
@@ -119,7 +119,7 @@
     },
     {
       "json_tool": "terminal_terminate",
-      "python_tool": "automata.terminal.terminate",
+      "python_tool": "replen.terminal.terminate",
       "access": [
         "owner"
       ],
@@ -135,7 +135,7 @@
     },
     {
       "json_tool": "terminal_list",
-      "python_tool": "automata.terminal.list",
+      "python_tool": "replen.terminal.list",
       "access": [
         "owner",
         "observer_read_only"
@@ -148,7 +148,7 @@
     },
     {
       "json_tool": "terminal_status",
-      "python_tool": "automata.terminal.status",
+      "python_tool": "replen.terminal.status",
       "access": [
         "owner",
         "observer_read_only"
@@ -163,7 +163,7 @@
     },
     {
       "json_tool": "terminal_update",
-      "python_tool": "automata.terminal.update",
+      "python_tool": "replen.terminal.update",
       "access": [
         "owner"
       ],

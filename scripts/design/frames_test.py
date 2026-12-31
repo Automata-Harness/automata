@@ -33,7 +33,7 @@ the rendered buffer, and `snapshot::text` drops every style and trims trailing
 blanks, so a correctly filled pane is an all-space interior by construction -
 the text cannot carry it. That detector moved to `U3`.
 
-The fixture root follows the harness's scratch helper: `AUTOMATA_TEST_TMPDIR` when
+The fixture root follows the harness's scratch helper: `REPLEN_TEST_TMPDIR` when
 it is set (and it must exist), `/tmp/opencode` otherwise, never the checkout and
 never the process temporary directory, which honours `TMPDIR`. Each case gets
 its own `mkdtemp` under that root, and every fixture is removed; a cleanup
@@ -59,7 +59,7 @@ if TYPE_CHECKING:
 
 HERE = Path(__file__).resolve().parent
 FRAMES = HERE / "frames.py"
-SCRATCH_NAME = "automata-frames-test"
+SCRATCH_NAME = "replen-frames-test"
 
 CASES: list[tuple[str, Callable[[Path], None]]] = []
 
@@ -128,7 +128,7 @@ JSON_KEY = '        "first_cell": first,\n'
 # The committed snapshots the client's own tests pin, scored by the real script
 # as part of this suite: the case whose absence let 84 false positives through.
 COMMITTED = (
-    FRAMES.resolve().parents[2] / "crates" / "automata-tui" / "tests" / "snapshots"
+    FRAMES.resolve().parents[2] / "crates" / "replen-tui" / "tests" / "snapshots"
 )
 
 DIFF_FRAME_KEYS = {
@@ -156,13 +156,13 @@ def case(name: str) -> Callable[[Callable[[Path], None]], Callable[[Path], None]
 
 
 def scratch_root() -> Path:
-    """Where fixtures live: `AUTOMATA_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
-    configured = os.environ.get("AUTOMATA_TEST_TMPDIR") or ""
+    """Where fixtures live: `REPLEN_TEST_TMPDIR` when set, `/tmp/opencode` otherwise."""
+    configured = os.environ.get("REPLEN_TEST_TMPDIR") or ""
     if configured:
         base = Path(configured)
         if not base.is_dir():
             raise CannotRunError(
-                f"AUTOMATA_TEST_TMPDIR names {base}, which is not an existing directory"
+                f"REPLEN_TEST_TMPDIR names {base}, which is not an existing directory"
             )
     else:
         base = Path("/tmp/opencode")

@@ -14,18 +14,18 @@ Install into a prefix and put it on PATH as described in [install.md](install.md
 ./install.sh --prefix "$HOME/.local"
 export PATH="$HOME/.local/bin:$PATH"
 git init -q ~/project
-automata init --root ~/project
+replen init --root ~/project
 ```
 
 init creates the workspace layer, permissions files and vault folders under
-`.automata`/. It does not invent provider credentials or edit
+`.replen`/. It does not invent provider credentials or edit
 your shell profile.
 
 ## 2. Verify configuration
 
 ```sh
-automata config check --root ~/project
-automata config explain git.history --root ~/project
+replen config check --root ~/project
+replen config explain git.history --root ~/project
 ```
 
 config check lists the layered files in force and exits nonzero when a value is
@@ -34,22 +34,22 @@ invalid. config explain shows the winning value and which layer supplied it.
 ## 3. Run a task
 
 ```sh
-automata run "say hi" --provider mock --root ~/project
+replen run "say hi" --provider mock --root ~/project
 ```
 
 The run executes one headless turn through the real Python kernel and records
 facts in the session event log. To use a real provider later, add a credential
-with automata auth set (value from stdin or an environment variable, never
+with replen auth set (value from stdin or an environment variable, never
 argv) and see [providers.md](providers.md).
 
 ## 4. Add a durable automation
 
 ```sh
-automata automations create daily-review --root ~/project \
+replen automations create daily-review --root ~/project \
   --name "Daily review" \
   --trigger '{"type":"cron","expression":"0 9 * * 1-5","timezone":"Europe/Berlin"}' \
   --action '{"type":"prompt","text":"Review open work","mode":"queue"}'
-automata automations list --root ~/project --json
+replen automations list --root ~/project --json
 ```
 
 The example mirrors [examples/automations/daily-review.json](../examples/automations/daily-review.json).
@@ -59,7 +59,7 @@ Schedules, event triggers, retries, quotas and approvals are documented in
 ## 5. Collect diagnostics safely
 
 ```sh
-automata support --root ~/project --out /tmp/automata-support --json
+replen support --root ~/project --out /tmp/replen-support --json
 ```
 
 The new mode-0700 directory contains manifest.json, version.txt, doctor.jsonl,

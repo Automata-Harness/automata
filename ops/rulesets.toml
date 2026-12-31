@@ -1,4 +1,4 @@
-# Ruleset policy (rulesets-as-code). Evaluate on automata-staging, then apply
+# Ruleset policy (rulesets-as-code). Evaluate on replen-staging, then apply
 # with --org Automata-Harness --apply after the public flip.
 # dev is linear and requires ci-required plus security checks; main accepts the
 # release merge commit from dev and requires ci-required, security checks and

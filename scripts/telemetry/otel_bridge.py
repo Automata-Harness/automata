@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Opt-in OTLP/HTTP JSON bridge for redacted Automata audit records."""
+"""Opt-in OTLP/HTTP JSON bridge for redacted Replen audit records."""
 
 from __future__ import annotations
 import argparse, hashlib, json, os, re, sys, time, urllib.error, urllib.request
@@ -48,10 +48,10 @@ def build_otlp(records: list[dict]) -> dict:
         fields = record.get("fields") or {}
         attributes = attrs(
             {
-                "automata.schema": "automata.telemetry.audit.v1",
-                "automata.seq": record.get("seq", 0),
-                "automata.kind": kind,
-                "automata.actor": record.get("actor", ""),
+                "replen.schema": "replen.telemetry.audit.v1",
+                "replen.seq": record.get("seq", 0),
+                "replen.kind": kind,
+                "replen.actor": record.get("actor", ""),
             }
         )
         flags = record.get("ok")
@@ -64,7 +64,7 @@ def build_otlp(records: list[dict]) -> dict:
             {
                 "traceId": trace_id,
                 "spanId": span_id,
-                "name": f"automata.{kind}",
+                "name": f"replen.{kind}",
                 "kind": 1,
                 "startTimeUnixNano": str(ts_ms * 1_000_000),
                 "endTimeUnixNano": str(ts_ms * 1_000_000 + 1),
@@ -76,7 +76,7 @@ def build_otlp(records: list[dict]) -> dict:
             {
                 "timeUnixNano": str(ts_ms * 1_000_000),
                 "severityText": "INFO",
-                "body": {"stringValue": f"automata audit {kind}"},
+                "body": {"stringValue": f"replen audit {kind}"},
                 "attributes": attributes,
                 "traceId": trace_id,
                 "spanId": span_id,
@@ -84,12 +84,12 @@ def build_otlp(records: list[dict]) -> dict:
         )
     metrics = [
         {
-            "name": "automata.audit.records",
+            "name": "replen.audit.records",
             "sum": {
                 "dataPoints": [
                     {
                         "attributes": [
-                            {"key": "automata.kind", "value": {"stringValue": kind}}
+                            {"key": "replen.kind", "value": {"stringValue": kind}}
                         ],
                         "timeUnixNano": str(int(time.time() * 1_000_000_000)),
                         "asInt": str(count),
@@ -100,16 +100,14 @@ def build_otlp(records: list[dict]) -> dict:
         }
     ]
     resource = {
-        "attributes": [{"key": "service.name", "value": {"stringValue": "automata"}}]
+        "attributes": [{"key": "service.name", "value": {"stringValue": "replen"}}]
     }
     return {
         "/v1/traces": {
             "resourceSpans": [
                 {
                     "resource": resource,
-                    "scopeSpans": [
-                        {"scope": {"name": "automata.audit"}, "spans": spans}
-                    ],
+                    "scopeSpans": [{"scope": {"name": "replen.audit"}, "spans": spans}],
                 }
             ]
         },
@@ -118,7 +116,7 @@ def build_otlp(records: list[dict]) -> dict:
                 {
                     "resource": resource,
                     "scopeMetrics": [
-                        {"scope": {"name": "automata.audit"}, "metrics": metrics}
+                        {"scope": {"name": "replen.audit"}, "metrics": metrics}
                     ],
                 }
             ]
@@ -128,7 +126,7 @@ def build_otlp(records: list[dict]) -> dict:
                 {
                     "resource": resource,
                     "scopeLogs": [
-                        {"scope": {"name": "automata.audit"}, "logRecords": logs}
+                        {"scope": {"name": "replen.audit"}, "logRecords": logs}
                     ],
                 }
             ]
@@ -155,14 +153,14 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--audit", required=True)
     parser.add_argument(
-        "--endpoint", default=os.environ.get("AUTOMATA_TELEMETRY_ENDPOINT", "")
+        "--endpoint", default=os.environ.get("REPLEN_TELEMETRY_ENDPOINT", "")
     )
     parser.add_argument("--batch-size", type=int, default=50)
     parser.add_argument("--enable", action="store_true")
     args = parser.parse_args()
-    if os.environ.get("AUTOMATA_TELEMETRY", "off") != "otlp-http" and not args.enable:
+    if os.environ.get("REPLEN_TELEMETRY", "off") != "otlp-http" and not args.enable:
         print(
-            "telemetry: disabled by default; set AUTOMATA_TELEMETRY=otlp-http or pass --enable",
+            "telemetry: disabled by default; set REPLEN_TELEMETRY=otlp-http or pass --enable",
             file=sys.stderr,
         )
         return 2
@@ -203,7 +201,7 @@ def main() -> int:
     print(
         json.dumps(
             {
-                "schema": "automata.telemetry.export.v1",
+                "schema": "replen.telemetry.export.v1",
                 "records": sent,
                 "batches": (len(records) + args.batch_size - 1) // args.batch_size,
                 "paths": ["/v1/traces", "/v1/metrics", "/v1/logs"],

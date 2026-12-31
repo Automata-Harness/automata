@@ -9,6 +9,6 @@ entry = "naive_db:search"
 description = "Search 40-line kernel source windows with SQLite FTS5 BM25 and return path, line, end_line and snippet pointers."
 
 [permissions]
-filesystem = ["read:.", "read:.automata/bench"]
+filesystem = ["read:.", "read:.replen/bench"]
 network = false
 subprocess = false

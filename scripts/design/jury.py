@@ -53,15 +53,15 @@ from pathlib import Path
 from typing import cast
 
 ROOT = Path(
-    os.environ.get("AUTOMATA_JURY_ROOT") or str(Path(__file__).resolve().parents[2])
+    os.environ.get("REPLEN_JURY_ROOT") or str(Path(__file__).resolve().parents[2])
 )
 """The workspace root, three directories above `scripts/design/jury.py`.
 
-`AUTOMATA_JURY_ROOT` lets the test drive a copy of this script from a fixture
+`REPLEN_JURY_ROOT` lets the test drive a copy of this script from a fixture
 directory without losing the tree it reads the frames and documents from.
 """
 
-COMMITTED = ROOT / "crates" / "automata-tui" / "tests" / "snapshots"
+COMMITTED = ROOT / "crates" / "replen-tui" / "tests" / "snapshots"
 """The committed frames the client's own tests pin."""
 
 HELD_OUT_DOC = ROOT / "docs" / "design" / "held-out.md"

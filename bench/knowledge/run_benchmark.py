@@ -58,7 +58,7 @@ def load_corpus(root: Path) -> dict[str, str]:
 
 
 def build_naive_db(root: Path, corpus: dict[str, str]) -> Path:
-    db_path = root / ".automata" / "bench" / "naive.sqlite"
+    db_path = root / ".replen" / "bench" / "naive.sqlite"
     db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists():
         db_path.unlink()
@@ -539,7 +539,7 @@ def main() -> int:
     import os
 
     os.chdir(root)
-    cfg = root / ".automata" / "knowledge" / "config.toml"
+    cfg = root / ".replen" / "knowledge" / "config.toml"
     example = root / "bench" / "knowledge" / "knowledge.example.toml"
     if not cfg.exists() and example.exists():
         cfg.parent.mkdir(parents=True, exist_ok=True)

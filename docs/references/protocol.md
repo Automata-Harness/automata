@@ -1,6 +1,6 @@
 # Protocol reference
 
-Generated from components/base/crates/automata-proto/src/method.rs and the
+Generated from components/base/crates/replen-proto/src/method.rs and the
 protocol method table in docs/protocol.md. Do not edit by hand; run
 `python3 scripts/docs/generate_references.py`.
 
@@ -23,7 +23,7 @@ protocol method table in docs/protocol.md. Do not edit by hand; run
 | `session.pause` | session, paused? | session, paused |
 | `session.list` | none | sessions[]: session, title?, last_seq |
 | `session.resume` | session | session, title?, last_seq |
-| `plan.get` | session | session, plan? (owned by automata-plan) |
+| `plan.get` | session | session, plan? (owned by replen-plan) |
 | `board.status` | none | running, ready, held_by_cap, weight, cap, available, reason?, cores, load, memory_gib, free_memory_gib, age_seconds |
 | `run.list` | session | runs[]: run, session, state |
 | `run.get` | run | run, session, state |

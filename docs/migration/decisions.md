@@ -1,16 +1,16 @@
 # Multi-repo shape decisions recorded during the split
 
 - Component ownership after dependency-cycle fixes: Base holds 64 crates
-  (including `automata-app` and `automata-evals`), umbrella holds 2
-  (`automata-bench`, `automata-coord`), daemon 4, TUI 2, GUI 1. The new
-  `automata-base` facade crate is part of the Base repository and depends on no
+  (including `replen-app` and `replen-evals`), umbrella holds 2
+  (`replen-bench`, `replen-coord`), daemon 4, TUI 2, GUI 1. The new
+  `replen-base` facade crate is part of the Base repository and depends on no
   UI/daemon/web/CLI/adapter crate.
 - Submodule mounts match the plan exactly; `.gitmodules` uses relative
-  `../automata-*.git` URLs with `branch = dev`. CI and release use pinned
+  `../replen-*.git` URLs with `branch = dev`. CI and release use pinned
   gitlinks plus `versions.toml`; update PRs change pins explicitly.
 - Private dependency transport: while no private org/tags are reachable,
   umbrella/submodule checkouts resolve through the sibling layout and tracked
-  umbrella path overrides (`components/automata-base` symlink, `go.work` for
+  umbrella path overrides (`components/replen-base` symlink, `go.work` for
   Go plugins). Release builds target versioned/tagged private dependencies;
   no credentials are embedded in manifests or `.gitmodules`.
 - Local commits disable GPG signing (`commit.gpgsign=false`) because pinentry

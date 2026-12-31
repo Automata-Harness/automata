@@ -2,7 +2,7 @@
 # allowed to stay a name.
 #
 # `scripts/gates/skills.py` fails when an item's `skills:` field names a skill
-# with no `.automata/skills/<name>/SKILL.toml`. That is the rule, and the default
+# with no `.replen/skills/<name>/SKILL.toml`. That is the rule, and the default
 # answer to a missing skill is to author it or to take the name out of the item.
 #
 # This table is the one exception, and it is a file rather than a flag on
@@ -26,7 +26,7 @@
 # Empty today: S5.1b authored the eight skills the plan needs and removed every
 # other name from the items that carried it, rather than retiring a name whose
 # guidance does not exist anywhere. The removals are recorded in
-# `.automata/skills/README.md`, which is the list a future item should read before
+# `.replen/skills/README.md`, which is the list a future item should read before
 # adding a name back.
 
 [retired]

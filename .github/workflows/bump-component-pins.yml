@@ -39,7 +39,7 @@ jobs:
       - name: Commit, push branch and open pull request
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          GH_REPO: Automata-Harness/automata
+          GH_REPO: Automata-Harness/replen
         run: |
           set -euo pipefail
           git add -- versions.toml .gitmodules Cargo.lock Cargo.toml crates/*/Cargo.toml

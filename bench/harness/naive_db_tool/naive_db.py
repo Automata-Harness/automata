@@ -43,7 +43,7 @@ STOPWORDS = {
 
 
 def _root() -> Path:
-    env = os.environ.get("AUTOMATA_WORKSPACE_ROOT")
+    env = os.environ.get("REPLEN_WORKSPACE_ROOT")
     return Path(env).resolve() if env else Path.cwd().resolve()
 
 
@@ -80,7 +80,7 @@ def search(
     terms = _tokens(query_text)
     if not terms:
         return {"query": queries, "matched": 0, "results": []}
-    db_path = _root() / ".automata" / "bench" / "naive.sqlite"
+    db_path = _root() / ".replen" / "bench" / "naive.sqlite"
     if not db_path.is_file():
         raise ValueError(f"naive database not found at {db_path}")
     match = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms[:60])

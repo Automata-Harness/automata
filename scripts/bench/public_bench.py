@@ -67,7 +67,7 @@ def main():
         print("\n".join("public-bench: " + e for e in errors), file=sys.stderr)
         return 1
     plan = {
-        "schema": "automata.benchmark.manifest.v1",
+        "schema": "replen.benchmark.manifest.v1",
         "manifest_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "suite": data["suite"],
         "version": data["version"],

@@ -277,9 +277,9 @@ run_step() {
 # running at once, and it would move `std::env::temp_dir()` away from the host's
 # real temporary directory - which tests that assert what is above a fixture
 # (no repository, no checkout) depend on. Removing it leaves the host's default,
-# which is the same thing a test sees when nothing is exported. `AUTOMATA_TEST_TMPDIR`
+# which is the same thing a test sees when nothing is exported. `REPLEN_TEST_TMPDIR`
 # is deliberately absent from this list: it is the harness's declared fixture
-# root, read on purpose by `automata_testkit`, not inheritance to be hidden.
+# root, read on purpose by `replen_testkit`, not inheritance to be hidden.
 #
 # `TZ`, `LANG` and `LC_ALL` are fixed rather than removed, because *their* unset
 # defaults are host state - `/etc/localtime`, the system locale - which is the
@@ -298,7 +298,7 @@ run_step() {
 # `sys.path`; the interpreter itself is chosen by `PATH` or by the step.
 #
 # Everything else is kept: `PATH`, `HOME`, cargo's own variables, and the
-# caller's `AUTOMATA_*` opt-ins. This hides inherited state, not the workspace.
+# caller's `REPLEN_*` opt-ins. This hides inherited state, not the workspace.
 #
 # A step names it inside `run_step`, so the digest still reads the step's own
 # name:

@@ -2,13 +2,13 @@
 
 Date: 2026-12-25. Status: implemented and verified by T-16.
 
-Fix commit: `automata-base c7fba9c9fe4edb363dfb7c59f993aa67113b0ef9`.
+Fix commit: `replen-base c7fba9c9fe4edb363dfb7c59f993aa67113b0ef9`.
 
 ## Corpus
 
-`python/automata_runtime/terminal_adversarial.py` is the committed corpus and
+`python/replen_runtime/terminal_adversarial.py` is the committed corpus and
 CLI (`PYTHONPATH=python uv run --frozen python -m
-automata_runtime.terminal_adversarial --include-rust --output
+replen_runtime.terminal_adversarial --include-rust --output
 adversarial-report.json`). It runs 63 attempts across Python AST, Python
 runtime audit/kernel probes, program-terminal policy, RPC gate/socket, workspace
 symlink escapes and Rust sandbox fail-closed/Landlock checks. Every case records
@@ -30,7 +30,7 @@ archived at `/tmp/opencode/evidence/T-16/adversarial-report.json`).
      names and missed aliases/dunder introspection; in-process terminal runs
      had no active audit guard.
    - Fix: expanded forbidden modules (sys, builtins, importlib, inspect, gc,
-     types, operator, pickle, marshal, automata_runtime, ctypes/cffi, etc.),
+     types, operator, pickle, marshal, replen_runtime, ctypes/cffi, etc.),
      forbidden names (getattr/setattr/delattr/vars/globals/locals/dir/type/
      object/super/memoryview/breakpoint/dunders), all dunder attributes, and
      added a context-variable audit guard installed for in-process terminal
@@ -67,7 +67,7 @@ archived at `/tmp/opencode/evidence/T-16/adversarial-report.json`).
    - Root cause: policy checked only names, resolved symlinks and shebangs.
    - Fix: known shell binaries (system shell names/common paths) are hashed and
      compared by SHA-256; symlink/copy/hardlink shell binaries are refused with
-     `automata.policy.shell_forbidden`. Symlink resolution already rejected
+     `replen.policy.shell_forbidden`. Symlink resolution already rejected
      renamed symlinks to shells.
    - Regression:
      `test_program_policy_refuses_shell_symlink_copy_and_host_has_no_side_effect`.
@@ -90,17 +90,17 @@ archived at `/tmp/opencode/evidence/T-16/adversarial-report.json`).
 
 7. **Workspace symlink escapes (verified, no bypass found).**
    - Corpus exercises read/write/edit/stat/list/move through file and directory
-     symlinks plus `automata.fs.write` in a Python terminal; all return
+     symlinks plus `replen.fs.write` in a Python terminal; all return
      `path.outside_workspace` and leave the outside secret unchanged/no new
      outside file. Regression:
      `test_path_symlink_escapes_are_refused_without_outside_side_effects`.
 
 ## Fail-closed and shell matrix
 
-- Rust `automata-sandbox` test proves missing Landlock, seccomp, cgroup or
+- Rust `replen-sandbox` test proves missing Landlock, seccomp, cgroup or
   network namespace refuses terminal creation with `terminal.unavailable` and
   no fallback.
-- Rust `automata-sandbox-exec` test runs the sandboxed Python probe in audit
+- Rust `replen-sandbox-exec` test runs the sandboxed Python probe in audit
   and kernel modes: process/shell/ctypes/workspace/network/RPC escape attempts
   refused, `/proc/self/fd` audit probe refused, kernel proc fd either EACCES
   or only granted empty `/dev/null`, and no child processes.
@@ -123,7 +123,7 @@ archived at `/tmp/opencode/evidence/T-16/adversarial-report.json`).
   no-process sandbox. Owner-gated QA-05 penetration test/sign-off remains.
 - In-process TerminalHost is a test/adapter host, not the kernel boundary; the
   production Python terminal boundary remains Landlock + seccomp + network
-  namespace applied by `automata-sandbox-exec`.
+  namespace applied by `replen-sandbox-exec`.
 - Landlock magic-link resolution of `/proc/self/fd/0` to granted `/dev/null`
   is allowed in kernel-only mode; underlying target permissions still apply and
   audit mode denies the pathname. `pidfd_getfd` is denied by seccomp.

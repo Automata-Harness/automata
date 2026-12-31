@@ -1,33 +1,33 @@
 # Displayed regions, bindings and migration matrix
 
-The shared region catalog lives in `automata_ui::regions`. It is the single
+The shared region catalog lives in `replen_ui::regions`. It is the single
 inventory of displayed interface regions, the protected host-only rules, and
 the default region document in
-`automata-base/crates/automata-ui/fixtures/documents/regions_v1.json`. The
-bundled Go `automata-ui` plugin exposes the same thirteen region definitions in
+`replen-base/crates/replen-ui/fixtures/documents/regions_v1.json`. The
+bundled Go `replen-ui` plugin exposes the same thirteen region definitions in
 its `ui.control` document under `regions`; its design test fails if a region
 is missing or a protected id appears.
 
 ## Region inventory
 
-| stable id           | owner                | default definition                    | surfaces      | override path                                      | limitation                     |
-| ------------------- | -------------------- | ------------------------------------- | ------------- | -------------------------------------------------- | ------------------------------ |
-| `header`            | `plugin:automata-ui` | `box`, title "Header"                 | TUI, Web, GUI | replace by id / append                             | -                              |
-| `session_tabs`      | `plugin:automata-ui` | `tab-strip`, title "Session tabs"     | TUI, Web, GUI | replace by id; TUI also maps `session_tabs` policy | -                              |
-| `session_tab_hover` | `plugin:automata-ui` | `hover-card`, title "Session details" | TUI, Web, GUI | replace by id                                      | -                              |
-| `sidebar`           | `plugin:automata-ui` | `list`, title "Sidebar"               | TUI, Web, GUI | replace by id                                      | -                              |
-| `sidebar_panel`     | `plugin:automata-ui` | `card`, title "Sidebar panel"         | TUI, Web, GUI | replace by id / append                             | -                              |
-| `transcript`        | `plugin:automata-ui` | `stack`, title "Transcript"           | TUI, Web, GUI | replace by id                                      | -                              |
-| `view_tabs`         | `plugin:automata-ui` | `tab-strip`, title "View tabs"        | TUI, Web, GUI | replace by id                                      | -                              |
-| `composer`          | `plugin:automata-ui` | `box`, title "Composer"               | TUI, Web, GUI | replace by id                                      | -                              |
-| `footer`            | `plugin:automata-ui` | `text`, title "Footer"                | TUI, Web, GUI | replace by id                                      | -                              |
-| `modal`             | `plugin:automata-ui` | `modal`, title "Modal"                | TUI, Web, GUI | replace by id                                      | non-protected modal shell only |
-| `picker`            | `plugin:automata-ui` | `list`, title "Picker"                | TUI, Web, GUI | replace by id                                      | -                              |
-| `palette`           | `plugin:automata-ui` | `list`, title "Command palette"       | TUI, Web, GUI | replace by id                                      | -                              |
-| `toasts`            | `plugin:automata-ui` | `toast`, title "Toasts"               | TUI, Web, GUI | replace by id                                      | -                              |
+| stable id           | owner              | default definition                    | surfaces      | override path                                      | limitation                     |
+| ------------------- | ------------------ | ------------------------------------- | ------------- | -------------------------------------------------- | ------------------------------ |
+| `header`            | `plugin:replen-ui` | `box`, title "Header"                 | TUI, Web, GUI | replace by id / append                             | -                              |
+| `session_tabs`      | `plugin:replen-ui` | `tab-strip`, title "Session tabs"     | TUI, Web, GUI | replace by id; TUI also maps `session_tabs` policy | -                              |
+| `session_tab_hover` | `plugin:replen-ui` | `hover-card`, title "Session details" | TUI, Web, GUI | replace by id                                      | -                              |
+| `sidebar`           | `plugin:replen-ui` | `list`, title "Sidebar"               | TUI, Web, GUI | replace by id                                      | -                              |
+| `sidebar_panel`     | `plugin:replen-ui` | `card`, title "Sidebar panel"         | TUI, Web, GUI | replace by id / append                             | -                              |
+| `transcript`        | `plugin:replen-ui` | `stack`, title "Transcript"           | TUI, Web, GUI | replace by id                                      | -                              |
+| `view_tabs`         | `plugin:replen-ui` | `tab-strip`, title "View tabs"        | TUI, Web, GUI | replace by id                                      | -                              |
+| `composer`          | `plugin:replen-ui` | `box`, title "Composer"               | TUI, Web, GUI | replace by id                                      | -                              |
+| `footer`            | `plugin:replen-ui` | `text`, title "Footer"                | TUI, Web, GUI | replace by id                                      | -                              |
+| `modal`             | `plugin:replen-ui` | `modal`, title "Modal"                | TUI, Web, GUI | replace by id                                      | non-protected modal shell only |
+| `picker`            | `plugin:replen-ui` | `list`, title "Picker"                | TUI, Web, GUI | replace by id                                      | -                              |
+| `palette`           | `plugin:replen-ui` | `list`, title "Command palette"       | TUI, Web, GUI | replace by id                                      | -                              |
+| `toasts`            | `plugin:replen-ui` | `toast`, title "Toasts"               | TUI, Web, GUI | replace by id                                      | -                              |
 
 Each non-protected region has a default node with a stable id, owner hint
-(`plugin.owner = "automata-ui"`), accessible labels (`web.aria-label`,
+(`plugin.owner = "replen-ui"`), accessible labels (`web.aria-label`,
 `gui.aria-label`, `tui.label`) and explicit fallback text. A plugin document
 replaces a region by supplying a top-level node with the same id, and appends
 new nodes by supplying any other valid node id. The merged result is validated
@@ -89,9 +89,9 @@ rejects an invalid/protected claim).
 
 ## Tests
 
-- `automata-base`: `regions::tests` verifies catalog uniqueness, defaults,
+- `replen-base`: `regions::tests` verifies catalog uniqueness, defaults,
   protected refusal, replace/append merge and resolution on TUI/Web/GUI.
-- `automata-tui`: `region_catalog_has_default_and_override_output_for_every_region`
+- `replen-tui`: `region_catalog_has_default_and_override_output_for_every_region`
   replaces all 13 regions and appends a node, asserting buffer output changes;
   the control test rejects protected/invalid overlays atomically.
 - Web: `shared_region_document_covers_every_region_and_overlay_changes_dom`
@@ -99,7 +99,7 @@ rejects an invalid/protected claim).
 - GUI: `shared_region_document_covers_every_region_and_overlay_changes_gui_resolution`
   resolves all regions, renders overrides/appends through egui/kittest and
   refuses protected claims.
-- `automata-plugin-ui-panels/design`: `TestDefaultDocumentCarriesEveryDisplayedRegionDefinition`
+- `replen-plugin-ui-panels/design`: `TestDefaultDocumentCarriesEveryDisplayedRegionDefinition`
   checks all 13 definitions and excludes protected ids.
 
 ## Terminal UI extension

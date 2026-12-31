@@ -1,5 +1,5 @@
 {
-  "schema": "automata.terminal-snapshot.v1",
+  "schema": "replen.terminal-snapshot.v1",
   "chat_session_id": "chat_1",
   "caller_chat_session_id": "chat_1",
   "generated_at_ms": 1200,
@@ -7,7 +7,7 @@
   "generated_from": "compaction",
   "terminals": [
     {
-      "schema": "automata.terminal.v1",
+      "schema": "replen.terminal.v1",
       "id": "main",
       "chat_session_id": "chat_1",
       "kind": "python",

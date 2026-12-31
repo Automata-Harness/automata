@@ -55,9 +55,9 @@ PREFLIGHT_CLIPPY = (
 # hundreds of lines, and a refusal nobody can read is a refusal nobody fixes.
 PREFLIGHT_DIAGNOSTIC_LINES = 200
 # A crate a diagnostic names, as it appears in cargo's path output:
-# `crates/automata-core/src/lib.rs` or `/checkout/benches/automata-bench/src/main.rs`.
+# `crates/replen-core/src/lib.rs` or `/checkout/benches/replen-bench/src/main.rs`.
 # Cargo also prints the package directory alone inside parentheses -
-# `Checking automata-delegates v0.1.0 (/checkout/crates/automata-delegates)` - so the
+# `Checking replen-delegates v0.1.0 (/checkout/crates/replen-delegates)` - so the
 # name stops at `)`, `,` and a quote as well as a path separator. The first
 # version of this pattern captured the closing `)` and wrote a scope glob that
 # named no path.

@@ -1,5 +1,5 @@
 {
-  "schema": "automata.terminal.v1",
+  "schema": "replen.terminal.v1",
   "id": "main",
   "chat_session_id": "chat_1",
   "kind": "python",
@@ -13,7 +13,7 @@
   "active_run_id": null,
   "program": null,
   "tools_executed": [
-    "automata.terminal.run",
-    "automata.fs.list"
+    "replen.terminal.run",
+    "replen.fs.list"
   ]
 }

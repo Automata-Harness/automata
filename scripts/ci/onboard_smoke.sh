@@ -4,14 +4,14 @@
 # support bundle -> update opt-in/failure paths.
 set -euo pipefail
 
-BIN="${AUTOMATA_BIN:-automata}"
+BIN="${REPLEN_BIN:-replen}"
 command -v "$BIN" >/dev/null 2>&1 || [ -x "$BIN" ] || {
-    echo "onboard-smoke: automata binary not found: $BIN" >&2
+    echo "onboard-smoke: replen binary not found: $BIN" >&2
     exit 2
 }
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-LAUNCHER="${AUTOMATA_SANDBOX_EXEC:-$ROOT/components/daemon/target/debug/automata-sandbox-exec}"
-PYTHON_PATH="${AUTOMATA_PYTHON_PATH:-$ROOT/components/base/python}"
+LAUNCHER="${REPLEN_SANDBOX_EXEC:-$ROOT/components/daemon/target/debug/replen-sandbox-exec}"
+PYTHON_PATH="${REPLEN_PYTHON_PATH:-$ROOT/components/base/python}"
 [ -x "$LAUNCHER" ] || {
     echo "onboard-smoke: launcher missing: $LAUNCHER" >&2
     exit 2
@@ -21,21 +21,21 @@ PYTHON_PATH="${AUTOMATA_PYTHON_PATH:-$ROOT/components/base/python}"
     exit 2
 }
 
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/automata-onboard.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/replen-onboard.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 export HOME="$TMP/home"
-export AUTOMATA_HOME="$HOME/.automata"
+export REPLEN_HOME="$HOME/.replen"
 export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_STATE_HOME="$HOME/.state"
-export AUTOMATA_SANDBOX_EXEC="$LAUNCHER"
-export AUTOMATA_PYTHON_PATH="$PYTHON_PATH"
+export REPLEN_SANDBOX_EXEC="$LAUNCHER"
+export REPLEN_PYTHON_PATH="$PYTHON_PATH"
 mkdir -p "$HOME" "$TMP/ws"
 git -C "$TMP/ws" init -q
 
 "$BIN" init --root "$TMP/ws" >"$TMP/init.out"
 grep -q 'next (optional)' "$TMP/init.out"
 grep -q 'vault ' "$TMP/init.out"
-[ -d "$TMP/ws/.automata/vault/public" ]
+[ -d "$TMP/ws/.replen/vault/public" ]
 
 FAKE_KEY="sk-onboard-canary-123456"
 FAKE_KEY="$FAKE_KEY" "$BIN" auth set mock --from-env FAKE_KEY >"$TMP/auth-set.out"
@@ -82,7 +82,7 @@ fi
 grep -q 'version' "$TMP/update.out"
 grep -q 'rollback' "$TMP/update.out"
 set +e
-env -u AUTOMATA_UPDATE_FEED "$BIN" update --check >"$TMP/update-check.out" 2>"$TMP/update-check.err"
+env -u REPLEN_UPDATE_FEED "$BIN" update --check >"$TMP/update-check.out" 2>"$TMP/update-check.err"
 rc=$?
 set -e
 [ "$rc" -eq 2 ] || {
@@ -99,7 +99,7 @@ set -e
     echo "onboard-smoke: missing workspace doctor must exit 1, got $rc" >&2
     exit 1
 }
-grep -q 'automata init' "$TMP/missing-doctor.jsonl"
+grep -q 'replen init' "$TMP/missing-doctor.jsonl"
 grep -q '"check":"workspace","status":"fail"' "$TMP/missing-doctor.jsonl"
 
 echo "onboard-smoke: fresh-home install -> init -> auth -> doctor -> first mock run -> support -> update verified"

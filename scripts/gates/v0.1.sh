@@ -13,7 +13,7 @@
 #                then runs the corpus. It spends money and calls a real model,
 #                so it is never a step of `offline.sh`.
 #
-# The credential is read from `AUTOMATA_REFUSELESS_KEY` by `automata auth set refuseless
+# The credential is read from `REPLEN_REFUSELESS_KEY` by `replen auth set refuseless
 # --from-env`. The variable's *name* is on that command line and its value is
 # never there, never in an artifact and never in a log line. Without the
 # variable the live mode is exit 2 naming it, and that arm is the one this item
@@ -127,19 +127,19 @@ build_harness() {
     /*) ;;
     *) build=$ROOT/$build ;;
     esac
-    if ! cargo build -q -p automata-cli -p automata-sandbox-exec --locked; then
+    if ! cargo build -q -p replen-cli -p replen-sandbox-exec --locked; then
         printf 'v0.1: the harness did not build, so the run cannot start\n' >&2
         exit 1
     fi
-    automata=$build/debug/automata
-    launcher=$build/debug/automata-sandbox-exec
-    [ -x "$automata" ] || cannot_run "the harness binary is not at $automata after a successful build"
+    replen=$build/debug/replen
+    launcher=$build/debug/replen-sandbox-exec
+    [ -x "$replen" ] || cannot_run "the harness binary is not at $replen after a successful build"
     [ -x "$launcher" ] ||
         cannot_run "the sandbox launcher is not at $launcher after a successful build"
 }
 
 # The isolated HOME the live run keeps its credential in: never the operator's
-# ~/.config/automata. The epic names it, and V01_LIVE_HOME lets a lane or a reviewer
+# ~/.config/replen. The epic names it, and V01_LIVE_HOME lets a lane or a reviewer
 # point it somewhere else.
 #
 # The default is per checkout, like the scratch projects below: two lanes in two
@@ -166,18 +166,18 @@ resolve_live_home() {
 }
 
 live_run() {
-    key_variable=AUTOMATA_REFUSELESS_KEY
-    case "${AUTOMATA_REFUSELESS_KEY:-}" in
+    key_variable=REPLEN_REFUSELESS_KEY
+    case "${REPLEN_REFUSELESS_KEY:-}" in
     '')
-        cannot_run "$key_variable is not set: the live run reads its credential from the environment with 'automata auth set refuseless --from-env $key_variable', and the value is never taken from a command line"
+        cannot_run "$key_variable is not set: the live run reads its credential from the environment with 'replen auth set refuseless --from-env $key_variable', and the value is never taken from a command line"
         ;;
     esac
     # Held only long enough to prove the store did not echo it, then dropped so
     # the value does not outlive the check in this shell's own memory. That is
     # deliberately unobservable: a non-exported shell variable cannot reach a
     # subprocess even if it is kept, so the leak protection a test can prove is
-    # the `unset AUTOMATA_REFUSELESS_KEY` below, not this one.
-    key=$AUTOMATA_REFUSELESS_KEY
+    # the `unset REPLEN_REFUSELESS_KEY` below, not this one.
+    key=$REPLEN_REFUSELESS_KEY
     resolve_live_home
 
     build_harness
@@ -188,15 +188,15 @@ live_run() {
     # The credential is read by the verb itself: the variable's name is the
     # argument, its value is the environment. HOME and XDG_CONFIG_HOME both
     # point into the isolated HOME, so the store lands there and not in the
-    # operator's ~/.config/automata.
+    # operator's ~/.config/replen.
     if ! auth_output=$(
         HOME=$live_home XDG_CONFIG_HOME=$live_home/config \
-            "$automata" auth set refuseless --from-env "$key_variable"
+            "$replen" auth set refuseless --from-env "$key_variable"
     ); then
         cannot_run "the credential could not be stored from $key_variable under the isolated HOME $live_home"
     fi
 
-    # The summary is the line automata auth set prints for a stored credential: the
+    # The summary is the line replen auth set prints for a stored credential: the
     # provider, the last four characters and the source. Anything else is not a
     # summary, and a run that cannot say which credential it holds does not
     # start.
@@ -209,7 +209,7 @@ live_run() {
 $auth_output
 EOF
     if [ -z "$summary" ]; then
-        cannot_run "automata auth set printed no provider summary, so the live run cannot say which credential it holds"
+        cannot_run "replen auth set printed no provider summary, so the live run cannot say which credential it holds"
     fi
     # A store that echoes the value is a leak into whatever keeps this output,
     # so the run stops before anything is kept: the summary may carry the last
@@ -226,7 +226,7 @@ EOF
     # The corpus runner hands its whole environment to every subprocess it
     # starts, so a key left exported here would reach each of them. It was
     # stored under the isolated HOME, and nothing downstream needs the value.
-    unset AUTOMATA_REFUSELESS_KEY
+    unset REPLEN_REFUSELESS_KEY
 
     # The runner is handed the isolated tree by name: it stores its own config
     # and state there, and without --home it would write a home of its own and
@@ -237,7 +237,7 @@ EOF
     # modes, which is how a lane or a reviewer points them somewhere else.
     project=${V01_PROJECT:-/var/tmp/v0.1-$(basename -- "$ROOT")-live-project}
     exec python3 "$script_dir/run.py" --self-test --repeat 1 --corpus "$corpus" \
-        --automata "$automata" \
+        --replen "$replen" \
         --launcher "$launcher" \
         --python-path "$ROOT/python" \
         --workdir "$project" \
@@ -257,7 +257,7 @@ build_harness
 project=${V01_PROJECT:-/var/tmp/v0.1-$(basename -- "$ROOT")-self-test-project}
 
 exec python3 "$script_dir/run.py" --self-test --corpus "$corpus" \
-    --automata "$automata" \
+    --replen "$replen" \
     --launcher "$launcher" \
     --python-path "$ROOT/python" \
     --workdir "$project"

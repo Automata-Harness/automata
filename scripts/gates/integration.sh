@@ -9,7 +9,7 @@
 # ends this one with the same code.
 #
 # PLACEHOLDER, and a tested one. There is no integration suite to run yet: the
-# harness that will replay cassettes is `crates/automata-testkit` (F0.7), and F0.7
+# harness that will replay cassettes is `crates/replen-testkit` (F0.7), and F0.7
 # and P1.1 own the suites this gate will run - cassettes, local MCP and LSP
 # servers, provider mocks. Until then this gate does three honest things and no
 # more:
@@ -61,17 +61,17 @@ run_step "offline gate" sh "$ROOT/scripts/gates/offline.sh"
 step "testkit wired"
 (
     set -eu
-    manifest=crates/automata-testkit/Cargo.toml
+    manifest=crates/replen-testkit/Cargo.toml
     [ -f "$manifest" ] || {
         echo "no $manifest: the cassette harness crate is missing"
         exit 1
     }
-    grep -q '^name = "automata-testkit"$' "$manifest" || {
-        echo "$manifest does not name the package automata-testkit"
+    grep -q '^name = "replen-testkit"$' "$manifest" || {
+        echo "$manifest does not name the package replen-testkit"
         exit 1
     }
-    python3 scripts/scaffold.py --list | grep -q '^automata-testkit[[:space:]]' || {
-        echo "the census does not declare automata-testkit"
+    python3 scripts/scaffold.py --list | grep -q '^replen-testkit[[:space:]]' || {
+        echo "the census does not declare replen-testkit"
         exit 1
     }
 ) >"$step_log" 2>&1 && pass || fail

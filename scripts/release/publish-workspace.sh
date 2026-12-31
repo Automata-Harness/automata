@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Publish the 68 Automata crates to crates.io in paced dependency order.
+# Publish the 68 Replen crates to crates.io in paced dependency order.
 #
 # Exit codes: 0 complete (or dry-run), 1 publishing failed, 2 could not run.
 set -euo pipefail

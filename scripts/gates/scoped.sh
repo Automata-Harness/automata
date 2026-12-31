@@ -28,7 +28,7 @@
 #
 # BASE is the commit to diff against. Default: the staged merge (`MERGE_HEAD`
 # is set and the index holds the merge result, which is how `dispatch.py merge`
-# runs it), otherwise `automata/dev...HEAD` for a lane checking its own evidence.
+# runs it), otherwise `replen/dev...HEAD` for a lane checking its own evidence.
 #
 # Exit codes follow the gate contract:
 #   0  every step this diff can move is green
@@ -65,10 +65,10 @@ require cargo
 workspace=$(fixed_test_env python3 scripts/coord/workspace.py) || exit 2
 
 # The integration branch, named once. `scripts/coord/dispatch.py` derives the
-# same name from its `BRANCH_NAMESPACE`, and `crates/automata-git`'s
+# same name from its `BRANCH_NAMESPACE`, and `crates/replen-git`'s
 # `integration_branch()` from the same value in Rust; the gate is shell and
 # cannot import either, so this is its one spelling.
-INTEGRATION_BRANCH=automata/dev
+INTEGRATION_BRANCH=replen/dev
 
 # --------------------------------------------------------------------- the diff
 # A staged merge is the case this gate exists for: `dispatch.py merge` stages
@@ -164,7 +164,7 @@ else
     skip "evidence tests" "no board, record or workflow path changed"
 fi
 
-if has 'prompts/' || has 'crates/automata-roles/'; then
+if has 'prompts/' || has 'crates/replen-roles/'; then
     run_step "prompts" fixed_test_env python3 scripts/gates/prompts.py
     run_step "prompts controls" fixed_test_env python3 scripts/gates/prompts_test.py
 else
@@ -206,9 +206,9 @@ fi
 
 # The targeted test step: the changed crates and their transitive
 # reverse-dependency closure, so a consumer whose *tests* break on a behaviour
-# change reds the landing. That is the F0.11 case: `automata-secrets` changed
-# `SecretError::Empty`, `automata-cli` never mapped it, and a landing that tested
-# only the changed crate left `automata/dev` red. A crate the diff cannot move is
+# change reds the landing. That is the F0.11 case: `replen-secrets` changed
+# `SecretError::Empty`, `replen-cli` never mapped it, and a landing that tested
+# only the changed crate left `replen/dev` red. A crate the diff cannot move is
 # the release gate's. `tests.sh` owns the closure computation, the
 # skipped-crate report, the sandbox launcher the CLI's tests exec, and the
 # `--workspace` fallback for a manifest or generator change the dependency
@@ -313,13 +313,13 @@ fi
 # `cargo test` (and `retrieval.sh` already applies `fixed_test_env` to its own
 # test), and `doctor` is `cargo run` over a Rust checker with no interpreter in
 # it. Nothing here has a `sys.path`, so nothing here is wrapped.
-if has 'crates/automata-lsp/' || has 'crates/automata-graph/' || has 'crates/automata-coord/'; then
+if has 'crates/replen-lsp/' || has 'crates/replen-graph/' || has 'crates/replen-coord/'; then
     run_step "lsp" bash scripts/gates/lsp.sh
 else
     skip "lsp" "no lsp, graph or coord path changed"
 fi
 
-if has 'crates/automata-knowledge/' || has 'crates/automata-research/'; then
+if has 'crates/replen-knowledge/' || has 'crates/replen-research/'; then
     run_step "golden retrieval" bash scripts/gates/retrieval.sh
     run_step "retrieval controls" fixed_test_env python3 scripts/gates/retrieval_test.py
 else
@@ -353,7 +353,7 @@ else
     skip "parity controls" "no migration record or parity script changed"
 fi
 
-if has 'crates/automata-cli/' || has "$workspace/skills/"; then
+if has 'crates/replen-cli/' || has "$workspace/skills/"; then
     run_step "doctor" bash scripts/gates/doctor.sh
 else
     skip "doctor" "no cli or skill path changed"

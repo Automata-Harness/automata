@@ -5,7 +5,7 @@
     "refuseless": {
       "name": "Refuseless",
       "env": [
-        "AUTOMATA_REFUSELESS_KEY"
+        "REPLEN_REFUSELESS_KEY"
       ],
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {

@@ -12,9 +12,9 @@ yet; keep private until the owner records go/no-go.
 2. Frozen release candidate commit/tag has updated `versions.toml`,
    component pins, changelog/release notes/docs, green cold-cache full gate and
    integration gate, and a verified signed private bundle with SBOM/provenance.
-3. Capture verified workspace/global backups using `automata backup` per
+3. Capture verified workspace/global backups using `replen backup` per
    [../enterprise/backup-dr.md](../enterprise/backup-dr.md), verify restore in a
-   scratch prefix and confirm `automata-update rollback` capability.
+   scratch prefix and confirm `replen-update rollback` capability.
 4. Confirm opt-in telemetry review (default off unless explicitly enabled and
    disclosed), monitoring/alert routes, severity/triage/response owners and
    incident channel are staffed.
@@ -22,7 +22,7 @@ yet; keep private until the owner records go/no-go.
 ## Staged rollout
 
 1. **Internal staging**: deploy the signed bundle to an isolated staging host
-   or scratch prefix, run install verification, `automata doctor`, quickstart
+   or scratch prefix, run install verification, `replen doctor`, quickstart
    smoke, backup/restore and rollback drill; record command outputs/digests.
 2. **Canary/private beta**: invite a small owner-chosen group of real users
    with explicit private access; monitor daemon crash/restart, eval regressions,
@@ -40,10 +40,10 @@ canary thresholds. Procedure:
 
 1. Stop expansion and notify the incident owner/channel; preserve logs and
    evidence without secrets.
-2. For a binary/update regression, run `automata-update rollback` to the
-   previous signed file set and restart under `automata supervise`.
+2. For a binary/update regression, run `replen-update rollback` to the
+   previous signed file set and restart under `replen supervise`.
 3. For state/config migration issues, stop the daemon, preserve the failed
-   workspace, restore the pre-upgrade verified backup with `automata restore`
+   workspace, restore the pre-upgrade verified backup with `replen restore`
    (verify-only first; scratch restore for diagnosis), then restart.
 4. Verify health, session reads, plugin trust, audit/telemetry state and a
    smoke workflow; confirm rollback success and record incident timeline,

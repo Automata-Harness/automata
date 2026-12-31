@@ -4,13 +4,13 @@
 # `doctor` checks the tree; it does not check the records. So an ADR missing a
 # required section is a malformed durable record that nothing notices - and ADR-0007
 # and ADR-0008 were both written that way, passing the whole gate and failing only
-# when someone ran `automata records check` by hand. A record is the thing a later item
+# when someone ran `replen records check` by hand. A record is the thing a later item
 # is reviewed against, so a malformed one is worse than a missing one: it looks
 # authoritative.
 #
 # Two questions are asked here, and they are different questions:
 #
-#   1. `automata records check` reads one record at a time: its front matter, its
+#   1. `replen records check` reads one record at a time: its front matter, its
 #      status, its date, its sections and its `supersedes` links.
 #   2. `scripts/gates/records.py` reads the *set* and the tree that cites it: the
 #      numbers are unique and contiguous, and every `ADR-NNNN` cited in `docs/`
@@ -57,14 +57,14 @@ mkdir -p "$(dirname "$LOG")"
 # the status of the `if` itself. The command's status has to be captured where it
 # happens, or a red check reports 0 and the step becomes a lie.
 status=0
-cargo run -q -p automata-cli --locked -- records check >"$LOG" 2>&1 || status=$?
+cargo run -q -p replen-cli --locked -- records check >"$LOG" 2>&1 || status=$?
 
 if [ "$status" -eq 1 ]; then
     tail -n 25 "$LOG" >&2
     exit 1
 fi
 if [ "$status" -ne 0 ]; then
-    printf 'CANNOT RUN  automata records check exited %s\n' "$status" >&2
+    printf 'CANNOT RUN  replen records check exited %s\n' "$status" >&2
     tail -n 10 "$LOG" >&2
     exit 2
 fi

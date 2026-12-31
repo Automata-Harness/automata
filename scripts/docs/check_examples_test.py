@@ -32,16 +32,16 @@ def main() -> int:
             (root / "examples/automations" / name).write_text(json.dumps(record))
         policy = {field: [] for field in check_examples.POLICY_FIELDS}
         policy["allowed_repositories"] = ["my-org/*"]
-        (root / "examples/integrations/automata-policy.json").write_text(
+        (root / "examples/integrations/replen-policy.json").write_text(
             json.dumps(policy)
         )
         for name in check_examples.GITHUB_TEMPLATES:
             (root / "examples/integrations" / name).write_text(
                 "permissions:\n  contents: read\njobs:\n  x:\n    steps:\n"
-                "      - uses: Automata-Harness/automata@v0.1.0\n"
+                "      - uses: Automata-Harness/replen@v0.1.0\n"
             )
         (root / "examples/integrations/gitlab-ci.yml").write_text(
-            "AUTOMATA_EVENT_FILE scripts/integrations/automata_ci.py\n"
+            "REPLEN_EVENT_FILE scripts/integrations/replen_ci.py\n"
         )
         (root / "examples/engine-adapter/trace-row.json").write_text(
             json.dumps({"tick": 1, "actions": []})
@@ -51,7 +51,7 @@ def main() -> int:
         if problems:
             print(f"check_examples self-test: clean failed {problems}", file=sys.stderr)
             return 1
-        (root / "examples/integrations/automata-policy.json").write_text("{}")
+        (root / "examples/integrations/replen-policy.json").write_text("{}")
         if not check_examples.check(root):
             print("check_examples self-test: empty policy accepted", file=sys.stderr)
             return 1

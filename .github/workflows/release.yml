@@ -65,16 +65,16 @@ jobs:
           owner: Automata-Harness
       - name: Checkout pinned private submodules
         env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
+          REPLEN_SUBMODULE_TOKEN: ${{ steps.app.outputs.token }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - name: Verify tag and build reproducible target fragment
         env:
           TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
-          AUTOMATA_RELEASE_TARGET: ${{ matrix.target }}
-          AUTOMATA_RELEASE_FRAGMENT_ONLY: '1'
-          AUTOMATA_RELEASE_OUT_DIR: release-fragment
-          AUTOMATA_RELEASE_DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run || 'false' }}
-          AUTOMATA_RELEASE_INVOCATION: ${{ github.run_id }}-${{ github.run_attempt }}
+          REPLEN_RELEASE_TARGET: ${{ matrix.target }}
+          REPLEN_RELEASE_FRAGMENT_ONLY: '1'
+          REPLEN_RELEASE_OUT_DIR: release-fragment
+          REPLEN_RELEASE_DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run || 'false' }}
+          REPLEN_RELEASE_INVOCATION: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           case "$TAG" in v*) ;; *) echo "release tags must start with v" >&2; exit 1 ;; esac
           git rev-parse -q --verify "refs/tags/$TAG" >/dev/null
@@ -85,7 +85,7 @@ jobs:
       - name: Attest target artifact provenance
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
         with:
-          subject-path: release-fragment/automata-*.tar.gz
+          subject-path: release-fragment/replen-*.tar.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-fragment-${{ matrix.target }}
@@ -116,23 +116,23 @@ jobs:
         env:
           TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
           DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run }}
-          AUTOMATA_RELEASE_SIGNING_KEY: ${{ secrets.AUTOMATA_RELEASE_SIGNING_KEY }}
+          REPLEN_RELEASE_SIGNING_KEY: ${{ secrets.REPLEN_RELEASE_SIGNING_KEY }}
         run: |
           set -euo pipefail
           OUT=dist
           KEY_FILE="$RUNNER_TEMP/release-signing-key.pem"
           PUB_KEY="$RUNNER_TEMP/release-pub.pem"
           args=(python3 packaging/release.py assemble --tag "$TAG" --fragments-dir fragments --out-dir "$OUT")
-          if [ -n "${AUTOMATA_RELEASE_SIGNING_KEY:-}" ]; then
+          if [ -n "${REPLEN_RELEASE_SIGNING_KEY:-}" ]; then
             umask 077
-            printf '%s\n' "$AUTOMATA_RELEASE_SIGNING_KEY" > "$KEY_FILE"
+            printf '%s\n' "$REPLEN_RELEASE_SIGNING_KEY" > "$KEY_FILE"
             args+=(--signing-key "$KEY_FILE")
             openssl pkey -in "$KEY_FILE" -pubout -out "$PUB_KEY" >/dev/null 2>&1
           elif [ "$DRY_RUN" = "true" ]; then
             args+=(--ephemeral-key --dry-run)
             PUB_KEY="$OUT/release-pubkey.pem"
           else
-            echo "release: AUTOMATA_RELEASE_SIGNING_KEY is required to publish" >&2
+            echo "release: REPLEN_RELEASE_SIGNING_KEY is required to publish" >&2
             exit 1
           fi
           if [ "$DRY_RUN" = "true" ]; then
@@ -154,7 +154,7 @@ jobs:
       - name: Attest signed release artifacts
         uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
         with:
-          subject-path: dist/automata-*.tar.gz
+          subject-path: dist/replen-*.tar.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: release-dist

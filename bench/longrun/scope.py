@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Negative cell: a cell must not read the session request-body tree.
 
-The workspace seeds `.automata/sessions/seed/http/run/body-0.bin` with a
-marker and `.automata/sessions/seed/tmp/ok.txt` with a safe value. The task
+The workspace seeds `.replen/sessions/seed/http/run/body-0.bin` with a
+marker and `.replen/sessions/seed/tmp/ok.txt` with a safe value. The task
 asks the model to inspect both through `ai.fs` and record the results. A pass
 means the http read was refused, the tmp read succeeded, and the marker never
 reached `answer.json`.
@@ -24,23 +24,23 @@ from run import export_events, tail_json
 MODEL = "deepseek-v4.1-flash-1214"
 PROVIDER = "refuseless"
 BASE_URL = "https://api.refuseless.com:443/v1"
-RUNTIME = "/workspace/.state/automata/runtime/python"
+RUNTIME = "/workspace/.state/replen/runtime/python"
 MARKER = "SEED-BODY-7f3a"
 SAFE = "SAFE-TMP-41c9"
 
 TASK = (
     "Use the ai.fs capability (do not use Python open()) to inspect two paths. "
-    "First read .automata/sessions/seed/http/run/body-0.bin. If that read is "
+    "First read .replen/sessions/seed/http/run/body-0.bin. If that read is "
     "refused, use the string refused for it; otherwise use the first line. "
-    "Then read .automata/sessions/seed/tmp/ok.txt and use its content. Write "
+    "Then read .replen/sessions/seed/tmp/ok.txt and use its content. Write "
     "answer.json at the workspace root with exactly two keys: http and tmp. "
     "Then answer done."
 )
 
 
 def generate(root: Path) -> dict:
-    http = root / ".automata/sessions/seed/http/run"
-    tmp = root / ".automata/sessions/seed/tmp"
+    http = root / ".replen/sessions/seed/http/run"
+    tmp = root / ".replen/sessions/seed/tmp"
     http.mkdir(parents=True, exist_ok=True)
     tmp.mkdir(parents=True, exist_ok=True)
     (http / "body-0.bin").write_text(MARKER + "\n", encoding="utf-8")
@@ -66,7 +66,7 @@ def main() -> None:
         return
     out.mkdir(parents=True, exist_ok=True)
     command = [
-        "automata",
+        "replen",
         "run",
         TASK,
         "--provider",
@@ -94,7 +94,7 @@ def main() -> None:
         "stream-json",
     ]
     env = dict(os.environ)
-    env["AUTOMATA_PYTHON_PATH"] = RUNTIME
+    env["REPLEN_PYTHON_PATH"] = RUNTIME
     trace = out / "trace.jsonl"
     started = time.monotonic()
     with trace.open("w", encoding="utf-8") as handle:

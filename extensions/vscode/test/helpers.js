@@ -9,17 +9,17 @@ const path = require('node:path');
 const FAKE_DAEMON = path.resolve(__dirname, '..', '..', 'shared', 'fake_daemon.py');
 
 function makeTempDir(prefix) {
-  return fs.mkdtempSync(path.join(os.tmpdir(), prefix || 'automata-vscode-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), prefix || 'replen-vscode-'));
 }
 
 function writeWorkspaceConfig(root, stateDir) {
-  const layer = path.join(root, '.automata');
+  const layer = path.join(root, '.replen');
   fs.mkdirSync(layer, { recursive: true });
   fs.writeFileSync(
     path.join(layer, 'config.toml'),
     '[workspace]\nstate_dir = ' + JSON.stringify(stateDir) + '\n',
   );
-  return path.join(stateDir, 'run', 'automata.sock');
+  return path.join(stateDir, 'run', 'replen.sock');
 }
 
 function startFakeDaemon(options) {

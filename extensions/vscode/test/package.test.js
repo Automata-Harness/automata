@@ -48,7 +48,7 @@ test('packager builds a deterministic VSIX with manifest and payload', () => {
     assert.ok(info.names.includes(required), 'missing ' + required);
   }
   assert.match(info.manifest, /Publisher="Automata-Harness"/);
-  assert.match(info.manifest, /Id="automata-vscode"/);
+  assert.match(info.manifest, /Id="replen-vscode"/);
   assert.equal(info.pkg.main, './src/extension.js');
   assert.equal(info.pkg.contributes.commands.length, 8);
 });

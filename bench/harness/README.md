@@ -1,11 +1,11 @@
 # Harness-level Linux 6.12 benchmark
 
-This directory runs the real headless harness (`automata run`) with three
+This directory runs the real headless harness (`replen run`) with three
 retrieval arms over a curated Linux 6.12 core-kernel workspace:
 
-- `knowledge`: `automata.knowledge.search` (pointer targets + line ranges)
-- `naive_db`: `automata.naive_db.search` (SQLite FTS5 40-line windows)
-- `naive_grep`: Python-only `ai.search.grep(...)` plus `automata.fs.read(...)` line slices
+- `knowledge`: `replen.knowledge.search` (pointer targets + line ranges)
+- `naive_db`: `replen.naive_db.search` (SQLite FTS5 40-line windows)
+- `naive_grep`: Python-only `ai.search.grep(...)` plus `replen.fs.read(...)` line slices
 
 The task suite combines KBench retrieval tasks, call-chain tasks, LinuxFLBench
 fault-localization reports, and KBench/KGym crash-localization tasks. Pins and
@@ -29,7 +29,7 @@ python3 bench/harness/run_harness_benchmark.py --label harness-iteration6 --reps
 
 Each arm gets an isolated workspace copy under
 `/tmp/opencode/knowledge-harness-bundles/workspaces/` with reflinked kernel
-source and its own `.automata/knowledge` index or `.automata/bench/naive.sqlite`
+source and its own `.replen/knowledge` index or `.replen/bench/naive.sqlite`
 database. Runs are stored under `/tmp/opencode/knowledge-harness-runs/<label>/`;
 reports go to `bench/reports/harness-<label>.{json,md}`.
 
@@ -63,7 +63,7 @@ Calibrated closeness and the agent-facing pointer contract are checked by
 accuracy, score gap, match kind, suggested action and response size:
 
 ```sh
-AUTOMATA_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
+REPLEN_WORKSPACE_ROOT=/tmp/opencode/linux-kernel-bench \
   python3 bench/harness/eval_calibration.py --limit 10 --budget-tokens 2000 \
   --out bench/reports/knowledge-calibration.json
 ```
@@ -111,8 +111,8 @@ deterministic runs:
 - KBench (commit `f89579ad`): symbol and callers retrieval tasks on the
   Linux 6.12 kernel workspace;
 - LinuxFLBench (commit `de65c395`): fault-localization rows 195869 and 43286;
-- Automata plugin runtime: a real-provider `automatad serve` session in which
-  the model writes a file with `automata.fs.write`; the suite then verifies
+- Replen plugin runtime: a real-provider `replend serve` session in which
+  the model writes a file with `replen.fs.write`; the suite then verifies
   the loaded Go `ui-panels`, `todo` and `goal` plugins through daemon
   `/api/action` commands/actions and plugin controls.
 
@@ -132,7 +132,7 @@ python3 bench/harness/run_capability_suite.py --label capability-live-1
 ```
 
 Reports: `bench/reports/capability-live-1.json` and `.md` (fs read/edit/write/
-move-delete, git inspect/commit, `automata.knowledge` and `ai.knowledge`
+move-delete, git inspect/commit, `replen.knowledge` and `ai.knowledge`
 auto-build, workspace, todo, terminal argv/Python, MCP call). Go plugin
 surfaces (goal/todo/ui-panels/sdk) also keep `go test ./...` coverage in each
 plugin repo.
@@ -145,10 +145,10 @@ plugin repo.
   [Agents](https://opencode.ai/docs/agents/),
   [Tools](https://opencode.ai/docs/tools/) (accessed 2026-12-22).
   Skills advertise only id/name/description and load `SKILL.md` bodies and
-  references on demand; automata has the equivalent standard Agent Skills
-  surface in `.automata/skills` and cross-client `.opencode/skills`.
+  references on demand; replen has the equivalent standard Agent Skills
+  surface in `.replen/skills` and cross-client `.opencode/skills`.
 - Local skills activated while designing this pass: `opencode`,
-  `prompt-engineering`, `automata-module-authoring`, `development-contracts`,
+  `prompt-engineering`, `replen-module-authoring`, `development-contracts`,
   `python-testing-patterns`. Principles applied: smallest instruction, decision
   table, failure modes, context discipline, script-first prompt-second.
 - Anthropic, _Writing effective tools for AI agents_ (tool response concision,

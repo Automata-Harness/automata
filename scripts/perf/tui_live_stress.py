@@ -36,7 +36,7 @@ def post_action(base: str, payload: dict) -> tuple[int, bytes]:
     request = urllib.request.Request(
         base + "/api/action",
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "X-Automata-UI": "1"},
+        headers={"Content-Type": "application/json", "X-Replen-UI": "1"},
         method="POST",
     )
     try:
@@ -145,13 +145,13 @@ def main() -> int:
     parser.add_argument("--cells", type=int, default=24)
     parser.add_argument("--output", type=int, default=8192)
     parser.add_argument(
-        "--web-bin", default=str(SIBLINGS / "automata-daemon/target/debug/automata-web")
+        "--web-bin", default=str(SIBLINGS / "replen-daemon/target/debug/replen-web")
     )
     parser.add_argument(
-        "--tui-bin", default=str(SIBLINGS / "automata-tui/target/debug/automata-tui")
+        "--tui-bin", default=str(SIBLINGS / "replen-tui/target/debug/replen-tui")
     )
     parser.add_argument(
-        "--daemon-bin", default=str(SIBLINGS / "automata-daemon/target/debug/automatad")
+        "--daemon-bin", default=str(SIBLINGS / "replen-daemon/target/debug/replend")
     )
     parser.add_argument("--out")
     args = parser.parse_args()
@@ -160,8 +160,8 @@ def main() -> int:
             print(f"tui-stress: missing binary {binary}", file=sys.stderr)
             return 2
     ws = Path(tempfile.mkdtemp(prefix="tui-live-stress-", dir="/tmp/opencode"))
-    (ws / ".automata").mkdir(parents=True)
-    (ws / ".automata/workspace.toml").write_text(
+    (ws / ".replen").mkdir(parents=True)
+    (ws / ".replen/workspace.toml").write_text(
         'version = "1.0"\n[workspace]\nname = "tui-live-stress"\n', encoding="utf-8"
     )
     port = free_port()
@@ -196,10 +196,10 @@ def main() -> int:
                 break
             except Exception:
                 if web.poll() is not None:
-                    raise RuntimeError("automata-web exited before becoming healthy")
+                    raise RuntimeError("replen-web exited before becoming healthy")
                 pause(0.05)
         if not health:
-            raise RuntimeError("automata-web did not become healthy")
+            raise RuntimeError("replen-web did not become healthy")
         daemon_pid = int(health["daemon"]["pid"])
         master, slave = pty.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 40, 120, 0, 0))
@@ -207,9 +207,9 @@ def main() -> int:
         env.update(
             {
                 "TERM": "xterm-256color",
-                "AUTOMATA_TUI_PROFILE_LOG": str(profile_path),
-                "AUTOMATA_TUI_PROFILE_ALL": "1",
-                "AUTOMATA_TUI_STALL_MS": "20",
+                "REPLEN_TUI_PROFILE_LOG": str(profile_path),
+                "REPLEN_TUI_PROFILE_ALL": "1",
+                "REPLEN_TUI_STALL_MS": "20",
             }
         )
         tui = subprocess.Popen(
@@ -240,7 +240,7 @@ def main() -> int:
         deadline = time.monotonic() + 10.0
         while time.monotonic() < deadline:
             if tui.poll() is not None:
-                raise RuntimeError("automata-tui exited before the stress burst")
+                raise RuntimeError("replen-tui exited before the stress burst")
             if profile_path.exists() and profile_path.stat().st_size > 0:
                 break
             pause(0.05)
@@ -352,7 +352,7 @@ def main() -> int:
             for name in ("web", "daemon", "tui")
         }
         report = {
-            "schema": "automata.perf.tui_live_stress.v1",
+            "schema": "replen.perf.tui_live_stress.v1",
             "cells": args.cells,
             "output_bytes": args.output,
             "elapsed_s": round(elapsed, 2),

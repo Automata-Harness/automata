@@ -54,7 +54,7 @@ def ensure_source(source: Path) -> None:
 
 def prepare(source: Path, workspace: Path) -> None:
     ensure_source(source)
-    marker = workspace / ".automata" / "kernel-slice.txt"
+    marker = workspace / ".replen" / "kernel-slice.txt"
     if marker.is_file() and marker.read_text(encoding="utf-8").strip() == str(source):
         print(f"workspace already prepared: {workspace}")
         return
@@ -72,7 +72,7 @@ def prepare(source: Path, workspace: Path) -> None:
         src = source / rel
         if src.is_file():
             shutil.copy2(src, workspace / rel)
-    config = workspace / ".automata" / "knowledge" / "config.toml"
+    config = workspace / ".replen" / "knowledge" / "config.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text(
         """[[target]]
@@ -95,7 +95,7 @@ fetch = "none"
                 version += " " + line.strip()
     print(f"prepared {workspace} from Linux Makefile:{version}")
     files = sum(
-        1 for _ in workspace.rglob("*") if _.is_file() and ".automata" not in _.parts
+        1 for _ in workspace.rglob("*") if _.is_file() and ".replen" not in _.parts
     )
     c_h = sum(
         1 for _ in workspace.rglob("*") if _.is_file() and _.suffix in {".c", ".h"}

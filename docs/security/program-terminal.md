@@ -5,18 +5,18 @@ Date: 2026-12-25. Status: implemented and verified by T-07.
 ## Boundary
 
 Program terminals are a separate terminal kind in the same Chat Session
-registry and id namespace. `terminal_start` and `automata.terminal.start`
+registry and id namespace. `terminal_start` and `replen.terminal.start`
 accept only explicit `argv`, a workspace-relative virtual `cwd`, an allowlisted
 `env` object and optional initial `stdin`. There is no command string, shell
 parsing, globbing, redirection, interactive PTY or post-start stdin channel.
 
 The Python implementation of the policy is
-`components/base/python/automata_runtime/program_policy.py`; the host runner
-is in `components/base/python/automata_runtime/terminal_host.py`.
+`components/base/python/replen_runtime/program_policy.py`; the host runner
+is in `components/base/python/replen_runtime/terminal_host.py`.
 
 ## Shell refusal matrix
 
-Refused with typed `automata.policy.shell_forbidden` before any process starts:
+Refused with typed `replen.policy.shell_forbidden` before any process starts:
 
 - shell interpreter names in argv[0] or the resolved target:
   `sh`, `bash`, `dash`, `zsh`, `fish`, `rbash`, `ksh`, `mksh`,
@@ -66,7 +66,7 @@ whole process group, so children spawned by the program are reaped with it.
 Model-visible stdout and stderr are each bounded to 16 KiB; full streams are
 stored as sha256 artifacts readable by digest. Results report exit status,
 duration, cursor and truncation. The result schema is
-`automata.program-terminal-result.v1`.
+`replen.program-terminal-result.v1`.
 
 On daemon restart, `TerminalHost.restart_cleanup()` marks live terminals
 `interrupted` (never `idle`) and kills live program process groups. Restart

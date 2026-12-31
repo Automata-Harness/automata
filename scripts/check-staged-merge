@@ -4,7 +4,7 @@
 
 `scripts/coord/dispatch.py merge` stages a lane with `git merge --no-ff
 --no-commit`, runs the gate, and only then commits the merge. While that gate
-runs the index holds a staged merge, so a coordinator who edits `.automata/todo` and
+runs the index holds a staged merge, so a coordinator who edits `.replen/todo` and
 commits in the same worktree commits the *merge* under the board message. It
 happened at 55b6b21 and again at 3f39de6: the tree was right both times and the
 record was not.
@@ -15,13 +15,13 @@ what the coordinator's merge writes. A board edit in that worktree is refused
 until the merge finishes. Every other worktree is inert.
 
 Which worktree it guards
-    Only `.automata/worktrees/coord`, the worktree `scripts/coord/dispatch.py merge`
+    Only `.replen/worktrees/coord`, the worktree `scripts/coord/dispatch.py merge`
     requires. A lane's documented sync is
-    `git merge -m "chore(lane): bring automata/dev into <ID>" automata/dev`, which stages a
+    `git merge -m "chore(lane): bring replen/dev into <ID>" replen/dev`, which stages a
     merge too, and it must commit: a lane cannot land an item row, and a
     `SPEC.md` the item's scope names is the one board document a lane may land,
     so the hazard the guard exists for is the coordinator's alone. The path is
-    the identity, not the branch, because a lane is cut from `automata/dev` and may
+    the identity, not the branch, because a lane is cut from `replen/dev` and may
     name it.
 
 Why this is the `prepare-commit-msg` hook and not `pre-commit`
@@ -106,14 +106,14 @@ def worktree_root() -> Path:
 
 
 def is_coordinator(toplevel: Path) -> bool:
-    """Whether this is `.automata/worktrees/coord`, the only worktree with a board.
+    """Whether this is `.replen/worktrees/coord`, the only worktree with a board.
 
-    The path is the identity, not the branch: a lane is cut from `automata/dev` and
+    The path is the identity, not the branch: a lane is cut from `replen/dev` and
     may name it, while `dispatch.py merge` requires the coordinator worktree and
     refuses to merge anywhere else. A scratch repository without that path is
     inert everywhere, which is what its tests rely on.
     """
-    return toplevel.parts[-3:] == (".automata", "worktrees", "coord")
+    return toplevel.parts[-3:] == (".replen", "worktrees", "coord")
 
 
 def subject(message: str) -> str:

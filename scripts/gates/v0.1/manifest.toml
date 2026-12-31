@@ -8,7 +8,7 @@
 # The schema is the runner's contract. A reader who adds a field must add it to
 # run.py's parser in the same change, because the parser is the well-formedness
 # check the gate step runs before any model call.
-schema = "automata.v0.1-corpus/1"
+schema = "replen.v0.1-corpus/1"
 
 # The quality checks this corpus asks the runner to evaluate after its runs.
 # Each name is a check the runner knows how to attempt; a check whose surface

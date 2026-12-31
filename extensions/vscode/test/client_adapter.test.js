@@ -6,23 +6,23 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const { AutomataRpcConnection, redactText } = require('../src/client');
-const { AutomataIdeSession, formatFileContext, renderDiffText } = require('../src/adapter');
+const { ReplenRpcConnection, redactText } = require('../src/client');
+const { ReplenIdeSession, formatFileContext, renderDiffText } = require('../src/adapter');
 const { discoverSocketPath, parseStateDir, validateSocketPath } = require('../src/socket');
 const helpers = require('./helpers');
 
 test('socket discovery follows layers, overrides and the path limit', () => {
   const tmp = helpers.makeTempDir();
   const workspace = path.join(tmp, 'workspace');
-  const parentLayer = path.join(tmp, '.automata');
+  const parentLayer = path.join(tmp, '.replen');
   fs.mkdirSync(parentLayer, { recursive: true });
   fs.writeFileSync(
     path.join(parentLayer, 'config.toml'),
     '[workspace]\nstate_dir = ' + JSON.stringify(path.join(tmp, 'parent-state')) + '\n',
   );
-  fs.mkdirSync(path.join(workspace, '.automata'), { recursive: true });
+  fs.mkdirSync(path.join(workspace, '.replen'), { recursive: true });
   fs.writeFileSync(
-    path.join(workspace, '.automata', 'config.toml'),
+    path.join(workspace, '.replen', 'config.toml'),
     '[workspace]\nstate_dir = "~/custom-state"\n',
   );
   const discovered = discoverSocketPath({
@@ -30,7 +30,7 @@ test('socket discovery follows layers, overrides and the path limit', () => {
     homedir: tmp,
     env: { HOME: tmp },
   });
-  assert.equal(discovered.socketPath, path.join(tmp, 'custom-state', 'run', 'automata.sock'));
+  assert.equal(discovered.socketPath, path.join(tmp, 'custom-state', 'run', 'replen.sock'));
   assert.match(discovered.source, /workspace/);
   const override = discoverSocketPath({
     workspaceRoot: workspace,
@@ -42,7 +42,7 @@ test('socket discovery follows layers, overrides and the path limit', () => {
   assert.equal(override.source, 'override');
   const envOverride = discoverSocketPath({
     workspaceRoot: workspace,
-    env: { AUTOMATA_SOCKET: '/tmp/env.sock', HOME: tmp },
+    env: { REPLEN_SOCKET: '/tmp/env.sock', HOME: tmp },
   });
   assert.equal(envOverride.socketPath, '/tmp/env.sock');
   assert.equal(parseStateDir("[workspace]\nstate_dir = '/srv/state'\n"), '/srv/state');
@@ -62,9 +62,9 @@ test('headless fixture streams deltas, tool output, diff and permission approval
     env: { HOME: tmp },
   });
   assert.equal(discovered.socketPath, socketPath);
-  const client = new AutomataRpcConnection({ socketPath: discovered.socketPath });
-  const adapter = new AutomataIdeSession({ client });
-  await adapter.initialize({ name: 'automata-vscode-test', version: '0.1.0' });
+  const client = new ReplenRpcConnection({ socketPath: discovered.socketPath });
+  const adapter = new ReplenIdeSession({ client });
+  await adapter.initialize({ name: 'replen-vscode-test', version: '0.1.0' });
   assert.equal(client.protocol, '1.1');
   assert.deepEqual(client.features, ['event.cursor', 'event.filter', 'session.multiplex']);
   const attached = await adapter.attach();
@@ -120,8 +120,8 @@ test('ask questions require an explicit host answer and validate shape', async (
   const logPath = path.join(tmp, 'daemon-requests.jsonl');
   const daemon = await helpers.startFakeDaemon({ socketPath, logPath });
   t.after(() => daemon.stop());
-  const client = new AutomataRpcConnection({ socketPath });
-  const adapter = new AutomataIdeSession({ client });
+  const client = new ReplenRpcConnection({ socketPath });
+  const adapter = new ReplenIdeSession({ client });
   await adapter.initialize();
   await adapter.attach();
   await adapter.sendPrompt('ASK me');
@@ -162,8 +162,8 @@ test('file context is bounded, escaped as untrusted and carried in the prompt', 
   const logPath = path.join(tmp, 'daemon-requests.jsonl');
   const daemon = await helpers.startFakeDaemon({ socketPath, logPath });
   t.after(() => daemon.stop());
-  const client = new AutomataRpcConnection({ socketPath });
-  const adapter = new AutomataIdeSession({ client });
+  const client = new ReplenRpcConnection({ socketPath });
+  const adapter = new ReplenIdeSession({ client });
   await adapter.initialize();
   await adapter.attach();
   await adapter.sendPrompt('explain', {
@@ -189,8 +189,8 @@ test('trust requests and client errors keep secrets out of RPC text', async (t) 
   const daemon = await helpers.startFakeDaemon({ socketPath, logPath });
   t.after(() => daemon.stop());
   const secret = 'canary-secret-zzz999';
-  const client = new AutomataRpcConnection({ socketPath, secrets: [secret] });
-  const adapter = new AutomataIdeSession({ client, secrets: [secret] });
+  const client = new ReplenRpcConnection({ socketPath, secrets: [secret] });
+  const adapter = new ReplenIdeSession({ client, secrets: [secret] });
   await adapter.initialize();
   await adapter.attach();
   const view = await adapter.requestTrust();

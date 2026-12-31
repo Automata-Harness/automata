@@ -25,7 +25,7 @@ five of eight symbol tasks.
    query tokens with generic words (read/tool/package/file) let long bodies
    outrank the actual symbol name.
 3. **Path terms dominated labels.** Labels baked in path tokens
-   (`crates/automata/repl/tools/src/lib/rs`) so every symbol in a crate received
+   (`crates/replen/repl/tools/src/lib/rs`) so every symbol in a crate received
    similar label mass. Rust extraction also mis-named `const fn` as symbol
    `fn` and labelled `#[derive]` attributes as briefs (fixed only partially
    before the run; rerun after the fix still exposes the remaining issues).

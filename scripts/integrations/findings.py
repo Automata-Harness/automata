@@ -151,12 +151,12 @@ def fingerprint(finding: dict) -> str:
 
 def run_marker(run_key: str) -> str:
     """The hidden marker written on each comment from one review run."""
-    return f"<!-- automata:review-run:{run_key} -->"
+    return f"<!-- replen:review-run:{run_key} -->"
 
 
 def finding_marker(run_key: str, finding: dict) -> str:
     """The hidden marker used to deduplicate one finding comment."""
-    return f"<!-- automata:review:{run_key}:{fingerprint(finding)} -->"
+    return f"<!-- replen:review:{run_key}:{fingerprint(finding)} -->"
 
 
 def finding_markdown(run_key: str, finding: dict) -> str:
@@ -173,7 +173,7 @@ def summary_markdown(run_key: str, count: int) -> str:
     """Render the single summary comment for a review run."""
     plural = "finding" if count == 1 else "findings"
     return (
-        f"Automata review completed with {count} {plural}. "
+        f"Replen review completed with {count} {plural}. "
         "This PR is not merged automatically; a human decides.\n\n"
         f"{run_marker(run_key)}"
     )

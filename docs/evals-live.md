@@ -8,7 +8,7 @@ nightly, and never runs on untrusted pull-request/fork events.
 export OPENAI_API_KEY=... ANTHROPIC_API_KEY=... GEMINI_API_KEY=...
 python3 evals/live_runner.py \
   --matrix evals/live_matrix.toml \
-  --runner components/daemon/target/debug/automata \
+  --runner components/daemon/target/debug/replen \
   --out /tmp/opencode/live-evals
 ```
 
@@ -19,7 +19,7 @@ stored in the matrix, reports or fixtures.
 
 The runner:
 
-- runs each configured cell through `automata run --output json` with
+- runs each configured cell through `replen run --output json` with
   `--max-tokens`, `--max-time` and `--max-cost`-equivalent budget accounting;
 - records pass/fail vector, exit code, latency, tokens, cost, tool actions and
   trace id in `report.json` plus per-cell logs and `summary.md`;
@@ -47,7 +47,7 @@ python3 evals/live_runner.py \
 python3 evals/live_runner.py --validate-fixture evals/fixtures/openai-compatible-fast.json
 ```
 
-The fixture records schema `automata.live-eval.fixture.v1`, provider/model,
+The fixture records schema `replen.live-eval.fixture.v1`, provider/model,
 quirks, measured result fields, report SHA-256 and approver/timestamp. The
 validator refuses missing approval, invalid schema, secret-shaped text or
 missing result fields. Promoted fixtures feed the offline recorded quirk

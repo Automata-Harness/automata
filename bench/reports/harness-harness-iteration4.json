@@ -3696,8 +3696,8 @@
   },
   "turns": 30,
   "workspace": {
-    "knowledge_index": "/tmp/opencode/linux-kernel-bench/.automata/knowledge/index.sqlite",
-    "naive_db": "/tmp/opencode/linux-kernel-bench/.automata/bench/naive.sqlite",
+    "knowledge_index": "/tmp/opencode/linux-kernel-bench/.replen/knowledge/index.sqlite",
+    "naive_db": "/tmp/opencode/linux-kernel-bench/.replen/bench/naive.sqlite",
     "workspace": "/tmp/opencode/linux-kernel-bench"
   }
 }
