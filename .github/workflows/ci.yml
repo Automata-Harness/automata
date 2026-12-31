@@ -34,6 +34,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Check PR title, Angular commits and DCO sign-off
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -57,8 +59,14 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.100.0
       - name: CI config, gate inventory, labels and checker self-tests
         run: bash scripts/gates/config.sh
 
@@ -70,6 +78,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Free hosted runner disk space
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost
@@ -90,8 +100,6 @@ jobs:
         with:
           key: ${{ runner.os }}-${{ env.CACHE_VERSION }}-${{ hashFiles('**/Cargo.lock', 'rust-toolchain.toml') }}
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
 
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
@@ -121,6 +129,8 @@ jobs:
         run: |
           cargo install --locked cargo-machete --version 0.10.1
           cargo install --locked cargo-deny --version 0.22.3
+      - name: Create the shared scratch root
+        run: mkdir -p /tmp/opencode
       - name: Run repository gates (same script as local)
         run: bash scripts/ci/gates.sh
 
@@ -137,15 +147,36 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
+      - name: Build sandbox launcher next to the smoke binaries
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build automata CLI for live eval runner
-        run: cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+        run: cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
       - name: Run opt-in live provider eval matrix
         run: |
           python3 evals/live_runner.py             --matrix evals/live_matrix.toml             --runner components/daemon/target/debug/automata             --out "$RUNNER_TEMP/live-evals"             --baseline evals/mock_baseline.json
@@ -167,9 +198,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -185,9 +216,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -195,6 +226,27 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-bindgen CLI
         run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
+      - name: Build sandbox launcher next to the smoke binaries
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build web backend for performance smoke
         run: bash components/daemon/scripts/build-web.sh
       - name: Run scale/soak performance gate
@@ -209,9 +261,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
@@ -219,12 +271,33 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-bindgen CLI
         run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
+      - name: Build sandbox launcher next to the smoke binaries
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build daemon and web binaries for chaos harness
         run: |
           bash components/daemon/scripts/build-web.sh
-          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli -p automata-daemon
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli -p automata-daemon
       - name: Run base fault corpus tests
-        run: cargo test --locked --offline --manifest-path components/base/Cargo.toml -p automata-testkit --lib -- faults
+        run: cargo test --locked --manifest-path components/base/Cargo.toml -p automata-testkit --lib -- faults
       - name: Run malformed-frame and kill/restart chaos smoke
         run: |
           python3 scripts/faults/chaos_fuzz.py \
@@ -242,17 +315,38 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
+      - name: Build sandbox launcher next to the smoke binaries
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build CLI and run telemetry audit test
         run: |
-          cargo test --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --lib telemetry
-          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+          cargo test --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --lib telemetry
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
       - name: Run opt-in OTel bridge collector smoke
         run: |
           python3 -m unittest scripts/telemetry/test_otel_bridge.py -v
@@ -266,9 +360,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - name: Build and validate docs site and references
         run: |
@@ -295,21 +389,70 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Create shared scratch directories
+        run: mkdir -p /tmp/opencode target dist
       - name: Checkout pinned private submodules
-        env:
-          AUTOMATA_SUBMODULE_TOKEN: ${{ secrets.AUTOMATA_SUBMODULE_TOKEN }}
         run: bash scripts/ci/checkout-submodules.sh "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
+      - name: Allow unprivileged user namespaces for sandbox smoke tests
+        run: |
+          if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -e /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
+      - name: Build sandbox launcher next to the smoke binaries
+        run: CARGO_TARGET_DIR=components/daemon/target cargo build --locked --manifest-path components/base/Cargo.toml -p automata-sandbox-exec
       - name: Build CLI and run quickstart smoke
         run: |
-          cargo build --locked --offline --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
+          cargo build --locked --manifest-path components/daemon/Cargo.toml -p automata-cli --bin automata
           bash scripts/docs/quickstart_smoke.sh components/daemon/target/debug/automata
+
+  linear-history:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the PR branch has no merge commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/ci/check_linear_history.py
 
   ci-required:
     if: always()
-    needs: [metadata, hygiene, config, gates]
+    needs:
+      [
+        metadata,
+        hygiene,
+        config,
+        gates,
+        linear-history,
+        perf-smoke,
+        faults-smoke,
+        telemetry-smoke,
+        docs-smoke,
+        quickstart-smoke,
+      ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -325,7 +468,7 @@ jobs:
           bad = []
           for name, job in needs.items():
               result = job.get("result")
-              if name == "metadata" and event != "pull_request":
+              if name in ("metadata", "linear-history") and event != "pull_request":
                   if result not in ("skipped", "success"):
                       bad.append(f"{name}={result}")
                   continue

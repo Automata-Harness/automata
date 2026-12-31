@@ -24,7 +24,16 @@ def protocol_methods() -> list[dict[str, str]]:
     source = (ROOT / "components/base/crates/automata-proto/src/method.rs").read_text(
         encoding="utf-8"
     )
-    names = re.findall(r'Method::\w+\s*=>\s*"([^"]+)"', source)
+    table = re.search(
+        r"pub const fn name\(self\) -> &'static str \{(?P<table>.*?)\n    \}",
+        source,
+        re.DOTALL,
+    )
+    if table is None:
+        raise RuntimeError("no method name table found in method.rs")
+    names = re.findall(
+        r"(?:Method|Self)::\w+\s*=>\s*\"([^\"]+)\"", table.group("table")
+    )
     params: dict[str, tuple[str, str]] = {}
     protocol = (ROOT / "docs/protocol.md").read_text(encoding="utf-8")
     row = re.compile(

@@ -1,14 +1,22 @@
 # GitHub capability matrix and fallbacks
 
-Status: organization `Automata-Harness` is private and owned by `flouffy0`
-(admin) on the GitHub **Free** plan. Teams `owners` (owner only), `maintainers`
-and `triage` exist; `owners` has admin access to every repository and the other
-teams have their configured push/pull permissions. All 13 planned repositories
-plus `automata-staging` exist as **private** repositories. In pre-production
-`main` is the default branch and every repository is one squashed
-`chore: init v0.1` root commit with direct pushes allowed; production branch
-protection and release gating activate later. Module paths, repository links and
-CODEOWNERS team references use `Automata-Harness` and `@Automata-Harness/owners`.
+> Historical pre-public snapshot (2026-12-23). ADR-0001 makes the 13
+> component/umbrella repositories public; rulesets, secret scanning, CodeQL,
+> dependency review, protected environments and tag protection become available
+> on the Free plan. The rows below record the private-repository migration.
+> Current status is checked by `scripts/ops/visibility_policy.py` and
+> `scripts/ops/production_preflight.py`; `AUTOMATA_SUBMODULE_TOKEN` is retired.
+
+At the time of this snapshot (2026-12-23), the organization `Automata-Harness`
+was private and owned by `flouffy0` (admin) on the GitHub **Free** plan. Teams
+`owners` (owner only), `maintainers` and `triage` exist; `owners` has admin
+access to every repository and the other teams have their configured
+push/pull permissions. All 13 planned repositories plus `automata-staging`
+existed as **private** repositories. In pre-production `main` was the default
+branch and every repository was one squashed `chore: init v0.1` root commit
+with direct pushes allowed; the public rulesets activate after the flip.
+Module paths, repository links and CODEOWNERS team references use
+`Automata-Harness` and `@Automata-Harness/owners`.
 
 The capability checks below were run with `gh api` against `Automata-Harness`
 and `automata-staging` on 2026-12-23. Features that GitHub Free rejects for
@@ -49,8 +57,8 @@ fallback that is active until the organization upgrades to GitHub Team.
   creation cannot be exercised on the Free plan because those APIs return 403;
   this is the remaining plan-level blocker, not a repository/script gap.
 
-Owner actions still needed: upgrade the organization to GitHub Team (for
-private rulesets, required reviewers, merge queue and protected environments),
-enable 2FA on `flouffy0` and re-apply the org requirement, and replace the
-temporary `AUTOMATA_SUBMODULE_TOKEN` repository-secret copies with a
-least-privilege GitHub App or fine-grained PAT before the owner token expires.
+Owner actions for the public mode: enable 2FA on `flouffy0` and re-apply the
+org requirement, replace the temporary `AUTOMATA_SUBMODULE_TOKEN` repository
+secrets with a least-privilege GitHub App, and make the 13 repositories public
+in the coordinated wave. Rulesets, secret scanning, CodeQL and protected
+environments no longer require a paid plan once the repositories are public.

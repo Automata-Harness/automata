@@ -16,7 +16,7 @@ def fixture(root: pathlib.Path, extra_facade: str = "") -> None:
     (root / "Cargo.toml").write_text('[workspace]\nmembers = ["crates/*"]\n')
     (root / ".gitmodules").write_text(
         "".join(
-            f'[submodule "x"]\n\tpath = {path}\n\turl = ../x.git\n\tbranch = main\n'
+            f'[submodule "x"]\n\tpath = {path}\n\turl = ../x.git\n\tbranch = dev\n'
             for path in gate.SUBMODULE_PATHS
         )
     )

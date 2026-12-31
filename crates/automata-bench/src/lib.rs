@@ -78,5 +78,5 @@ pub use corpus::{Corpus, Task};
 pub use error::BenchError;
 pub use executor::{Attempt, CommandExecutor, Executor, Reference, ReferenceExecutor, Usage};
 pub use plan::{Mode, Plan};
-pub use report::{Aggregate, Measurement, Report, Source, TaskReport};
+pub use report::{Acceptance, Aggregate, Measurement, Report, Source, TaskReport};
 pub use runner::{Outcome, Rejection};

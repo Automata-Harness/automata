@@ -11,7 +11,7 @@ def allowed(base: str, head: str) -> bool:
     """Whether base/head is the owner-controlled release path."""
     if base != "main":
         return True
-    return head == "dev" or head.startswith(("release-plz-", "release/", "release-"))
+    return head == "dev"
 
 
 def main() -> int:
@@ -27,7 +27,7 @@ def main() -> int:
         return 2
     if not allowed(base, head):
         print(
-            f"source-is-release: PR into {base} must come from dev or release-*; got {head}",
+            f"source-is-release: PR into {base} must come from dev; got {head}",
             file=sys.stderr,
         )
         return 1

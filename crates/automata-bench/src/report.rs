@@ -166,21 +166,46 @@ impl Measurement {
     }
 }
 
+/// Whether a task's acceptance check accepted the result.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Acceptance {
+    /// The check accepted the task.
+    Accepted,
+    /// The check refused the task.
+    Rejected,
+}
+
+impl Acceptance {
+    /// Whether this acceptance is accepted.
+    #[must_use]
+    pub const fn accepted(self) -> bool {
+        matches!(self, Self::Accepted)
+    }
+
+    /// The wire word for this acceptance.
+    const fn word(self) -> &'static str {
+        match self {
+            Self::Accepted => "yes",
+            Self::Rejected => "no",
+        }
+    }
+}
+
 /// One task's verdict and its four numbers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TaskReport {
     task: String,
-    accepted: bool,
+    acceptance: Acceptance,
     measurement: Measurement,
 }
 
 impl TaskReport {
     /// A task's verdict and measurement.
     #[must_use]
-    pub fn new(task: impl Into<String>, accepted: bool, measurement: Measurement) -> Self {
+    pub fn new(task: impl Into<String>, acceptance: Acceptance, measurement: Measurement) -> Self {
         Self {
             task: task.into(),
-            accepted,
+            acceptance,
             measurement,
         }
     }
@@ -194,7 +219,7 @@ impl TaskReport {
     /// Whether the acceptance check accepted the result.
     #[must_use]
     pub const fn accepted(&self) -> bool {
-        self.accepted
+        self.acceptance.accepted()
     }
 
     /// The four numbers.
@@ -264,7 +289,7 @@ impl Aggregate {
         if count == 0 {
             return None;
         }
-        let accepted = tasks.iter().filter(|task| task.accepted).count();
+        let accepted = tasks.iter().filter(|task| task.accepted()).count();
         let mut costs = Vec::with_capacity(count);
         let mut walls = Vec::with_capacity(count);
         let mut inputs = Vec::with_capacity(count);
@@ -336,7 +361,7 @@ impl Aggregate {
     ///
     /// Only a [`Report`] with no rows can reach it, and that report cannot be
     /// built; the value exists so the accessor needs no panic.
-    fn empty() -> Self {
+    const fn empty() -> Self {
         Self {
             tasks: 0,
             accepted: 0,
@@ -458,14 +483,27 @@ impl Report {
     ///
     /// # Errors
     ///
-    /// [`BenchError::BaselineExists`] when `path` exists and `force` is false,
-    /// and [`BenchError::Io`] when the file cannot be written.
-    pub fn write(&self, path: &Path, force: bool) -> Result<(), BenchError> {
-        if path.exists() && !force {
+    /// [`BenchError::BaselineExists`] when `path` exists, and
+    /// [`BenchError::Io`] when the file cannot be written.
+    pub fn write(&self, path: &Path) -> Result<(), BenchError> {
+        if path.exists() {
             return Err(BenchError::BaselineExists {
                 path: path.to_path_buf(),
             });
         }
+        self.store(path)
+    }
+
+    /// Write the canonical document, replacing an existing baseline deliberately.
+    ///
+    /// # Errors
+    ///
+    /// [`BenchError::Io`] when the file cannot be written.
+    pub fn overwrite(&self, path: &Path) -> Result<(), BenchError> {
+        self.store(path)
+    }
+
+    fn store(&self, path: &Path) -> Result<(), BenchError> {
         std::fs::write(path, self.render()).map_err(|error| BenchError::Io {
             path: path.to_path_buf(),
             reason: error.to_string(),
@@ -490,7 +528,7 @@ impl fmt::Display for Report {
                 formatter,
                 "task id={} accepted={} cost_micros={} wall_ms={} tokens_in={} tokens_out={}",
                 task.task,
-                yes_no(task.accepted),
+                task.acceptance.word(),
                 measurement.cost_micros,
                 measurement.wall_ms,
                 measurement.tokens_in,
@@ -708,7 +746,7 @@ fn build_report(
     }
     let count = parse_usize(1, "tasks", &required(header, Field::Tasks)?)?;
     let accepted = parse_usize(1, "accepted", &required(header, Field::Accepted)?)?;
-    let derived_accepted = tasks.iter().filter(|task| task.accepted).count();
+    let derived_accepted = tasks.iter().filter(|task| task.accepted()).count();
     if count != tasks.len() {
         return Err(BenchError::AggregateMismatch {
             field: "tasks",
@@ -852,9 +890,9 @@ fn parse_task(line: usize, body: &str) -> Result<TaskReport, BenchError> {
         ));
     }
     let task = task.to_owned();
-    let accepted = match pairs.get("accepted").copied() {
-        Some("yes") => true,
-        Some("no") => false,
+    let acceptance = match pairs.get("accepted").copied() {
+        Some("yes") => Acceptance::Accepted,
+        Some("no") => Acceptance::Rejected,
         Some(other) => {
             return Err(document(
                 line,
@@ -870,7 +908,7 @@ fn parse_task(line: usize, body: &str) -> Result<TaskReport, BenchError> {
     let tokens_out = number(&pairs, line, &task, "tokens_out")?;
     Ok(TaskReport::new(
         task,
-        accepted,
+        acceptance,
         Measurement::new(cost_micros, wall_ms, tokens_in, tokens_out),
     ))
 }
@@ -940,10 +978,6 @@ fn parse_u128(line: usize, field: &'static str, text: &str) -> Result<u128, Benc
 fn parse_usize(line: usize, field: &'static str, text: &str) -> Result<usize, BenchError> {
     text.parse::<usize>()
         .map_err(|error| document(line, field, format!("{text:?} is not a count: {error}")))
-}
-
-fn yes_no(value: bool) -> &'static str {
-    if value { "yes" } else { "no" }
 }
 
 fn mean(values: &[u64]) -> u128 {

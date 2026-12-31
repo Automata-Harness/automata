@@ -3,7 +3,7 @@
 """Repeatable scale/soak benchmarks and threshold gate for Automata."""
 
 from __future__ import annotations
-import argparse, hashlib, json, os, shutil, socket, statistics, subprocess, sys, tempfile, time, urllib.request
+import argparse, hashlib, json, os, re, shutil, socket, statistics, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,27 +98,44 @@ def measure_tui_feed(base: str) -> dict:
 
 
 def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
+    web_bin = web_bin.resolve()
     if not web_bin.is_file():
         raise RuntimeError(f"web binary missing: {web_bin}")
-    port = free_port()
-    base = f"http://127.0.0.1:{port}"
     work = Path(tempfile.mkdtemp(prefix="automata-perf-web-", dir="/tmp/opencode"))
+    log_path = work / "web.log"
+    log = open(log_path, "wb")
     proc = subprocess.Popen(
-        [str(web_bin), "--port", str(port), "--step-ms", "1"],
+        [str(web_bin), "--port", "0", "--step-ms", "1"],
         cwd=work,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
     )
+    base = ""
     try:
-        for _ in range(100):
-            try:
-                status, _ = http_json(base + "/api/health")
-                if status == 200:
-                    break
-            except Exception:
-                time.sleep(0.05)
+        for _ in range(600):
+            if proc.poll() is not None:
+                log.flush()
+                raise RuntimeError(
+                    "automata-web exited: "
+                    + log_path.read_text(errors="replace")[-2000:]
+                )
+            text = log_path.read_text(errors="replace")
+            match = re.search(r"listening on (http://127\.0\.0\.1:\d+)", text)
+            if match:
+                base = match.group(1)
+                try:
+                    status, _ = http_json(base + "/api/health")
+                    if status == 200:
+                        break
+                except Exception:
+                    pass
+            time.sleep(0.05)
         else:
-            raise RuntimeError("automata-web did not become healthy")
+            log.flush()
+            raise RuntimeError(
+                "automata-web did not become healthy: "
+                + log_path.read_text(errors="replace")[-2000:]
+            )
         status, _ = post_action(base, {"type": "reset", "scenario": "long"})
         if status != 200:
             raise RuntimeError(f"reset failed: {status}")
@@ -168,6 +185,7 @@ def measure_web(web_bin: Path, reps: int, soak: bool, thresholds: dict) -> dict:
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait(timeout=5)
+        log.close()
         shutil.rmtree(work, ignore_errors=True)
 
 

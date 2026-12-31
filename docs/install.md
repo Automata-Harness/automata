@@ -11,7 +11,7 @@ see [clients.md](clients.md).
 Rust 1.100 or newer, a Python 3.14 `python3` on PATH, and `uv` for the
 pinned `dill` dependency. Go is optional: when present, `install.sh`
 also builds and installs the bundled Go plugins. Sandbox confinement requires a
-supported backend (see [permissions.md](permissions.md#sandbox-backends-and-supported-os-matrix)):
+supported backend (see [permissions.md](permissions.md)):
 Linux Landlock (the locally verified path), macOS Seatbelt via
 `/usr/bin/sandbox-exec`, or WSL2 Linux Landlock after the WSL host check.
 Native Windows is refused with `sandbox.backend_unavailable`; a host with no

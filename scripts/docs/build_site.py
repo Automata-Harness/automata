@@ -163,7 +163,7 @@ def render_page(
 <article class="content">
 {body}
 </article>
-<footer><p>Generated locally from the repository. Private until launch approval.</p></footer>
+<footer><p>Generated locally from the repository.</p></footer>
 </main>
 </div>
 </body>
@@ -306,7 +306,7 @@ def render_landing(versions: tuple[str, ...]) -> str:
 <header class="topbar"><span class="brand">Automata documentation</span></header>
 <main id="main-content" tabindex="-1">
 <h1>Automata documentation</h1>
-<p>Private local preview. Choose a documentation version:</p>
+<p>Choose a documentation version:</p>
 <ul>{links}</ul>
 </main>
 </body>
@@ -338,6 +338,10 @@ def build_docs(
         version_dir.mkdir(parents=True)
         assets = version_dir / "assets"
         assets.mkdir()
+        for license_name in ("LICENSE-MIT", "LICENSE-APACHE"):
+            license_file = root / license_name
+            if license_file.is_file():
+                shutil.copy2(license_file, version_dir / license_name)
         (assets / "site.css").write_text(SITE_CSS, encoding="utf-8")
         (assets / "site.js").write_text(SITE_JS, encoding="utf-8")
         search_items = []

@@ -52,7 +52,7 @@ def build_ruleset(policy: dict, name: str) -> dict:
                         "required_approving_review_count"
                     ],
                     "dismiss_stale_reviews_on_push": data["dismiss_stale"],
-                    "require_code_owner_review": False,
+                    "require_code_owner_review": data["require_code_owner_review"],
                     "require_last_push_approval": data["require_latest_push"],
                     "required_review_thread_resolution": data[
                         "require_conversation_resolution"
@@ -66,7 +66,9 @@ def build_ruleset(policy: dict, name: str) -> dict:
             rules.append({"type": "non_fast_forward"})
         if data["block_deletion"]:
             rules.append({"type": "deletion"})
-        checks = [policy["policy"]["required_check"]]
+        checks = list(
+            policy["policy"].get("dev_checks", [policy["policy"]["required_check"]])
+        )
         if name == "main":
             checks.extend(policy["policy"]["main_extra_checks"])
         rules.append(
@@ -76,8 +78,7 @@ def build_ruleset(policy: dict, name: str) -> dict:
                     "strict_required_status_checks_policy": True,
                     "do_not_enforce_on_create": False,
                     "required_status_checks": [
-                        {"context": context, "integration_id": None}
-                        for context in checks
+                        {"context": context} for context in checks
                     ],
                 },
             }
@@ -119,9 +120,32 @@ def main() -> int:
         return 2
     repos = args.repo or REPOS
     for repo in repos:
+        listed = subprocess.run(
+            [gh, "api", f"repos/{args.org}/{repo}/rulesets"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if listed.returncode != 0:
+            print(f"rulesets: failed to list {repo}: {listed.stderr}", file=sys.stderr)
+            return 1
+        existing = {
+            item["name"]: item["id"] for item in json.loads(listed.stdout or "[]")
+        }
         for payload in payloads.values():
-            result = subprocess.run(
-                [
+            name = payload["name"]
+            if name in existing:
+                arguments = [
+                    gh,
+                    "api",
+                    f"repos/{args.org}/{repo}/rulesets/{existing[name]}",
+                    "--method",
+                    "PUT",
+                    "--input",
+                    "-",
+                ]
+            else:
+                arguments = [
                     gh,
                     "api",
                     f"repos/{args.org}/{repo}/rulesets",
@@ -129,7 +153,9 @@ def main() -> int:
                     "POST",
                     "--input",
                     "-",
-                ],
+                ]
+            result = subprocess.run(
+                arguments,
                 input=json.dumps(payload),
                 capture_output=True,
                 text=True,

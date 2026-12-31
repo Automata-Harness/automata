@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Read-only production activation preflight for EX-01 owner-gated checks.
+"""Read-only public activation preflight for EX-01 owner-gated checks.
 
 This script never mutates GitHub state and never reads secret values. It checks
 the organization 2FA/public-repo settings, Actions policy, feature-gated
-rulesets, repository privacy, workflow enablement and secret names, reporting
-every owner-gated blocker so activation is never claimed from a partial setup.
+rulesets, repository visibility, workflow enablement, the release environment
+and secret names, reporting every owner-gated blocker so activation is never
+claimed from a partial setup.
 """
 
 from __future__ import annotations
@@ -36,7 +37,8 @@ def evaluate(
     repo: dict[str, Any],
     workflows: list[dict[str, Any]],
     secrets: list[dict[str, Any]],
-) -> dict[str, object]:
+    environments: list[dict[str, Any]],
+) -> dict[str, Any]:
     """Evaluate redacted read-only snapshots without performing network calls."""
     checks: list[dict[str, object]] = []
     check(
@@ -47,9 +49,9 @@ def evaluate(
     )
     check(
         checks,
-        "org.public_repo_creation_blocked",
-        org.get("members_can_create_public_repositories") is False,
-        "members cannot create public repositories while private",
+        "org.public_repo_creation_allowed",
+        org.get("members_can_create_public_repositories") is True,
+        "members can create public repositories",
     )
     for problem in org_audit.action_problems(actions, workflow):
         check(checks, "actions.policy", False, problem)
@@ -64,9 +66,9 @@ def evaluate(
     )
     check(
         checks,
-        "repo.private",
-        repo.get("private") is True and repo.get("visibility") == "private",
-        "repository is private",
+        "repo.public",
+        repo.get("private") is False and repo.get("visibility") == "public",
+        "repository is public",
     )
     disabled = [
         str(item.get("name", item.get("path", "workflow")))
@@ -84,9 +86,9 @@ def evaluate(
     names = {str(item.get("name")) for item in secrets if isinstance(item, dict)}
     check(
         checks,
-        "secrets.submodule_token_present",
-        "AUTOMATA_SUBMODULE_TOKEN" in names,
-        "AUTOMATA_SUBMODULE_TOKEN secret name present (value not read)",
+        "secrets.submodule_token_absent",
+        "AUTOMATA_SUBMODULE_TOKEN" not in names,
+        "retired AUTOMATA_SUBMODULE_TOKEN is absent",
     )
     security = repo.get("security_and_analysis")
     check(
@@ -96,12 +98,22 @@ def evaluate(
         and (security.get("secret_scanning") or {}).get("status") == "enabled",
         "secret scanning enabled for repository",
     )
+    environment_names = {
+        str(item.get("name")) for item in environments if isinstance(item, dict)
+    }
+    check(
+        checks,
+        "release.environment_present",
+        "release" in environment_names,
+        "release environment exists",
+    )
     manual = [
-        "Confirm AUTOMATA_SUBMODULE_TOKEN was replaced with a least-privilege GitHub App or fine-grained PAT and record its rotation/expiry owner.",
-        "Confirm owner decision for any public visibility/release publication before changing private mode.",
+        "Confirm AUTOMATA_SUBMODULE_TOKEN is removed and automation uses a least-privilege GitHub App.",
+        "Confirm the ADR-0001 public visibility decision is recorded in /tmp/opencode/evidence/EX-01/owner-decision.md.",
+        "Confirm the scoped CARGO_REGISTRY_TOKEN is stored in the release environment and revoked after trusted publishing is configured.",
     ]
     return {
-        "schema": "automata.production-preflight.v1",
+        "schema": "automata.production-preflight.v2",
         "scope": "read-only preflight; never mutates GitHub and never reads secret values",
         "checks": checks,
         "manual_owner_confirmations": manual,
@@ -135,7 +147,9 @@ def live(org: str) -> dict[str, object]:
     status, workflow, error = gh_api(f"orgs/{org}/actions/permissions/workflow")
     if status != 200 or not isinstance(workflow, dict):
         raise RuntimeError(error or "workflow permissions request failed")
-    ruleset_status, ruleset_data, ruleset_error = gh_api(f"orgs/{org}/rulesets")
+    ruleset_status, ruleset_data, ruleset_error = gh_api(
+        f"repos/{org}/automata/rulesets"
+    )
     if ruleset_status == 200 and isinstance(ruleset_data, list):
         rulesets = (200, f"{len(ruleset_data)} ruleset(s)")
     else:
@@ -151,6 +165,9 @@ def live(org: str) -> dict[str, object]:
     status, secret_data, error = gh_api(f"repos/{org}/automata/actions/secrets")
     if status != 200 or not isinstance(secret_data, dict):
         raise RuntimeError(error or "secrets metadata request failed")
+    status, environment_data, error = gh_api(f"repos/{org}/automata/environments")
+    if status != 200 or not isinstance(environment_data, dict):
+        raise RuntimeError(error or "environments request failed")
     return evaluate(
         org_data,
         actions,
@@ -159,6 +176,7 @@ def live(org: str) -> dict[str, object]:
         repo,
         list(workflow_data.get("workflows") or []),
         list(secret_data.get("secrets") or []),
+        list(environment_data.get("environments") or []),
     )
 
 

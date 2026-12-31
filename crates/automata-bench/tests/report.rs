@@ -9,7 +9,7 @@
 use std::error::Error;
 
 use automata_bench::report::{self, CURRENCY, CURRENCY_NOT_RECORDED, NUMBERS};
-use automata_bench::{BenchError, Measurement, Report, Source, TaskReport};
+use automata_bench::{Acceptance, BenchError, Measurement, Report, Source, TaskReport};
 
 fn sample() -> Result<Report, Box<dyn Error>> {
     Ok(Report::new(
@@ -17,8 +17,16 @@ fn sample() -> Result<Report, Box<dyn Error>> {
         "reference-script",
         "reference-script",
         vec![
-            TaskReport::new("a-task", true, Measurement::new(1_000, 10, 100, 5)),
-            TaskReport::new("b-task", false, Measurement::new(3_000, 30, 300, 15)),
+            TaskReport::new(
+                "a-task",
+                Acceptance::Accepted,
+                Measurement::new(1_000, 10, 100, 5),
+            ),
+            TaskReport::new(
+                "b-task",
+                Acceptance::Rejected,
+                Measurement::new(3_000, 30, 300, 15),
+            ),
         ],
     )?)
 }
@@ -101,7 +109,7 @@ fn a_measured_zero_is_not_a_missing_number() -> Result<(), Box<dyn Error>> {
         "m",
         vec![TaskReport::new(
             "nothing-spent",
-            true,
+            Acceptance::Accepted,
             Measurement::new(0, 0, 0, 0),
         )],
     )?;
@@ -152,13 +160,18 @@ fn cost_per_point_is_cost_per_percentage_point() -> Result<(), Box<dyn Error>> {
     // micro-credits per point. This is the item's comparison: 55% at 1.04 is
     // 1.04/55, and 66% at 14.19 is 14.19/66.
     let mut rows = Vec::new();
-    for (index, (accepted, cost)) in [(true, 100_u64), (true, 200), (false, 300), (false, 400)]
-        .into_iter()
-        .enumerate()
+    for (index, (acceptance, cost)) in [
+        (Acceptance::Accepted, 100_u64),
+        (Acceptance::Accepted, 200),
+        (Acceptance::Rejected, 300),
+        (Acceptance::Rejected, 400),
+    ]
+    .into_iter()
+    .enumerate()
     {
         rows.push(TaskReport::new(
             format!("task-{index}"),
-            accepted,
+            acceptance,
             Measurement::new(cost, 1, 1, 1),
         ));
     }
@@ -175,8 +188,16 @@ fn nothing_accepted_means_no_cost_per_point() -> Result<(), Box<dyn Error>> {
         "p",
         "m",
         vec![
-            TaskReport::new("a", false, Measurement::new(1_000, 10, 100, 5)),
-            TaskReport::new("b", false, Measurement::new(2_000, 20, 200, 10)),
+            TaskReport::new(
+                "a",
+                Acceptance::Rejected,
+                Measurement::new(1_000, 10, 100, 5),
+            ),
+            TaskReport::new(
+                "b",
+                Acceptance::Rejected,
+                Measurement::new(2_000, 20, 200, 10),
+            ),
         ],
     )?;
     assert_eq!(report.aggregate().cost_per_point_micros(), None);
@@ -199,7 +220,7 @@ fn the_mean_is_floor_integer_arithmetic_and_the_median_is_the_middle() -> Result
         .map(|(index, cost)| {
             TaskReport::new(
                 format!("task-{index}"),
-                true,
+                Acceptance::Accepted,
                 Measurement::new(*cost, 10, 1, 1),
             )
         })
@@ -219,7 +240,7 @@ fn the_median_of_an_even_count_is_the_middle_pair() -> Result<(), Box<dyn Error>
         .map(|(index, cost)| {
             TaskReport::new(
                 format!("task-{index}"),
-                true,
+                Acceptance::Accepted,
                 Measurement::new(*cost, 1, 1, 1),
             )
         })

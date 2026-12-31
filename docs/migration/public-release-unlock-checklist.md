@@ -1,18 +1,27 @@
-# Public release unlock checklist (NOT to execute while private)
+# Public release checklist
 
-A public flip requires a new explicit written owner decision. Until then all
-repositories stay private and publish behavior stays disabled.
+Status: executed as part of the public-release plan. ADR-0001 is the owner
+decision of 2026-12-31. The remaining gates are the strict Rust gate, the
+public flip and crates.io publication. This file is no longer a
+"not while private" note.
 
-1. Owner records approval to revisit the all-private rule and the date.
-2. Decide whether the umbrella stops using private submodules or every
-   submodule repository becomes public in a coordinated order.
-3. Review and scrub secrets, personal paths and history with `gitleaks`,
-   license headers and dependency licences.
-4. Replace private GitHub App/PAT auth in CI (`AUTOMATA_SUBMODULE_TOKEN`) and
-   rewrite `github.com/Automata-Harness/...` module/repo URLs for the public org.
-5. Configure public rulesets, required `ci-required`, security features,
-   CODEOWNERS/labels, community docs and Actions budget.
-6. Enable crates.io Trusted Publishing/docs.rs metadata (for publishable Base
-   crates only after this step), and npm/PyPI if ever applicable.
-7. Re-run the full cold-cache gate, mutation/security/docs checks and public
-   announcement plan.
+1. Record the owner decision and date in ADR-0001 and
+   `/tmp/opencode/evidence/EX-01/owner-decision.md`.
+2. Decide the public set: all 13 component/umbrella repositories; keep
+   `automata-staging` private; make every submodule public in the same wave.
+3. Review and scrub secrets, personal paths and history with `gitleaks`;
+   audit licence headers and dependency licences.
+4. Remove `AUTOMATA_SUBMODULE_TOKEN`; use public HTTPS submodule URLs and the
+   least-privilege GitHub App for automation.
+5. Configure public rulesets: `ci-required`, `secret-scan`,
+   `dependency-review` and `source-is-release` on `main`, one owner/maintainer
+   approval through CODEOWNERS, linear `dev` and linear PR branches, release
+   merge commits on `main`, protected `v*` tags, no bypass.
+6. Enable workflows and security: secret scanning/push protection, CodeQL,
+   dependency review, Scorecard, Renovate, release-plz and the protected
+   `release` environment.
+7. Enable crates.io: 68 crates, scoped bootstrap token, trusted publishing,
+   docs.rs metadata and the pacing script. GUI/Web/daemon crates stay
+   unpublished.
+8. Re-run the full cold-cache gate, install smoke and a public clone without a
+   token; record the evidence.

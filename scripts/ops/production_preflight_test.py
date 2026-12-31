@@ -15,7 +15,7 @@ def fixture(rulesets_ok: bool, two_factor: bool, workflows_active: bool) -> dict
     return {
         "org": {
             "two_factor_requirement_enabled": two_factor,
-            "members_can_create_public_repositories": False,
+            "members_can_create_public_repositories": True,
         },
         "actions": {
             "enabled_repositories": "all",
@@ -30,8 +30,8 @@ def fixture(rulesets_ok: bool, two_factor: bool, workflows_active: bool) -> dict
         if rulesets_ok
         else (403, "Upgrade to GitHub Team"),
         "repo": {
-            "private": True,
-            "visibility": "private",
+            "private": False,
+            "visibility": "public",
             "security_and_analysis": {"secret_scanning": {"status": "enabled"}},
         },
         "workflows": [
@@ -40,7 +40,8 @@ def fixture(rulesets_ok: bool, two_factor: bool, workflows_active: bool) -> dict
                 "state": "active" if workflows_active else "disabled_manually",
             }
         ],
-        "secrets": [{"name": "AUTOMATA_SUBMODULE_TOKEN"}],
+        "secrets": [],
+        "environments": [{"name": "release"}],
     }
 
 
@@ -62,9 +63,18 @@ def main() -> int:
             file=sys.stderr,
         )
         return 1
-    rendered = str(blocked)
-    if "secret value" in rendered.lower() and "not read" not in rendered.lower():
-        print("production-preflight self-test: leaked secret marker", file=sys.stderr)
+    retired = fixture(True, True, True)
+    retired["secrets"] = [{"name": "AUTOMATA_SUBMODULE_TOKEN"}]
+    retired_report = preflight.evaluate(**retired)
+    if retired_report["ok"]:
+        print(
+            "production-preflight self-test: retired token accepted",
+            file=sys.stderr,
+        )
+        return 1
+    rendered = str(blocked).lower()
+    if "never reads secret values" not in rendered:
+        print("production-preflight self-test: scope missing", file=sys.stderr)
         return 1
     print("production-preflight self-test ok")
     return 0

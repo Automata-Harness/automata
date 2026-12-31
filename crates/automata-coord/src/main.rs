@@ -25,8 +25,8 @@ use std::process::ExitCode;
 
 use automata_coord::impact::{CoordError, impact_conflicts, parse_scopes, render};
 use automata_coord::selection::{
-    Diff, parse_symbol, render as render_selection, render_reach, symbols_reached, tests_for_diff,
-    tests_of_symbol,
+    Diff, RowLimit, parse_symbol, render as render_selection, render_reach, symbols_reached,
+    tests_for_diff, tests_of_symbol,
 };
 
 fn main() -> ExitCode {
@@ -158,11 +158,16 @@ fn dispatch(invocation: &Invocation) -> Result<String, CoordError> {
         "for" => {
             let symbol = parse_symbol(&invocation.target)
                 .map_err(|message| CoordError::Usage { message })?;
+            let limit = if invocation.no_limit {
+                RowLimit::Unlimited
+            } else {
+                RowLimit::Default
+            };
             let selection = tests_of_symbol(
                 &invocation.root,
                 &symbol,
                 invocation.depth,
-                invocation.no_limit,
+                limit,
                 invocation.head.as_deref(),
             )?;
             Ok(render_selection_direct(&selection))

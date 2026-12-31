@@ -1,0 +1,424 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""Self-tests for the paced crates.io publisher using a fake cargo stub."""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+SCRIPT = HERE / "publish-workspace.sh"
+sys.path.insert(0, str(HERE))
+import publish_workspace as publisher  # noqa: E402
+
+STUB = """#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT OR Apache-2.0
+import json
+import os
+import pathlib
+import sys
+
+log = pathlib.Path(os.environ["FAKE_CARGO_LOG"])
+args = sys.argv[1:]
+with log.open("a", encoding="utf-8") as handle:
+    handle.write(json.dumps({"cwd": os.getcwd(), "args": args}) + "\\n")
+
+if args and args[0] == "metadata":
+    metadata_dir = pathlib.Path(os.environ["FAKE_CARGO_METADATA"])
+    name = pathlib.Path.cwd().name
+    print((metadata_dir / (name + ".json")).read_text(encoding="utf-8"))
+    sys.exit(0)
+
+if args and args[0] == "publish":
+    crate = args[args.index("-p") + 1]
+    state_path = pathlib.Path(os.environ["FAKE_CARGO_STATE"])
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    attempt = state.get(crate, 0)
+    state[crate] = attempt + 1
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    behavior_path = pathlib.Path(os.environ["FAKE_CARGO_BEHAVIOR"])
+    behavior = json.loads(behavior_path.read_text(encoding="utf-8"))
+    responses = behavior.get(crate)
+    if not responses:
+        sys.exit(0)
+    index = min(attempt, len(responses) - 1)
+    response = responses[index]
+    if response.get("stdout"):
+        sys.stdout.write(response["stdout"])
+    if response.get("stderr"):
+        sys.stderr.write(response["stderr"])
+    sys.exit(int(response.get("exit", 0)))
+
+sys.stderr.write("fake cargo: unsupported args " + " ".join(args) + "\\n")
+sys.exit(2)
+"""
+
+PACKAGES = {
+    "base": [
+        ("automata-core", []),
+        ("automata-zeta", []),
+        ("automata-alpha", [("automata-zeta", None), ("automata-core", None)]),
+        ("automata-beta", [("automata-alpha", None)]),
+    ],
+    "daemon": [
+        ("automata-cli", [("automata-alpha", None)]),
+        ("automata-daemon", []),
+        ("automata-web", []),
+        ("automata-ui-web", []),
+    ],
+    "tui": [
+        ("automata-tui", [("automata-core", None), ("automata-web", "dev")]),
+        ("automata-tui-mcp", [("automata-core", None)]),
+    ],
+}
+EXPECTED_ORDER = [
+    "automata-core",
+    "automata-zeta",
+    "automata-alpha",
+    "automata-beta",
+    "automata-cli",
+    "automata-tui",
+    "automata-tui-mcp",
+]
+WORKSPACE_GROUPS = {
+    "automata-core": "base",
+    "automata-zeta": "base",
+    "automata-alpha": "base",
+    "automata-beta": "base",
+    "automata-cli": "daemon",
+    "automata-tui": "tui",
+    "automata-tui-mcp": "tui",
+}
+
+
+class PublishWorkspaceTest(unittest.TestCase):
+    def setUp(self) -> None:
+        base = pathlib.Path("/tmp/opencode")
+        base.mkdir(parents=True, exist_ok=True)
+        self.temp = pathlib.Path(
+            tempfile.mkdtemp(prefix="automata-publish-test-", dir=base)
+        )
+        self.addCleanup(lambda: shutil.rmtree(self.temp, ignore_errors=True))
+        self.bin = self.temp / "bin"
+        self.bin.mkdir()
+        self.stub = self.bin / "cargo"
+        self.stub.write_text(STUB, encoding="utf-8")
+        self.stub.chmod(0o755)
+        self.metadata_dir = self.temp / "metadata"
+        self.metadata_dir.mkdir()
+        self.log = self.temp / "cargo.log"
+        self.state = self.temp / "cargo-state.json"
+        self.behavior = self.temp / "cargo-behavior.json"
+        self.behavior.write_text("{}", encoding="utf-8")
+        self.checkpoint = self.temp / "checkpoints" / "publish.json"
+        self.workspaces: dict[str, pathlib.Path] = {}
+        for group, packages in PACKAGES.items():
+            workspace = self.temp / group
+            workspace.mkdir()
+            (workspace / "Cargo.toml").write_text("[workspace]\n", encoding="utf-8")
+            self.workspaces[group] = workspace
+            entries = []
+            for name, dependencies in packages:
+                entries.append(
+                    {
+                        "name": name,
+                        "version": "0.1.0",
+                        "manifest_path": str(
+                            workspace / "crates" / name / "Cargo.toml"
+                        ),
+                        "dependencies": [
+                            {"name": dependency, "kind": kind}
+                            for dependency, kind in dependencies
+                        ],
+                    }
+                )
+            (self.metadata_dir / f"{group}.json").write_text(
+                json.dumps({"packages": entries}), encoding="utf-8"
+            )
+
+    def set_behavior(self, behavior: dict[str, list[dict[str, object]]]) -> None:
+        self.behavior.write_text(json.dumps(behavior), encoding="utf-8")
+
+    def reset_log(self) -> None:
+        if self.log.exists():
+            self.log.unlink()
+
+    def invocations(self) -> list[dict[str, object]]:
+        if not self.log.exists():
+            return []
+        return [
+            json.loads(line)
+            for line in self.log.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+
+    def publishes(self) -> list[dict[str, object]]:
+        return [
+            entry
+            for entry in self.invocations()
+            if entry["args"] and entry["args"][0] == "publish"
+        ]
+
+    def published_crates(self) -> list[str]:
+        crates: list[str] = []
+        for entry in self.publishes():
+            args = entry["args"]
+            crates.append(args[args.index("-p") + 1])
+        return crates
+
+    def run_script(
+        self,
+        *args: str,
+        token: bool = True,
+        checkpoint: pathlib.Path | None = None,
+    ) -> subprocess.CompletedProcess[str]:
+        environment = dict(os.environ)
+        environment["PATH"] = f"{self.bin}:{environment.get('PATH', '')}"
+        environment["FAKE_CARGO_LOG"] = str(self.log)
+        environment["FAKE_CARGO_METADATA"] = str(self.metadata_dir)
+        environment["FAKE_CARGO_STATE"] = str(self.state)
+        environment["FAKE_CARGO_BEHAVIOR"] = str(self.behavior)
+        if token:
+            environment["CARGO_REGISTRY_TOKEN"] = "stub-token"
+        else:
+            environment.pop("CARGO_REGISTRY_TOKEN", None)
+        command = ["bash", str(SCRIPT)]
+        for workspace in self.workspaces.values():
+            command.extend(["--workspace", str(workspace)])
+        command.extend(
+            ["--checkpoint", str(self.checkpoint if checkpoint is None else checkpoint)]
+        )
+        command.extend(args)
+        return subprocess.run(
+            command,
+            cwd=self.temp,
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_topological_order_and_base_first(self) -> None:
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.published_crates(), EXPECTED_ORDER)
+        for entry in self.publishes():
+            args = entry["args"]
+            crate = args[args.index("-p") + 1]
+            self.assertEqual(args, ["publish", "-p", crate, "--locked"])
+            self.assertTrue(entry["cwd"].endswith(WORKSPACE_GROUPS[crate]))
+        data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
+        self.assertEqual(data["schema"], publisher.SCHEMA)
+        self.assertEqual(sorted(data["crates"]), sorted(EXPECTED_ORDER))
+        self.assertTrue(
+            all(record["status"] == "published" for record in data["crates"].values())
+        )
+
+    def test_dry_run_prints_plan_without_token_or_checkpoint(self) -> None:
+        result = self.run_script("--dry-run", token=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.publishes(), [])
+        self.assertFalse(self.checkpoint.exists())
+        self.assertIn("7 crate(s)", result.stdout)
+        positions = [result.stdout.index(crate) for crate in EXPECTED_ORDER]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_canary_selects_only_automata_core(self) -> None:
+        dry = self.run_script("--canary", "--dry-run", token=False)
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("1 crate(s)", dry.stdout)
+        self.assertIn("automata-core", dry.stdout)
+        self.assertNotIn("automata-cli", dry.stdout)
+        result = self.run_script("--canary")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.published_crates(), ["automata-core"])
+        data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(data["crates"]), ["automata-core"])
+
+    def test_checkpoint_resume_skips_completed_crates(self) -> None:
+        self.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        self.checkpoint.write_text(
+            json.dumps(
+                {
+                    "schema": publisher.SCHEMA,
+                    "crates": {
+                        "automata-core": {"status": "published", "version": "0.1.0"},
+                        "automata-zeta": {
+                            "status": "already-exists",
+                            "version": "0.1.0",
+                        },
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.published_crates(), EXPECTED_ORDER[2:])
+        data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(data["crates"]), sorted(EXPECTED_ORDER))
+        self.assertEqual(data["crates"]["automata-zeta"]["status"], "already-exists")
+        leftovers = list(self.checkpoint.parent.glob("*.tmp"))
+        self.assertEqual(leftovers, [])
+        self.reset_log()
+        again = self.run_script()
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual(self.publishes(), [])
+        self.assertIn("skip automata-core", again.stdout)
+
+    def test_from_starts_at_requested_crate(self) -> None:
+        result = self.run_script("--from", "automata-alpha")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.published_crates(),
+            [
+                "automata-alpha",
+                "automata-beta",
+                "automata-cli",
+                "automata-tui",
+                "automata-tui-mcp",
+            ],
+        )
+        self.reset_log()
+        unknown = self.run_script("--from", "automata-missing")
+        self.assertEqual(unknown.returncode, 2)
+        self.assertEqual(self.publishes(), [])
+        self.assertIn("automata-missing", unknown.stderr)
+
+    def test_rate_limit_parsers(self) -> None:
+        self.assertTrue(
+            publisher.is_rate_limited(
+                "error: the remote server responded with an error "
+                "(status 429 Too Many Requests)"
+            )
+        )
+        self.assertTrue(publisher.is_rate_limited("HTTP 429 Too Many Requests"))
+        self.assertFalse(publisher.is_rate_limited("error: server returned 500"))
+        self.assertEqual(publisher.parse_retry_after("Retry-After: 600"), 600.0)
+        self.assertEqual(publisher.parse_retry_after('{"retry_after": 42}'), 42.0)
+        self.assertIsNone(publisher.parse_retry_after("no header here"))
+        self.assertEqual(
+            publisher.retry_delay("Retry-After: 600", 3, 60.0),
+            600.0,
+        )
+        self.assertEqual(publisher.retry_delay("no header here", 2, 60.0), 240.0)
+        self.assertTrue(
+            publisher.is_already_exists(
+                "error: crate `automata-core@0.1.0` already exists on crates.io index"
+            )
+        )
+        self.assertFalse(
+            publisher.is_already_exists("error: failed to verify package tarball")
+        )
+
+    def test_429_retries_then_succeeds(self) -> None:
+        self.set_behavior(
+            {
+                "automata-core": [
+                    {
+                        "exit": 101,
+                        "stderr": "error: failed to publish to registry at https://crates.io\n"
+                        "  the remote server responded with an error "
+                        "(status 429 Too Many Requests)\nRetry-After: 0\n",
+                    },
+                    {"exit": 0},
+                ]
+            }
+        )
+        result = self.run_script("--canary", "--backoff-seconds", "0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.published_crates(), ["automata-core", "automata-core"])
+        self.assertIn("HTTP 429", result.stdout)
+        self.assertIn("waiting 0s", result.stdout)
+        data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
+        self.assertEqual(data["crates"]["automata-core"]["status"], "published")
+
+    def test_429_retries_are_bounded(self) -> None:
+        self.set_behavior(
+            {
+                "automata-core": [
+                    {
+                        "exit": 101,
+                        "stderr": "HTTP 429 Too Many Requests\nRetry-After: 0\n",
+                    }
+                ]
+            }
+        )
+        result = self.run_script(
+            "--canary", "--max-attempts", "2", "--backoff-seconds", "0"
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(self.published_crates(), ["automata-core", "automata-core"])
+        self.assertIn("rate limited (HTTP 429) after 2 attempt(s)", result.stderr)
+        self.assertFalse(self.checkpoint.exists())
+
+    def test_non_429_failure_stops_and_preserves_checkpoint(self) -> None:
+        self.set_behavior(
+            {
+                "automata-zeta": [
+                    {"exit": 101, "stderr": "error: failed to verify package tarball\n"}
+                ]
+            }
+        )
+        result = self.run_script()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(
+            self.published_crates(),
+            ["automata-core", "automata-zeta"],
+        )
+        self.assertIn("automata-zeta", result.stderr)
+        self.assertIn("cargo publish failed", result.stderr)
+        data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(data["crates"]), ["automata-core"])
+
+    def test_already_exists_is_idempotent(self) -> None:
+        self.set_behavior(
+            {
+                "automata-core": [
+                    {
+                        "exit": 101,
+                        "stderr": "error: crate `automata-core@0.1.0` already exists "
+                        "on crates.io index\n",
+                    }
+                ]
+            }
+        )
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.published_crates(), EXPECTED_ORDER)
+        data = json.loads(self.checkpoint.read_text(encoding="utf-8"))
+        self.assertEqual(data["crates"]["automata-core"]["status"], "already-exists")
+        self.assertEqual(data["crates"]["automata-zeta"]["status"], "published")
+        self.assertIn("already exists on crates.io", result.stdout)
+
+    def test_missing_token_exits_2(self) -> None:
+        result = self.run_script(token=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(self.publishes(), [])
+        self.assertIn("CARGO_REGISTRY_TOKEN", result.stderr)
+
+    def test_help_documents_flags(self) -> None:
+        result = self.run_script("--help", token=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for flag in (
+            "--canary",
+            "--dry-run",
+            "--from",
+            "--checkpoint",
+            "--workspace",
+            "--max-attempts",
+            "--backoff-seconds",
+            "CARGO_REGISTRY_TOKEN",
+        ):
+            self.assertIn(flag, result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

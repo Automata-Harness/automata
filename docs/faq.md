@@ -2,9 +2,10 @@
 
 ## Is Automata public or installable from package registries?
 
-No. Pre-production repositories are private and package publication, public
-mirrors, Pages and public releases stay disabled until an owner visibility
-decision. Installation is from the private repository using install.sh.
+Automata is public pre-1.0. The 65 `automata-base` crates, `automata-cli`,
+`automata-tui` and `automata-tui-mcp` are published to crates.io; GUI, Web and
+daemon crates are not published. Install from crates.io or from a checkout with
+install.sh; see docs/install.md.
 
 ## Which surfaces share state?
 

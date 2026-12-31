@@ -6,7 +6,7 @@
   `automata-base` facade crate is part of the Base repository and depends on no
   UI/daemon/web/CLI/adapter crate.
 - Submodule mounts match the plan exactly; `.gitmodules` uses relative
-  `../automata-*.git` URLs with `branch = main`. CI and release use pinned
+  `../automata-*.git` URLs with `branch = dev`. CI and release use pinned
   gitlinks plus `versions.toml`; update PRs change pins explicitly.
 - Private dependency transport: while no private org/tags are reachable,
   umbrella/submodule checkouts resolve through the sibling layout and tracked
@@ -18,3 +18,6 @@
   `Signed-off-by:` trailer and Angular format.
 - TUI/GUI generated test artifacts are not tracked; they live under ignored
   `tests/*/artifacts/` directories and are produced by their test runners.
+- Public visibility and crates.io publication (2026-12-31) supersede the
+  all-private decision; see `docs/adr/0001-public-visibility-and-publishing.md`.
+  The 13 component/umbrella repositories are public; 68 crates are published.

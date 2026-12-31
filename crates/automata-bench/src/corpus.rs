@@ -160,13 +160,13 @@ impl Corpus {
 
     /// How many tasks the corpus holds.
     #[must_use]
-    pub fn len(&self) -> usize {
+    pub const fn len(&self) -> usize {
         self.tasks.len()
     }
 
     /// Whether the corpus holds no tasks, which [`Self::load`] refuses.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.tasks.is_empty()
     }
 
