@@ -170,6 +170,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
       - name: Allow unprivileged user namespaces for sandbox smoke tests
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
@@ -247,6 +258,17 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-bindgen CLI
         run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
       - name: Allow unprivileged user namespaces for sandbox smoke tests
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
@@ -289,6 +311,17 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install wasm-bindgen CLI
         run: cargo install --locked wasm-bindgen-cli --version 0.2.130
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
       - name: Allow unprivileged user namespaces for sandbox smoke tests
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
@@ -337,6 +370,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
       - name: Allow unprivileged user namespaces for sandbox smoke tests
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
@@ -416,6 +460,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: 1.100.0
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a
+      - name: Install Python 3.14 for runtime smoke tests
+        run: |
+          sudo mkdir -p /usr/local/lib/uv-python
+          sudo chown "$(id -u):$(id -g)" /usr/local/lib/uv-python
+          export UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv-python
+          uv python install 3.14
+          python_bin="$(uv python find --no-project --managed-python 3.14)"
+          sudo ln -sf "$python_bin" /usr/local/bin/python3
+          sudo ln -sf "$python_bin" /usr/local/bin/python3.14
+          echo "/usr/local/bin" >> "$GITHUB_PATH"
       - name: Allow unprivileged user namespaces for sandbox smoke tests
         run: |
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
