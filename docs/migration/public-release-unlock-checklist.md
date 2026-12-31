@@ -13,9 +13,10 @@ public flip and crates.io publication. This file is no longer a
    audit licence headers and dependency licences.
 4. Remove `AUTOMATA_SUBMODULE_TOKEN`; use public HTTPS submodule URLs and the
    least-privilege GitHub App for automation.
-5. Configure public rulesets: `ci-required`, `source-is-release`, zero
-   approvals, linear `dev`, release merge commits on `main`, protected `v*`
-   tags, no bypass.
+5. Configure public rulesets: `ci-required`, `secret-scan`,
+   `dependency-review` and `source-is-release` on `main`, one owner/maintainer
+   approval through CODEOWNERS, linear `dev` and linear PR branches, release
+   merge commits on `main`, protected `v*` tags, no bypass.
 6. Enable workflows and security: secret scanning/push protection, CodeQL,
    dependency review, Scorecard, Renovate, release-plz and the protected
    `release` environment.
