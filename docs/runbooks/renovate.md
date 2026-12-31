@@ -23,6 +23,33 @@
   `versions.toml` and the umbrella gitlinks.
 - Dependabot version PRs are disabled; GitHub vulnerability alerts stay on.
 
+## Internal component pins
+
+`bump-component-pins` (.github/workflows/bump-component-pins.yml) runs on a
+schedule and on `workflow_dispatch`. It calls
+`scripts/ops/bump-component-pins.py`, resolving each component's `dev`
+HEAD, and updates `versions.toml`, `.gitmodules`, the umbrella gitlinks,
+`Cargo.toml` git `rev` fields, and `Cargo.lock` git sources. The workflow
+pushes branch `bump-component-pins` and opens or updates a pull request into
+`dev`; it never pushes directly to `dev` or `main` and the PR is never
+auto-merged.
+
+The workflow authenticates as the Automata-Harness GitHub App using
+`AUTOMATA_APP_ID` and `AUTOMATA_APP_PRIVATE_KEY`. This is owner-gated: the
+App needs `contents: read` on the component repositories and
+`contents: write` plus `pull_requests: write` on `automata` to push the
+bump branch and open the PR. The current `automata-ci-reader` installation is
+read-only; without those write permissions the workflow stops at push or PR
+creation and an owner must grant them.
+
+Local deterministic checks (the self-test is offline; a real dry-run
+resolves component dev heads):
+
+```sh
+python3 scripts/ops/bump_component_pins_test.py
+python3 scripts/ops/bump-component-pins.py --dry-run
+```
+
 ## Validate
 
 ```sh

@@ -16,7 +16,7 @@ python3 scripts/ci/check_docs_examples.py
 python3 scripts/ci/check_docs_examples_test.py
 python3 scripts/integrations/test_automata_ci.py
 python3 scripts/ops/org_audit.py --self-test
-for test in scripts/ops/rulesets_test.py scripts/ops/source_is_release_test.py scripts/ops/visibility_policy_test.py; do
+for test in scripts/ops/bump_component_pins_test.py scripts/ops/rulesets_test.py scripts/ops/source_is_release_test.py scripts/ops/visibility_policy_test.py; do
     python3 "$test"
 done
 prefix="$(mktemp -d /tmp/opencode/automata-dry-XXXXXX)"
