@@ -114,7 +114,9 @@ def main() -> int:
             destination = args.baseline or root / "ops" / "lint-baseline.toml"
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(render_baseline(counts), encoding="utf-8")
-            print(f"lint-policy: wrote {destination} ({sum(counts.values())} suppressions)")
+            print(
+                f"lint-policy: wrote {destination} ({sum(counts.values())} suppressions)"
+            )
             return 0
         baseline = load_baseline(args.baseline) if args.baseline else {}
         found = problems(counts, baseline)

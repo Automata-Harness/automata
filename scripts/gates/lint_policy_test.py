@@ -54,7 +54,7 @@ def main() -> int:
             print("lint-policy self-test: crate allow missed", file=sys.stderr)
             return 1
         rendered = lint_policy.render_baseline(one)
-        if 'too_many_lines = 1' not in rendered:
+        if "too_many_lines = 1" not in rendered:
             print("lint-policy self-test: baseline render", file=sys.stderr)
             return 1
     print("lint-policy self-test ok")
