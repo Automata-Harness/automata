@@ -11,9 +11,9 @@
 - [ ] This PR targets `dev` (feature/fix) or `main` from `dev` (release).
 - [ ] PR title and commits follow Angular format (`type(scope): lowercase imperative description`).
 - [ ] Commits are DCO signed off (`Signed-off-by:`).
-- [ ] Rust: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, rustdoc `-D warnings` and tests are green.
+- [ ] The repository's gates are green; for Rust, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features --locked -- -D warnings`, rustdoc `-D warnings` and tests.
 - [ ] No new `#[allow]` or `#[expect]`; lint suppressions are not accepted.
-- [ ] README and Cargo metadata updated when a published crate changes.
+- [ ] README and package metadata updated when a published package changes.
 - [ ] No secrets, sessions, runtime state, or built binaries added.
 - [ ] Local/same-as-CI gates run and green (missing tool = exit 2, never green).
 - [ ] Security-sensitive changes follow `SECURITY.md`.
