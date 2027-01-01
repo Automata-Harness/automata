@@ -260,6 +260,60 @@ class PublishWorkspaceTest(unittest.TestCase):
             result.stdout.index("replen-beta"),
         )
 
+    def test_unresolved_internal_path_dependency_is_rejected(self) -> None:
+        metadata_path = self.metadata_dir / "base.json"
+        data = json.loads(metadata_path.read_text(encoding="utf-8"))
+        alpha = next(
+            package for package in data["packages"] if package["name"] == "replen-alpha"
+        )
+        alpha["dependencies"].append(
+            {
+                "name": "replen-missing",
+                "kind": None,
+                "req": "^0.1.0",
+                "path": str(self.temp / "replen-missing"),
+            }
+        )
+        metadata_path.write_text(json.dumps(data), encoding="utf-8")
+
+        result = self.run_script("--dry-run", token=False)
+
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("unresolved internal path dependency", result.stderr)
+        self.assertIn("replen-missing", result.stderr)
+
+    def test_path_only_cycle_between_publishable_crates_is_ignored(self) -> None:
+        metadata_path = self.metadata_dir / "base.json"
+        data = json.loads(metadata_path.read_text(encoding="utf-8"))
+        for name, dependency in (
+            ("replen-cycle-a", "replen-cycle-b"),
+            ("replen-cycle-b", "replen-cycle-a"),
+        ):
+            data["packages"].append(
+                {
+                    "name": name,
+                    "version": "0.1.0",
+                    "manifest_path": str(
+                        self.temp / "base" / "crates" / name / "Cargo.toml"
+                    ),
+                    "dependencies": [
+                        {
+                            "name": dependency,
+                            "kind": "dev",
+                            "req": "*",
+                            "path": str(self.temp / dependency),
+                        }
+                    ],
+                }
+            )
+        metadata_path.write_text(json.dumps(data), encoding="utf-8")
+
+        result = self.run_script("--dry-run", token=False)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("replen-cycle-a", result.stdout)
+        self.assertIn("replen-cycle-b", result.stdout)
+
     def test_dry_run_prints_plan_without_token_or_checkpoint(self) -> None:
         result = self.run_script("--dry-run", token=False)
         self.assertEqual(result.returncode, 0, result.stderr)

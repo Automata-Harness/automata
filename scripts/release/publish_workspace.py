@@ -171,6 +171,7 @@ def collect_packages(
     """Load publishable packages and dependencies retained in their manifests."""
     packages: dict[str, Package] = {}
     dependencies: dict[str, set[str]] = {}
+    internal_paths: list[tuple[str, str]] = []
     for workspace in workspaces:
         data = read_metadata(workspace)
         for raw in data["packages"]:
@@ -211,8 +212,17 @@ def collect_packages(
                         f"publishable crate {name} depends on unpublished {dependency_name}",
                         2,
                     )
+                if dependency.get("path") is not None:
+                    internal_paths.append((name, dependency_name))
                 needed.add(dependency_name)
             dependencies[name] = needed
+    for name, dependency_name in internal_paths:
+        if dependency_name.startswith("replen-") and dependency_name not in packages:
+            raise PublishError(
+                f"publishable crate {name} has unresolved internal path dependency "
+                f"{dependency_name}",
+                2,
+            )
     if not packages:
         raise PublishError("no publishable crates found in the provided workspaces", 2)
     return packages, dependencies
