@@ -2,9 +2,9 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "replen-base", kind = "base", url = "../replen-base.git", commit = "02b965ec67911f769f0f0102fd98926ad4532ca4", branch = "dev" }
-"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../replen-daemon.git", commit = "23dfe900d928d015317263b37bc7cde0c3d23a83", branch = "dev" }
-"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "5239795cd1358bcf92adb01398f2cbcfc1d5182a", branch = "dev" }
+"components/base" = { repo = "replen-base", kind = "base", url = "../replen-base.git", commit = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c", branch = "dev" }
+"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../replen-daemon.git", commit = "f573b82aeeefc102036738ca28313f87f0ced9d1", branch = "dev" }
+"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "c6c86eb1864e292dfb696d7269e0325af18a2727", branch = "dev" }
 "components/gui" = { repo = "replen-gui", kind = "rust", url = "../replen-gui.git", commit = "49737b7e53170649e41a873caec509f1c327d5b4", branch = "dev" }
 "plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../replen-plugin-sdk.git", commit = "4f3051ca92aaf9d49f6c4820124a5b2967cd2b35", branch = "dev" }
 "plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../replen-plugin-goal.git", commit = "1999ef1c1a3fc6e17f6a9f871b033d190d2ba0ec", branch = "dev" }
