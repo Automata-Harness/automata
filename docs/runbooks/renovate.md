@@ -35,7 +35,7 @@ pushes branch `bump-component-pins` and opens or updates a pull request into
 auto-merged.
 
 The workflow authenticates as the replen-harness GitHub App using
-`AUTOMATA_APP_ID` and `AUTOMATA_APP_PRIVATE_KEY`. This is owner-gated: the
+`REPLEN_APP_ID` and `REPLEN_APP_PRIVATE_KEY`. This is owner-gated: the
 App needs `contents: read` on the component repositories and
 `contents: write` plus `pull_requests: write` on `replen` to push the
 bump branch and open the PR. The current `replen-ci-reader` installation is
