@@ -8,14 +8,14 @@ license = "MIT OR Apache-2.0"
 description = "The coordinator's own deterministic helpers."
 
 [dependencies]
-replen-core = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-plan = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-scheduler = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-graph = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-errors = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
+replen-core = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-plan = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-scheduler = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-graph = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-errors = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
 
 [dev-dependencies]
-replen-testkit = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
+replen-testkit = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
 
 [lints]
 workspace = true

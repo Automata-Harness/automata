@@ -12,12 +12,12 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 toml.workspace = true
-replen-core = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-budget = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-events = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-store = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-telemetry = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
-replen-testkit = { git = "https://github.com/replen-harness/replen-base.git", rev = "ba1c2b5b00790e53ea112ace8d57aa1e5167157c" }
+replen-core = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-budget = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-events = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-store = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-telemetry = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
+replen-testkit = { git = "https://github.com/replen-harness/replen-base.git", rev = "67dc462eeb3cb86b1483e58347bdbaa535886ee6" }
 
 [lints]
 workspace = true
