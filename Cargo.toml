@@ -146,4 +146,4 @@ reqwest = { version = "0.12.28", default-features = false, features = [
 # resolved against the current target before that target can be re-checked, and
 # RFC 3986 merging is not a thing to reimplement. `reqwest` already links this
 # crate, so this is the same parser rather than a second one.
-url = "2.5.8"
+url = "2.5.9"
