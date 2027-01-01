@@ -4,7 +4,7 @@
 [components]
 "components/base" = { repo = "replen-base", kind = "base", url = "../replen-base.git", commit = "67dc462eeb3cb86b1483e58347bdbaa535886ee6", branch = "dev" }
 "components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../replen-daemon.git", commit = "fbf8cbb86084322f7c958df38bebd750db903f8c", branch = "dev" }
-"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "b1e947e1402e8da5ae8ec87324e441b5644d8cbe", branch = "dev" }
+"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "c02a26864082869ade0557b813f98bb1b73fbc32", branch = "dev" }
 "components/gui" = { repo = "replen-gui", kind = "rust", url = "../replen-gui.git", commit = "49737b7e53170649e41a873caec509f1c327d5b4", branch = "dev" }
 "plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../replen-plugin-sdk.git", commit = "4f3051ca92aaf9d49f6c4820124a5b2967cd2b35", branch = "dev" }
 "plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../replen-plugin-goal.git", commit = "1999ef1c1a3fc6e17f6a9f871b033d190d2ba0ec", branch = "dev" }
