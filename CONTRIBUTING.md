@@ -24,7 +24,13 @@ Go plugin SDK/plugins under <code>plugins/</code> and Python REPL-Tools under
 ## Gates and checks
 
 The shared gate contract is exit 0 clean, 1 violation, 2 cannot-run. A missing
-tool is never green. Never use <code>--no-verify</code>.
+tool is never green. Never use <code>--no-verify</code>. Checkout `cargo run`
+builds required sibling binaries with the same profile; installed binaries
+never auto-build, and `REPLEN_NO_AUTOBUILD=1` disables checkout auto-build.
+To build umbrella `replen-coord` or `replen-bench` against local component
+checkouts, run `scripts/cargo-local-override.sh enable components/base
+components/daemon`, then `scripts/cargo-local-override.sh disable` afterwards
+to restore the pinned lockfile.
 
 - Umbrella code gate: <code>bash scripts/ci/gates.sh</code>; config/metadata:
   <code>bash scripts/gates/config.sh</code>; integration:

@@ -1,6 +1,6 @@
-# Plugin authoring (v2)
+# Plugin authoring
 
-This guide covers Go plugins using manifest version 2: typed registration,
+This guide covers Go plugins using the plugin manifest format: typed registration,
 declarative UI documents, commands, events, typed host effects, interceptors and
 durable automations. The SDK repository is
 `github.com/replen-harness/replen-plugin-sdk` (private during
@@ -57,7 +57,7 @@ validated by `go test ./conformance/...` in the SDK gate.
 A plugin executable answers line-delimited JSON-RPC on stdin/stdout. During
 `plugin.register` it returns typed contributions: `tools`, `panes`,
 `blocks`, `themes`, `controls`, `keybindings`, `commands`,
-`event_subscriptions` and `interceptors`. Manifest v2 separates
+`event_subscriptions` and `interceptors`. The manifest separates
 `[runtime]` capabilities (`tool:register`, `command:register`,
 `hook:observe`, `automation:register`, `storage:use`,
 `interceptor:register`) from per-surface `[ui.tui]`/`[ui.web]`/
@@ -107,7 +107,7 @@ replen plugins schema
 ```
 
 `replen plugins schema` prints the versioned schema matrix exported by the
-Rust host: manifest versions, UI document and automation schema versions,
+Rust host: the manifest format, UI document and automation schema versions,
 targets, runtime/UI capability catalogs, event topics, command contexts and
 interception points. The Go SDK committed `schema.json` is generated from that
 export with `cargo run --locked -p replen-plugins --example print_schema` and
@@ -145,23 +145,20 @@ quotas, catch-up policies and CLI/API management are documented in
 - `replen/examples/automations/*.json`: documented durable automations
   validated by umbrella CI.
 
-## Migration from legacy manifests and targets
+## Manifest format
 
-- Legacy manifests (`capabilities = [...]`, optional `targets = [...]`)
-  remain accepted and normalize to runtime capabilities plus per-surface UI
-  capabilities over all declared targets.
-- Move tool/command/hook/automation/storage/interceptor capabilities to
-  `[runtime]` and UI capabilities to explicit `[ui.tui]` / `[ui.web]` /
-  `[ui.gui]` parts with `manifest_version = 2`.
-- UI contributions are surface-filtered by declared target and capability;
+- A plugin manifest declares tool/command/hook/automation/storage/interceptor
+  capabilities under `[runtime]` and UI capabilities under explicit
+  `[ui.tui]` / `[ui.web]` / `[ui.gui]` parts with `manifest_version = 2`.
+- UI contributions are surface-filtered by declared surface and capability;
   a plugin with runtime-only capabilities stays active headlessly and on
   surfaces without UI contributions.
-- Commands and event subscriptions are additive; existing keybindings/tools
-  continue to register. Interceptors must use only the closed non-security
-  points.
-- Version support matrix: manifest v1 (legacy, accepted/normalized), manifest
-  v2 (current), UI document schema version 1, automation schema version 1,
-  plugin protocol line-delimited JSON-RPC v1.
+- Commands and event subscriptions are additive; keybindings and tools
+  register through the same manifest contract. Interceptors must use only the
+  closed non-security points.
+- Schema versions: plugin manifest format (`manifest_version = 2`), UI
+  document schema version 1, automation schema version 1, plugin protocol
+  line-delimited JSON-RPC v1.
 
 ## Compatibility and safety rules
 

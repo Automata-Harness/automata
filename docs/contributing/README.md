@@ -28,8 +28,8 @@ in [docs/docs-site.md](../docs-site.md).
 
 ## Plugin authoring
 
-Follow [docs/plugin-authoring.md](../plugin-authoring.md): Go plugin manifest v2,
-closed runtime/UI capabilities, typed host effects and conformance tests.
+Follow [docs/plugin-authoring.md](../plugin-authoring.md): Go plugin manifest
+format, closed runtime/UI capabilities, typed host effects and conformance tests.
 Python REPL-Tools are Python-only; MCP servers are declarative. Do not bypass
 capability or signature/trust checks.
 

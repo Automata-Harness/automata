@@ -71,12 +71,10 @@ checkout layout.
 
 ## Plugin targets and client surfaces
 
-`plugin.toml` version 1 declares `targets = [..]` as a non-empty unique subset
-of `tui`, `web`, `gui` (or `"all"`); version 2 declares a surface-independent
-`[runtime]` capability list plus explicit `[ui.tui]` / `[ui.web]` /
-`[ui.gui]` contribution parts, and legacy manifests normalize to the same
-runtime/UI model. Clients announce their surface in the protocol `hello`
-handshake (`ClientInfo.surface`). Configuration under
+`plugin.toml` declares a surface-independent `[runtime]` capability list
+plus explicit `[ui.tui]` / `[ui.web]` / `[ui.gui]` contribution parts.
+Clients announce their surface in the protocol `hello` handshake
+(`ClientInfo.surface`). Configuration under
 `[extensions.plugins.<name>]` may disable an extension or narrow its UI
 targets, intersected with the manifest; targets are applicability, never
 permission, and runtime ownership stays active whenever the plugin is enabled.

@@ -178,30 +178,15 @@ REPL-Tool and does not appear under `replen.*` (the retired `tools.*` namespace 
   my-plugin                 # built executable named by entry
 ```
 
-Legacy version-1 manifests declare one `capabilities` list and optional
-`targets`; both remain accepted for backwards compatibility:
-
-```toml
-name = "my-plugin"
-version = "0.1.0"
-description = "Adds a pane and an observer hook."
-entry = "my-plugin"          # relative to this directory, or absolute
-capabilities = ["ui:pane", "hook:observe"]
-targets = ["tui", "web"]     # optional; "all" or omitted means all surfaces
-digest = "hex-blake3"        # optional pinned executable digest
-```
-
-Version-2 manifests separate the surface-independent runtime part (tools,
+A plugin manifest separates the surface-independent runtime part (tools,
 commands, events/hooks, automations, storage) from explicit per-surface UI
 contributions. Runtime capabilities are the closed set `tool:register`,
 `command:register`, `hook:observe`, `automation:register` and `storage:use`;
 UI capabilities are `ui:pane`, `ui:block`, `ui:theme`, `ui:control` and
 `ui:keys`. Runtime declarations are non-empty unique lists; UI parts are keyed
 by `tui`, `web` or `gui` with non-empty unique capability lists. Unknown
-parts, surfaces, capabilities, duplicates, empty declarations and mixing
-legacy fields with version 2 are refused atomically. A legacy manifest is
-normalized to the same model: its non-UI capabilities form the runtime part
-and each declared target receives its UI capabilities.
+parts, surfaces, capabilities, duplicates, empty declarations or unsupported
+manifest formats are refused atomically.
 
 ```toml
 name = "my-plugin"
@@ -209,6 +194,7 @@ version = "0.1.0"
 description = "Runtime tool plus a Web-only pane."
 entry = "my-plugin"
 manifest_version = 2
+digest = "hex-blake3"        # optional pinned executable digest
 
 [runtime]
 capabilities = ["tool:register", "hook:observe"]
@@ -242,8 +228,9 @@ trusted.
 Each client announces its surface (`tui`, `web` or `gui`): the daemon handshake
 carries `client.surface` for older clients as `None`, and the HTTP snapshot
 and action routes accept `X-Replen-Surface`, rejecting an unknown value or a
-`gui`/`web` claim on the TUI route. Effective targets are the manifest `targets`
-intersected with `[extensions.plugins.<name>] targets`; `enabled = false` masks
+`gui`/`web` claim on the TUI route. Effective targets are the manifest
+`[ui.<surface>]` declarations intersected with
+`[extensions.plugins.<name>] targets`; `enabled = false` masks
 the plugin entirely. Plugin panes, controls, keybindings and tools are attached
 only for matching surfaces, and a cross-surface plugin action is refused. A
 headless session with no surface identity loads no target-scoped plugin
@@ -432,9 +419,8 @@ sandboxing and policy answers stay host decisions.
 
 ## Plugin authoring and conformance
 
-See [plugin-authoring.md](plugin-authoring.md) for the v2 quickstart, typed
-SDK helpers, conformance kit, validator CLI, examples and legacy migration
-matrix.
+See [plugin-authoring.md](plugin-authoring.md) for the quickstart, typed SDK
+helpers, conformance kit, validator CLI and examples.
 
 ## Custom pane escape hatch
 
@@ -606,15 +592,15 @@ authoring/installing user extensions at each layer.
 
 ## Plugin targets and config narrowing
 
-Each Go plugin `plugin.toml` declares `targets` as a non-empty unique subset of
-`"tui"`, `"web"` and `"gui"`, or the `"all"` shorthand (missing defaults to all
-for legacy manifests; empty/duplicate/unknown values are refused). Each client
-announces its surface in the protocol `hello` handshake (`ClientInfo.surface`).
-A layer's `config.toml` may narrow or disable an extension under
-`[extensions.plugins.<name>]` (`enabled = false`, `targets = [...]`); the
-effective set is the intersection with the manifest targets, so configuration
-can never add a surface. Targets are applicability, never permission: the broker
-still decides every capability through `plugin.call` and the rest of the action
+Each Go plugin `plugin.toml` declares its UI contributions under
+`[ui.tui]`, `[ui.web]` or `[ui.gui]` with non-empty unique capability lists.
+Each client announces its surface in the protocol `hello` handshake
+(`ClientInfo.surface`). A layer's `config.toml` may narrow or disable an
+extension under `[extensions.plugins.<name>]` (`enabled = false`,
+`targets = [...]`); the effective set is the intersection with the manifest
+UI surfaces, so configuration can never add a surface. Targets are
+applicability, never permission: the broker still decides every capability
+through `plugin.call` and the rest of the action
 vocabulary. The plugin host exposes `Catalog::for_surface(surface,
 overrides)`; the stable `Catalog::for_target` remains the manifest-only filter.
 `replen extensions plugins list --surface <surface>` and `plugins show` apply

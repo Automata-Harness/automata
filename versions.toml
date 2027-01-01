@@ -2,14 +2,14 @@
 # Update only through a reviewed PR on dev; CI/release use gitlinks.
 
 [components]
-"components/base" = { repo = "replen-base", kind = "base", url = "../replen-base.git", commit = "67dc462eeb3cb86b1483e58347bdbaa535886ee6", branch = "dev" }
-"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../replen-daemon.git", commit = "fbf8cbb86084322f7c958df38bebd750db903f8c", branch = "dev" }
-"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "c02a26864082869ade0557b813f98bb1b73fbc32", branch = "dev" }
-"components/gui" = { repo = "replen-gui", kind = "rust", url = "../replen-gui.git", commit = "49737b7e53170649e41a873caec509f1c327d5b4", branch = "dev" }
-"plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../replen-plugin-sdk.git", commit = "4f3051ca92aaf9d49f6c4820124a5b2967cd2b35", branch = "dev" }
-"plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../replen-plugin-goal.git", commit = "1999ef1c1a3fc6e17f6a9f871b033d190d2ba0ec", branch = "dev" }
-"plugins/todo" = { repo = "replen-plugin-todo", kind = "go", url = "../replen-plugin-todo.git", commit = "a85963732d38799145451dabe288ab1fab662a87", branch = "dev" }
-"plugins/ui-panels" = { repo = "replen-plugin-ui-panels", kind = "go", url = "../replen-plugin-ui-panels.git", commit = "b48697de56fe51c9173c74ab2a690898e1e41bdc", branch = "dev" }
+"components/base" = { repo = "replen-base", kind = "base", url = "../replen-base.git", commit = "cd9f12d0e666d4e8786ff322b1fcd94d073dc49f", branch = "dev" }
+"components/daemon" = { repo = "replen-daemon", kind = "rust", url = "../replen-daemon.git", commit = "71c33cda04e4967d2b9e1441bc00ebc7ead1cddf", branch = "dev" }
+"components/tui" = { repo = "replen-tui", kind = "rust", url = "../replen-tui.git", commit = "24243e2f5ad4886954097b895ccdc746d8eb52a2", branch = "dev" }
+"components/gui" = { repo = "replen-gui", kind = "rust", url = "../replen-gui.git", commit = "e07aa3444b0d29eb1389dd40f8c3ded255434c7c", branch = "dev" }
+"plugins/sdk" = { repo = "replen-plugin-sdk", kind = "go", url = "../replen-plugin-sdk.git", commit = "eeebc9b265426d6d9b9600d55cb86e020cc98d7e", branch = "dev" }
+"plugins/goal" = { repo = "replen-plugin-goal", kind = "go", url = "../replen-plugin-goal.git", commit = "69e70e6eae473b79215635df81b29a137dd67b5a", branch = "dev" }
+"plugins/todo" = { repo = "replen-plugin-todo", kind = "go", url = "../replen-plugin-todo.git", commit = "5bddb67c6ce3ae5ad8c5e42a94e6bce2a5dbf745", branch = "dev" }
+"plugins/ui-panels" = { repo = "replen-plugin-ui-panels", kind = "go", url = "../replen-plugin-ui-panels.git", commit = "8b37487880a1224ca3527a0f7bc777aea5433432", branch = "dev" }
 "repl-tools/git" = { repo = "replen-tool-git", kind = "python", url = "../replen-tool-git.git", commit = "1357692107a232ae0a2fb9d6dd7d33774638340b", branch = "dev" }
 "repl-tools/knowledge" = { repo = "replen-tool-knowledge", kind = "python", url = "../replen-tool-knowledge.git", commit = "107c89778533525fd92a2c8f2ef6ae7861003749", branch = "dev" }
 "repl-tools/todo" = { repo = "replen-tool-todo", kind = "python", url = "../replen-tool-todo.git", commit = "b827521180ebc5f0fe172a28969b7a842fb0e72b", branch = "dev" }

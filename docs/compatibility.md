@@ -12,12 +12,11 @@ storage contracts across the public release line.
   downgraded. Rollback means restoring the previous binary and its snapshot
   from `state/backups/`; there is no destructive down-migration.
 - **Plugin and REPL-Tool manifests** — plugin `plugin.toml` and REPL-Tool
-  `tool.toml` contract tests run against the pinned submodules. Legacy plugin
-  manifests (version omitted or `manifest_version = 1`) remain accepted and
-  normalize to runtime plus per-surface UI contributions; version 2 manifest
-  parts use closed capability sets. Unknown fields, invalid targets, empty or
-  duplicate declarations, legacy/v2 conflicts or unresolved entries fail the
-  same gate.
+  `tool.toml` contract tests run against the pinned submodules. A plugin
+  manifest declares runtime and per-surface UI contributions with closed
+  capability sets and `manifest_version = 2`. Unknown fields, unsupported
+  manifest formats, invalid surfaces, empty or duplicate declarations or
+  unresolved entries fail the same gate.
 
 ## Compatibility matrix and drift checks
 

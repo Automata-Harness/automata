@@ -34,6 +34,13 @@ export PATH="$HOME/.local/bin:$PATH"
 
 `install.sh` builds and installs `replen`, `replend`, `replen-tui`, `replen-gui`, `replen-coord` and `replen-sandbox-exec`, together with the Python runtime, bundled REPL-Tools, bundled Go plugins (when Go is available), licenses and the install manifest.
 
+Inside any component checkout, plain `cargo run --release --bin replen*` or
+`--bin replend` builds the local path crates and any required sibling checkout
+binary (such as `replend`, `replen-sandbox-exec` or `replen-tui`) with the same
+profile, and refreshes generated web, Go plugin and Python runtime artifacts
+from sibling checkouts when their toolchains are available. Installed binaries
+never auto-build; set `REPLEN_NO_AUTOBUILD=1` to disable checkout auto-build.
+
 ## Repository and package map
 
 | Repository                                                                                 | Contents                                                                                                   | Distribution                                                              |
