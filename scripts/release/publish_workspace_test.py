@@ -134,7 +134,12 @@ class PublishWorkspaceTest(unittest.TestCase):
                             workspace / "crates" / name / "Cargo.toml"
                         ),
                         "dependencies": [
-                            {"name": dependency, "kind": kind}
+                            {
+                                "name": dependency,
+                                "kind": kind,
+                                "req": "*" if kind == "dev" else "^0.1.0",
+                                "path": str(self.temp / dependency),
+                            }
                             for dependency, kind in dependencies
                         ],
                     }
@@ -219,6 +224,40 @@ class PublishWorkspaceTest(unittest.TestCase):
         self.assertEqual(sorted(data["crates"]), sorted(EXPECTED_ORDER))
         self.assertTrue(
             all(record["status"] == "published" for record in data["crates"].values())
+        )
+
+    def test_versioned_dev_dependency_orders_before_dependent(self) -> None:
+        metadata_path = self.metadata_dir / "base.json"
+        data = json.loads(metadata_path.read_text(encoding="utf-8"))
+        data["packages"].append(
+            {
+                "name": "replen-zzz-testkit",
+                "version": "0.1.0",
+                "manifest_path": str(
+                    self.temp / "base" / "crates" / "replen-zzz-testkit" / "Cargo.toml"
+                ),
+                "dependencies": [],
+            }
+        )
+        beta = next(
+            package for package in data["packages"] if package["name"] == "replen-beta"
+        )
+        beta["dependencies"].append(
+            {
+                "name": "replen-zzz-testkit",
+                "kind": "dev",
+                "req": "^0.1.0",
+                "path": str(self.temp / "replen-zzz-testkit"),
+            }
+        )
+        metadata_path.write_text(json.dumps(data), encoding="utf-8")
+
+        result = self.run_script("--dry-run", token=False)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertLess(
+            result.stdout.index("replen-zzz-testkit"),
+            result.stdout.index("replen-beta"),
         )
 
     def test_dry_run_prints_plan_without_token_or_checkpoint(self) -> None:
