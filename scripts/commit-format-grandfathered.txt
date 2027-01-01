@@ -1,2 +1,3 @@
-# No grandfathered commits: pre-production history is one clean root commit.
+# Existing commits that cannot be reworded without rewriting shared history.
 # Format: <sha> <reason>. Entries are an admission, never an exemption.
+719c329b01992e6607b6acd7945798a335ff3aee squash merge body exceeded 80 columns; shared history is not rewritten

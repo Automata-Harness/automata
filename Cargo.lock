@@ -321,7 +321,7 @@ dependencies = [
 [[package]]
 name = "replen-budget"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "replen-errors",
@@ -331,7 +331,7 @@ dependencies = [
 [[package]]
 name = "replen-config"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "blake3",
  "notify",
@@ -360,7 +360,7 @@ dependencies = [
 [[package]]
 name = "replen-core"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "serde",
 ]
@@ -368,7 +368,7 @@ dependencies = [
 [[package]]
 name = "replen-errors"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "serde",
@@ -379,7 +379,7 @@ dependencies = [
 [[package]]
 name = "replen-events"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "serde",
@@ -388,7 +388,7 @@ dependencies = [
 [[package]]
 name = "replen-graph"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "replen-errors",
@@ -400,7 +400,7 @@ dependencies = [
 [[package]]
 name = "replen-permissions"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "replen-errors",
@@ -410,7 +410,7 @@ dependencies = [
 [[package]]
 name = "replen-plan"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "replen-errors",
@@ -421,7 +421,7 @@ dependencies = [
 [[package]]
 name = "replen-scheduler"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-budget",
  "replen-core",
@@ -432,7 +432,7 @@ dependencies = [
 [[package]]
 name = "replen-store"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "replen-errors",
@@ -444,7 +444,7 @@ dependencies = [
 [[package]]
 name = "replen-telemetry"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-core",
  "replen-events",
@@ -453,7 +453,7 @@ dependencies = [
 [[package]]
 name = "replen-testkit"
 version = "0.1.0"
-source = "git+https://github.com/replen-harness/replen-base.git?rev=a00eb073ac18a50478f04bf7c4f853b721a13119#a00eb073ac18a50478f04bf7c4f853b721a13119"
+source = "git+https://github.com/replen-harness/replen-base.git?rev=02b965ec67911f769f0f0102fd98926ad4532ca4#02b965ec67911f769f0f0102fd98926ad4532ca4"
 dependencies = [
  "replen-config",
  "replen-core",

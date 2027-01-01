@@ -156,10 +156,19 @@ def read_metadata(workspace: Path) -> dict[str, Any]:
     return data
 
 
+def is_path_only_dev_dependency(dependency: dict[str, Any]) -> bool:
+    """Return whether Cargo strips this dev dependency when packaging."""
+    return (
+        dependency.get("kind") == "dev"
+        and dependency.get("req") == "*"
+        and dependency.get("path") is not None
+    )
+
+
 def collect_packages(
     workspaces: Sequence[Path],
 ) -> tuple[dict[str, Package], dict[str, set[str]]]:
-    """Load publishable packages and their normal/build crate dependencies."""
+    """Load publishable packages and dependencies retained in their manifests."""
     packages: dict[str, Package] = {}
     dependencies: dict[str, set[str]] = {}
     for workspace in workspaces:
@@ -190,7 +199,9 @@ def collect_packages(
                     f"cargo metadata for {name} has malformed dependencies", 2
                 )
             for dependency in raw_dependencies:
-                if not isinstance(dependency, dict) or dependency.get("kind") == "dev":
+                if not isinstance(dependency, dict):
+                    continue
+                if is_path_only_dev_dependency(dependency):
                     continue
                 dependency_name = dependency.get("name")
                 if not isinstance(dependency_name, str):
